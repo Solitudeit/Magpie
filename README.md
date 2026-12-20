@@ -37,15 +37,16 @@ python3 -m http.server 8080
 
 ## 部署到 GitHub Pages
 
-1. 建立一個公開倉庫，例如 `magpie-android-website`。
-2. 把本目錄推上去（`Screenshot_*.jpg`、`releases/` 已在 `.gitignore` 排除）。
-3. 在倉庫中把 `assets/js/config.js` 與 `index.html` 內的 `YOUR-GITHUB-USERNAME`、`magpie-android-website` 換成實際帳號與倉庫名（含 `og:url`、`og:image`、`twitter:image`）。
-4. 到本倉庫 **Releases → Draft a new release**，建立版本標籤（例如 `v0.7.3`）並把 APK 上傳為附件（單檔上限 2 GB）。Release 說明請帶上 64 位 SHA-256，或另外上傳 `.sha256` 附件；否則同步腳本可能取不到校驗值，官網會隱藏下載按鈕。
-5. 倉庫 **Settings → Pages → Build and deployment → Source** 選 `Deploy from a branch`，分支選 `main`、目錄選 `/(root)`。
-6. 等待約 1–2 分鐘，網址為 `https://<你的帳號>.github.io/<倉庫名>/`。
-7. 開啟 **Actions → Sync release data → Run workflow**，讓 `assets/data/release.json` 取得版本資訊與 APK 附件直連網址。
+本站已部署於 <https://solitudeit.github.io/Magpie/>，原始碼在 `Solitudeit/Magpie`。
 
-官網與 APK 都放在同一個公開倉庫即可，不需要公開 App 原始碼，也不需要伺服器、FRP 或 ICP 備案。
+1. 把變更推送到 `main`（`Screenshot_*.jpg`、`releases/`、`*.apk` 已在 `.gitignore` 排除）。
+2. 新版本：到 **Releases → Draft a new release**，建立版本標籤（例如 `v0.7.3`），把 APK 上傳為附件，並附上 64 位 SHA-256（或一併上傳 `.sha256` 附件）。
+3. 開啟 **Actions → Sync release data → Run workflow**，或在本機執行 `GITHUB_REPO=Solitudeit/Magpie node scripts/sync-release.mjs`，更新 `assets/data/release.json`。
+4. 倉庫 **Settings → Pages** 使用 `main` 分支、`/(root)` 目錄；約 1–2 分鐘後生效。
+
+若把本站搬到其他帳號或倉庫，需同步修改 `assets/js/config.js` 與 `index.html` 內的 GitHub 連結及 `og:` 網址。
+
+官網與 APK 都放在同一個公開倉庫，不需要公開 App 原始碼，也不需要伺服器、FRP 或 ICP 備案。
 
 ### 自訂網域（可選）
 

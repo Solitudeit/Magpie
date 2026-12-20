@@ -1,4 +1,4 @@
-/* 網站設定：部署前請替換為你的實際資訊 */
+/* 網站設定：Magpie for Android（Solitudeit/Magpie） */
 window.MAGPIE_SITE_CONFIG = {
   version: "v0.7.3",
   size: "~101.3 MB",
