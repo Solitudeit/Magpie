@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Magpie for Android — 把手機變成 24/7 本機 AI 路由心臟</title>
-  <meta name="description" content="Magpie for Android 是原生整合 Magpie 核心與 Bun 插件引擎的 Android AI 路由閘道。聚合多帳號 OAuth 訂閱、單號額度防撞牆、首字逾時秒切與智慧條件分流，完全在本機運行，零雲端中轉。">
+  <title>Magpie for Android — 本機 AI 路由閘道</title>
+  <meta name="description" content="Magpie for Android 是基於開源 Magpie 核心與 Bun 插件引擎的 Android 本機 AI 路由閘道，提供多帳號 OAuth 登入、單號額度上限、首字逾時切換與條件分流。請求由手機直接送往各平台官方介面。">
   <meta name="theme-color" content="#141316">
   <meta name="color-scheme" content="dark light">
   <link rel="canonical" href="https://magpie.zlfrp.top/">
@@ -16,14 +16,14 @@
   <meta property="og:url" content="https://magpie.zlfrp.top/">
   <meta property="og:locale" content="zh_TW">
   <meta property="og:locale:alternate" content="zh_CN">
-  <meta property="og:title" content="Magpie for Android — 把手機變成 24/7 本機 AI 路由心臟">
-  <meta property="og:description" content="多帳號 OAuth 自動輪換、額度防撞牆、首字逾時秒切、條件分流。憑證 100% 留在本機。">
+  <meta property="og:title" content="Magpie for Android — 本機 AI 路由閘道">
+  <meta property="og:description" content="多帳號 OAuth 登入、單號額度上限、首字逾時切換與條件分流。憑證保存在手機本機。">
   <meta property="og:image" content="https://magpie.zlfrp.top/assets/og-cover.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Magpie for Android">
-  <meta name="twitter:description" content="把手機變成你的 24/7 本機 AI 路由心臟">
+  <meta name="twitter:description" content="Android 上的本機 AI 路由閘道">
   <meta name="twitter:image" content="https://magpie.zlfrp.top/assets/og-cover.png">
 
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -52,7 +52,7 @@
     "softwareVersion": "0.7.4",
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TWD" },
     "inLanguage": "zh-Hant-TW",
-    "description": "把手機變成 24/7 本機 AI 路由心臟：多帳號 OAuth 輪換、單號額度防撞牆、首字逾時秒切與智慧條件分流。"
+    "description": "Magpie for Android 是 Android 上的本機 AI 路由閘道，提供多帳號 OAuth 登入、單號額度上限、首字逾時切換與條件分流。"
   }
   </script>
 </head>
@@ -115,12 +115,12 @@
         <div class="hero-copy">
           <span class="version-pill">
             <i class="pulse-dot" aria-hidden="true"></i>
-            <span><span data-version>v0.7.4</span> · 原生 Android 8.0+ · ARM64</span>
+            <span><span data-version>v0.7.4</span> · Android 8.0+ · ARM64</span>
           </span>
 
-          <h1 class="hero-title">把手機變成你的<br>24/7 本機 AI<br>路由心臟</h1>
+          <h1 class="hero-title">在你的 Android 手機上<br>運行本機的<br>AI 路由閘道</h1>
 
-          <p class="hero-lead">原生整合 Magpie 核心與 Bun 插件引擎。聚合多帳號 OAuth 訂閱、單號額度防撞牆、首字逾時秒切與智慧條件分流——完全在本機運行，零雲端中轉。</p>
+          <p class="hero-lead">基於開源 Magpie 核心與 Bun 插件引擎，提供多帳號 OAuth 登入、單號額度上限、首字逾時切換與條件分流。請求由手機直接送往各平台官方介面，不經過第三方伺服器。</p>
 
           <div class="hero-ctas">
             <a class="btn btn-primary btn-lg" data-apk-link href="https://github.com/Solitudeit/Magpie/releases/download/v0.7.4/Magpie_v0.7.4-debug.apk" download hidden>
@@ -136,12 +136,12 @@
 
           <dl class="hero-metrics">
             <div class="metric">
-              <dt>官方品牌圖示</dt>
+              <dt>品牌圖示</dt>
               <dd>239</dd>
             </div>
             <div class="metric">
-              <dt>本機零中轉</dt>
-              <dd>100<span>%</span></dd>
+              <dt>OAuth 入口</dt>
+              <dd>7</dd>
             </div>
             <div class="metric">
               <dt>核心路由策略</dt>
@@ -773,27 +773,27 @@
       <div class="wrap">
         <div class="section-head reveal">
           <span class="eyebrow">核心能力</span>
-          <h2>為長時間運行的 Agent 而生</h2>
-          <p class="section-lead">從多帳號調度到首字秒切，再到條件分流——把不穩定的上游，變成一個可靠的端點。</p>
+          <h2>為長時間運行的 Agent 設計</h2>
+          <p class="section-lead">多帳號調度、首字逾時切換與條件分流，集中在同一個本機端點。</p>
         </div>
 
         <div class="bento">
           <article class="bento-card bento-a reveal" id="routing">
             <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="16" r="3"/><path d="M11 8h3a2 2 0 0 1 2 2v3"/></svg></span>
             <div>
-              <h3>多帳號真·自動輪換與防撞牆</h3>
-              <p>同平台多帳號不只是「能登多個」，而是可精細控管每個帳號如何消耗。</p>
+              <h3>多帳號分配與額度控制</h3>
+              <p>同平台可登入多個帳號，並設定各帳號的額度使用方式。</p>
             </div>
             <div class="strategy-block">
               <div class="chip-row" role="group" aria-label="分配模式">
-                <button type="button" class="chip on" data-strategy="primary" data-desc="主號額度尚餘時，所有請求優先送往主號；觸頂才切換備號。">優先用主號</button>
-                <button type="button" class="chip" data-strategy="fastest" data-desc="依各帳號下次重置時間排序，優先消耗最快回血的額度。">最快重置</button>
-                <button type="button" class="chip" data-strategy="drain" data-desc="先把單一帳號的額度榨乾，再切換下一個，減少來回切換。">榨乾再切</button>
+                <button type="button" class="chip on" data-strategy="primary" data-desc="主號額度尚有剩餘時，請求優先送往主號；用完後再切換備用帳號。">優先用主號</button>
+                <button type="button" class="chip" data-strategy="fastest" data-desc="依各帳號下次重置時間排序，優先使用最快恢復的額度。">最快重置</button>
+                <button type="button" class="chip" data-strategy="drain" data-desc="先把單一帳號的額度用完，再切換下一個，減少來回切換。">用完再切</button>
                 <button type="button" class="chip" data-strategy="roundrobin" data-desc="依序輪流分配請求，讓多個帳號平均分攤。">輪詢</button>
-                <button type="button" class="chip" data-strategy="balance" data-desc="比較各帳號剩餘額度，優先送往餘量最多的帳號。">餘額優先</button>
-                <button type="button" class="chip" data-strategy="weighted" data-desc="依自訂權重分配流量，重要帳號可以承擔更多請求。">權重</button>
+                <button type="button" class="chip" data-strategy="balance" data-desc="比較各帳號剩餘額度，優先送往剩餘最多的帳號。">餘額優先</button>
+                <button type="button" class="chip" data-strategy="weighted" data-desc="依自訂權重分配請求。">權重</button>
               </div>
-              <p class="strategy-note" id="strategyNote" aria-live="polite">主號額度尚餘時，所有請求優先送往主號；觸頂才切換備號。</p>
+              <p class="strategy-note" id="strategyNote" aria-live="polite">主號額度尚有剩餘時，請求優先送往主號；用完後再切換備用帳號。</p>
             </div>
             <div class="tag-row" aria-label="可調參數">
               <span class="tag">上限 80%</span>
@@ -808,7 +808,7 @@
             <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg></span>
             <div>
               <h3>首字逾時秒切 &amp; 排隊緩衝</h3>
-              <p>徹底終結上游假死卡住 30 秒拖垮長任務；滿載先排隊，不直接拋 429 給 Agent。</p>
+              <p>上游在設定時間內沒有回傳首字時切換備援；忙碌時先排隊，不直接回傳 429 給 Agent。</p>
             </div>
             <ol class="timeline">
               <li class="tl-item">
@@ -821,8 +821,8 @@
               <li class="tl-item">
                 <i class="tl-dot sage" aria-hidden="true"></i>
                 <div>
-                  <b>上游 B · 無縫接手</b>
-                  <span><span class="mono">1.2s</span> 吐出首字，串流持續</span>
+                  <b>上游 B · 接管請求</b>
+                  <span><span class="mono">1.2s</span> 回傳首字，串流持續</span>
                 </div>
               </li>
             </ol>
@@ -842,7 +842,7 @@
             <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h6l2 3h8M4 12h4l2 3h10M4 18h8l2-3h6"/></svg></span>
             <div>
               <h3>智慧條件分流路由引擎</h3>
-              <p>Agent 只填一個 <code>group/daily</code>，閘道自動依內容決定交給誰處理。</p>
+              <p>Agent 只需填一個 <code>group/daily</code>，閘道會依內容選擇模型。</p>
             </div>
             <ul class="rule-list">
               <li class="rule"><span>含圖片請求</span><i aria-hidden="true">→</i><code>gemini/pro</code></li>
@@ -855,19 +855,19 @@
           <article class="bento-card bento-d reveal">
             <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 10h8M8 14h5"/></svg></span>
             <div>
-              <h3>全流程登入與 Bun 社群插件</h3>
-              <p>內建 arm64 Go 核心 + Bun 執行期；瀏覽器 OAuth、Device Code、手機簡訊驗證碼、Cookie／Setup Token 一站打通。</p>
+              <h3>登入流程與 Bun 社群插件</h3>
+              <p>內建 arm64 Go 核心與 Bun 執行期，支援瀏覽器 OAuth、Device Code、手機簡訊驗證碼、Cookie 與 Setup Token 登入。</p>
             </div>
             <div class="mini-steps">
               <div class="mini-step">
                 <span class="step-num">01</span>
                 <b>回呼連結</b>
-                <span>剪貼簿一鍵偵測，貼上即完成登入。</span>
+                <span>從剪貼簿讀取連結，貼上後完成登入。</span>
               </div>
               <div class="mini-step">
                 <span class="step-num">02</span>
                 <b>多號隔離</b>
-                <span>無痕工作階段引導，同平台多帳號互不干擾。</span>
+                <span>以獨立工作階段引導登入，同平台多帳號分開保存。</span>
               </div>
               <div class="mini-step">
                 <span class="step-num">03</span>
@@ -892,8 +892,8 @@
       <div class="wrap">
         <div class="section-head reveal">
           <span class="eyebrow">快速接入</span>
-          <h2>30 秒接入任何 Agent</h2>
-          <p class="section-lead">把手機上的 Magpie 接給本機或同 Wi-Fi 的開發工具。選好客戶端與網路模式，複製即可使用。</p>
+          <h2>接入本機或區網的 Agent</h2>
+          <p class="section-lead">把 Magpie 接給本機或同 Wi-Fi 的開發工具。選好客戶端與網路模式後，複製設定即可使用。</p>
         </div>
 
         <div class="connect-card reveal">
@@ -930,7 +930,7 @@
             </div>
             <pre class="code-body" tabindex="0"><code id="connectCode"></code></pre>
           </div>
-          <p class="connect-hint">把範例中的 <code>192.168.1.24</code> 換成你手機在區網的 IP；金鑰請在 App「閘道」頁複製。區網共用時請設定獨立的 Caller Key。</p>
+          <p class="connect-hint">把範例中的 <code>192.168.1.24</code> 換成手機在區網的 IP；金鑰請在 App 的「閘道」頁複製。開啟區網共用時，請設定獨立的 Caller Key。</p>
         </div>
       </div>
     </section>
@@ -940,8 +940,8 @@
       <div class="wrap">
         <div class="section-head reveal">
           <span class="eyebrow">本機優先</span>
-          <h2>你的憑證，只留在你的手機</h2>
-          <p class="section-lead">所有請求從手機直接發往官方介面。沒有第三方中轉，也沒有開發者伺服器。</p>
+          <h2>憑證保存在手機本機</h2>
+          <p class="section-lead">請求由手機直接送往各平台官方介面，不經過第三方伺服器。</p>
         </div>
 
         <div class="arch reveal">
@@ -964,20 +964,20 @@
               </div>
             </div>
             <div class="arch-link" aria-hidden="true"><i></i><span>HTTPS 直連或自訂代理</span><i></i></div>
-            <div class="arch-node">各大 AI 平台官方介面（無第三方中轉伺服器）</div>
+            <div class="arch-node">各大 AI 平台官方介面</div>
           </div>
         </div>
 
         <div class="sec-grid">
           <article class="sec-card reveal">
             <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></span>
-            <h3>零雲端中轉</h3>
-            <p>所有 API Key、OAuth Token 與請求日誌僅存於手機本機應用沙盒，不上傳任何開發者伺服器。</p>
+            <h3>本機請求路徑</h3>
+            <p>API Key、OAuth Token 與請求日誌保存在手機本機的應用沙盒中。</p>
           </article>
           <article class="sec-card reveal">
             <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v2"/></svg></span>
-            <h3>區網安全護欄</h3>
-            <p>預設僅監聽 <code>127.0.0.1</code>；開啟區網共用時強制驗證獨立 Caller Key，並支援允許 IP 白名單與隱私關鍵詞自動脫敏。</p>
+            <h3>區網存取控制</h3>
+            <p>預設監聽 <code>127.0.0.1</code>；開啟區網共用時需設定獨立的 Caller Key，並可設定 IP 白名單與敏感詞脫敏。</p>
           </article>
           <article class="sec-card reveal">
             <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M8 12l3 3 5-6"/></svg></span>
@@ -993,8 +993,8 @@
       <div class="wrap">
         <div class="section-head reveal">
           <span class="eyebrow">常駐保活</span>
-          <h2>讓閘道在 Android 上長期保持連線</h2>
-          <p class="section-lead">各家 ROM 的後台策略不同。App 內建 4 層保活機制，以下再把實戰驗證過的設定整理給你。</p>
+          <h2>協助閘道在 Android 上維持背景連線</h2>
+          <p class="section-lead">各家 ROM 的後台策略不同。App 內建下列保活機制，以下整理常見的系統設定。</p>
         </div>
 
         <div class="keep-grid">
@@ -1033,7 +1033,7 @@
             <ul class="check-list">
               <li>設定 → 應用程式 → Magpie → 電池 → 允許「完全後台行為」。</li>
               <li>關閉「省電模式」對 Magpie 的自動限制。</li>
-              <li>在最近任務中長按 Magpie 卡片，選擇「鎖定」。關聯啟動會讓它較早被拉起。</li>
+              <li>在最近任務中長按 Magpie 卡片，選擇「鎖定」。關聯啟動可讓系統較早啟動 Magpie。</li>
             </ul>
           </div>
           <div class="device-panel" data-device-panel="lineage" hidden>
@@ -1068,7 +1068,7 @@
         <div class="section-head reveal">
           <span class="eyebrow">下載中心</span>
           <h2>取得最新版本</h2>
-          <p class="section-lead">APK 直接下載，SHA-256 校驗碼一併附上。沒有帳號、沒有付費牆。</p>
+          <p class="section-lead">APK 直接下載，附上 SHA-256 校驗碼。不需要帳號。</p>
         </div>
 
         <div class="download-card reveal">
@@ -1096,7 +1096,7 @@
             <div class="hash-block" hidden>
               <span class="hash-label">SHA-256</span>
               <div class="hash-row">
-                <code class="hash" data-sha>76ad402c3282cfe874591d7e9028db4a89b457fbd40d30d3befdb235e019444d</code>
+                <code class="hash" data-sha>f35d2e12f3d0003c597a451993f8c38a416fdf63937eb451938f0c9767384508</code>
                 <button class="icon-btn hash-copy" type="button" aria-label="複製 SHA-256">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>
                 </button>
@@ -1171,14 +1171,14 @@
               <span>Magpie Android 和原版桌面端 Magpie 是什麼關係？</span>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
             </button>
-            <div class="faq-a"><div><p>Magpie for Android 以開源 <code>yetone/magpie</code> 核心為基礎，針對 Android 重新打造原生體驗，加入多帳號管理、單號額度防撞牆、智慧路由與本機 UI。本 App 由獨立開發者維護，並非上游官方發行版。</p></div></div>
+            <div class="faq-a"><div><p>Magpie for Android 以開源 <code>yetone/magpie</code> 核心為基礎，實作 Android 應用程式，加入多帳號管理、單號額度上限、路由與本機介面。本 App 由獨立開發者維護，並非上游官方發行版。</p></div></div>
           </div>
           <div class="faq-item">
             <button class="faq-q" type="button" aria-expanded="false">
               <span>為什麼 APK 體積約 100 MB？</span>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
             </button>
-            <div class="faq-a"><div><p>安裝包內建完整的 arm64 Go 閘道核心（<code>libmagpie.so</code>）、Bun 插件引擎（<code>libbun.so</code>）與 239 個品牌圖示。開箱即用，不需要額外安裝 Termux 或任何執行環境。</p></div></div>
+            <div class="faq-a"><div><p>安裝包包含 arm64 Go 閘道核心（<code>libmagpie.so</code>）、Bun 插件引擎（<code>libbun.so</code>）與 239 個品牌圖示，不需要額外安裝 Termux 或執行環境。</p></div></div>
           </div>
           <div class="faq-item">
             <button class="faq-q" type="button" aria-expanded="false">
@@ -1192,28 +1192,28 @@
               <span>支援哪些 Agent 客戶端？能否讓同 Wi-Fi 的電腦連線？</span>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
             </button>
-            <div class="faq-a"><div><p>任何支援 OpenAI / Anthropic 相容端點的客戶端都可以，例如 Claude Code、Codex CLI、OpenCode、Cherry Studio、ChatBox。開啟「區網共用」並設定 Caller Key 後，同 Wi-Fi 的電腦即可透過手機 IP 連線。</p></div></div>
+            <div class="faq-a"><div><p>一般支援 OpenAI / Anthropic 相容端點的客戶端都可以使用，例如 Claude Code、Codex CLI、OpenCode、Cherry Studio、ChatBox。開啟「區網共用」並設定 Caller Key 後，同一 Wi-Fi 下的電腦可透過手機 IP 連線。</p></div></div>
           </div>
           <div class="faq-item">
             <button class="faq-q" type="button" aria-expanded="false">
               <span>為什麼某些平台簽到會提示「需要圖形驗證碼」？</span>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
             </button>
-            <div class="faq-a"><div><p>人機驗證無法自動繞過。遇到提示時，請前往該平台的官方頁面完成驗證後再試；其餘簽到流程仍會正常執行。</p></div></div>
+            <div class="faq-a"><div><p>遇到圖形驗證碼時，需要前往該平台的官方頁面手動完成驗證；其餘簽到流程仍會正常執行。</p></div></div>
           </div>
           <div class="faq-item">
             <button class="faq-q" type="button" aria-expanded="false">
-              <span>我的 OAuth Token 與 API Key 安全嗎？會上傳到任何伺服器嗎？</span>
+              <span>我的 OAuth Token 與 API Key 會被上傳嗎？</span>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
             </button>
-            <div class="faq-a"><div><p>所有憑證與請求日誌只存放在手機本機的應用沙盒，不會上傳到開發者伺服器。開啟區網共用時，閘道會強制驗證獨立的 Caller Key；你也可以設定允許 IP 白名單與敏感詞脫敏。</p></div></div>
+            <div class="faq-a"><div><p>憑證與請求日誌保存在手機本機的應用沙盒中。開啟區網共用時，需設定獨立的 Caller Key，並可設定 IP 白名單與敏感詞脫敏。</p></div></div>
           </div>
           <div class="faq-item">
             <button class="faq-q" type="button" aria-expanded="false">
-              <span>使用本軟體是否保證 100% 安全、穩定或不會觸發帳號風控？</span>
+              <span>使用本軟體是否保證安全、穩定或不會觸發帳號風控？</span>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
             </button>
-            <div class="faq-a"><div><p>不保證。Magpie for Android 依「現況」（AS-IS）提供，無法控制第三方平台的介面變動、系統後台限制、裝置本機安全環境或各平台的風控與條款政策。安裝前請詳閱下載區的<a href="#disclaimer">使用須知與免責聲明</a>，並自行評估風險。</p></div></div>
+            <div class="faq-a"><div><p>不保證。Magpie for Android 依「現況」（AS-IS）提供；第三方平台的介面變動、系統後台限制、裝置安全與平台風控政策，都不在本專案控制範圍內。安裝前請詳閱下載區的<a href="#disclaimer">使用須知與免責聲明</a>，並自行評估風險。</p></div></div>
           </div>
           <div class="faq-item">
             <button class="faq-q" type="button" aria-expanded="false">

@@ -16,7 +16,7 @@
 │   │   ├── config.js             # 站點設定（版本、APK、GitHub 連結）
 │   │   ├── main.js               # 主題、手機模擬器、接入切換、QR、複製等
 │   │   └── vendor/qrcode.js      # qrcode-generator（MIT，離線 SVG QR）
-│   ├── brand-icons/              # 18 個官方品牌向量圖示（已從 App assets 同步）
+│   ├── brand-icons/              # 18 個品牌向量圖示（簡化示意，非官方標誌）
 │   ├── data/release.json         # 版本資料（可由腳本自動同步）
 │   ├── favicon.svg
 │   ├── og-cover.png              # 1200×630 繁體社群分享圖
@@ -119,7 +119,7 @@ Release 說明可用兩個小標題同時提供繁中與簡中版本，同步腳
 ## 注意事項
 
 - **原始截圖含敏感資訊**（內網 IP、API Key 尾碼、帳號名稱），請勿提交或貼到公開頁面；`.gitignore` 已排除 `Screenshot_*.jpg`。
-- `assets/brand-icons/` 已從 App 的 `app/src/main/assets/brand-icons/` 同步 18 個官方品牌 SVG 圖示；單色圖示（OpenAI / Cursor / Grok / Kimi / Trae）會透過 `.mono-icon` 在深色底自動反轉顯示。第三方商標與圖示歸原權利人所有。
+- `assets/brand-icons/` 是 18 個品牌向量示意圖示，僅供官網展示使用，並非官方標誌；單色圖示（OpenAI / Cursor / Grok / Kimi / Trae）會透過 `.mono-icon` 在深色底自動反轉顯示。第三方商標與圖示歸原權利人所有。
 - APK 走 GitHub Releases，不進版本庫；GitHub Pages 只託管靜態官網。新版本若沒有提供 SHA-256，官網會隱藏下載按鈕，補上後再跑一次同步即可。
 - GitHub Pages 與 GitHub Releases 在中國大陸偶爾會較慢或間歇無法開啟；可先上線，之後再用 `MAGPIE_APK_URL` / `APK_URL` 指向物件儲存或自建鏡像，官網也可另行鏡像到 Cloudflare Pages 等靜態託管。
 - 若要在 Discord / Telegram / X 分享，確認 `og:image` 指向已部署的 `assets/og-cover.png` 絕對網址。
