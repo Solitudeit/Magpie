@@ -1,12 +1,13 @@
 # Magpie for Android 官方網站
 
-零建置、純靜態（HTML + CSS + 原生 JavaScript）的產品官網，可直接部署到 GitHub Pages。全站為繁體中文（`zh-Hant-TW`）；主視覺為深色，首次開啟跟隨系統偏好，並可手動切換深／淺色（會記住選擇）。
+零建置、純靜態（HTML + CSS + 原生 JavaScript）的產品官網，可直接部署到 GitHub Pages。提供兩套獨立頁面：繁體中文（`zh-Hant-TW`，根目錄 `/`）與簡體中文（`zh-Hans-CN`，`/zh-CN/`），各自採用當地慣用詞彙與標點，不使用翻譯框架或執行期語言切換。主視覺為深色，首次開啟跟隨系統偏好，並可手動切換深／淺色（會記住選擇）。
 
 ## 目錄結構
 
 ```text
 .
-├── index.html                    # 單頁官網（9 大區塊）
+├── index.html                    # 繁體中文單頁官網（9 大區塊）
+├── zh-CN/index.html              # 簡體中文單頁官網（獨立文案，與繁中頁共用資源）
 ├── assets/
 │   ├── css/
 │   │   ├── tokens.css            # 深／淺主題設計變數
@@ -18,7 +19,8 @@
 │   ├── brand-icons/              # 18 個官方品牌向量圖示（已從 App assets 同步）
 │   ├── data/release.json         # 版本資料（可由腳本自動同步）
 │   ├── favicon.svg
-│   └── og-cover.png              # 1200×630 社群分享圖
+│   ├── og-cover.png              # 1200×630 繁體社群分享圖
+│   └── og-cover-zh-cn.png        # 1200×630 簡體社群分享圖
 ├── scripts/sync-release.mjs      # GitHub Releases → release.json 同步腳本
 ├── .github/workflows/sync-release.yml
 ├── .nojekyll                     # GitHub Pages：停用 Jekyll
@@ -33,18 +35,18 @@
 python3 -m http.server 8080
 ```
 
-開啟 <http://localhost:8080>。不要直接用 `file://` 開，因為 `release.json` 的 `fetch` 在部分瀏覽器會被 CORS 擋下；網站仍可運作，但會使用靜態預設值。
+開啟 <http://localhost:8080>（繁體）或 <http://localhost:8080/zh-CN/>（簡體）。不要直接用 `file://` 開，因為 `release.json` 的 `fetch` 在部分瀏覽器會被 CORS 擋下；網站仍可運作，但會使用靜態預設值。
 
 ## 部署到 GitHub Pages
 
 本站已部署於 <https://magpie.zlfrp.top/>，原始碼在 `Solitudeit/Magpie`。
 
 1. 把變更推送到 `main`（`Screenshot_*.jpg`、`releases/`、`*.apk` 已在 `.gitignore` 排除）。
-2. 新版本：到 **Releases → Draft a new release**，建立版本標籤（例如 `v0.7.3`），把 APK 上傳為附件，並附上 64 位 SHA-256（或一併上傳 `.sha256` 附件）。
+2. 新版本：到 **Releases → Draft a new release**，建立版本標籤（例如 `v0.7.3`），把 APK 上傳為附件，並附上 64 位 SHA-256（或一併上傳 `.sha256` 附件）。版本說明的寫法見下方「雙語版本說明」。
 3. 開啟 **Actions → Sync release data → Run workflow**，或在本機執行 `GITHUB_REPO=Solitudeit/Magpie node scripts/sync-release.mjs`，更新 `assets/data/release.json`。
 4. 倉庫 **Settings → Pages** 使用 `main` 分支、`/(root)` 目錄；約 1–2 分鐘後生效。
 
-若把本站搬到其他帳號或倉庫，需同步修改 `assets/js/config.js` 與 `index.html` 內的 GitHub 連結及 `og:` 網址。
+若把本站搬到其他帳號或倉庫，需同步修改 `assets/js/config.js`、`index.html` 與 `zh-CN/index.html` 內的 GitHub 連結及 `og:` 網址。
 
 官網與 APK 都放在同一個公開倉庫，不需要公開 App 原始碼，也不需要伺服器、FRP 或 ICP 備案。
 
@@ -90,6 +92,20 @@ node scripts/sync-release.mjs
 - `--offline`：不呼叫 GitHub API。
 
 腳本會寫入 `assets/data/release.json`。若 API 失敗且已有檔案，會保留舊資料並正常結束，避免官網出現空的下載按鈕。
+
+### 雙語版本說明
+
+Release 說明可用兩個小標題同時提供繁中與簡中版本，同步腳本會分別寫入 `notes` 與 `notesSimplified`。沒有雙語標題的舊 Release 維持單一 `notes`，並保留既有 `notesSimplified`：
+
+```markdown
+### 繁體中文
+- 修正登入流程與額度顯示。
+
+### 简体中文
+- 修复登录流程与额度显示。
+```
+
+官網兩頁會各自讀取對應語言；缺少簡體說明時，簡中頁暫以繁體 `notes` 顯示。
 
 ### GitHub Actions 自動同步
 

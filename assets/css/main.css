@@ -294,6 +294,26 @@ body.scrolled .navbar { border-color: var(--border-active); }
 .nav-dl:active { transform: scale(.975); }
 .nav-ver { font-variant-numeric: tabular-nums; }
 
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  min-width: 44px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-ctrl);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transition: color .15s ease, border-color .15s ease, transform .09s ease-out;
+}
+.lang-switch:hover { color: var(--text-primary); border-color: var(--border-active); }
+.lang-switch:active { transform: scale(.95); }
+
 .menu-btn { display: none; }
 
 /* 手機選單 */
@@ -2147,11 +2167,17 @@ body.scrolled .navbar { border-color: var(--border-active); }
   .nav-ver { display: none; }
   .navbar { padding: 0 6px 0 10px; }
   .brand-tag { display: none; }
+  .lang-switch { padding: 0 8px; font-size: 11.5px; }
   .hero-ctas { flex-direction: column; align-items: stretch; }
   .hero-ctas .btn { width: 100%; }
   .dl-version { font-size: 36px; }
   .release-head { align-items: flex-start; flex-direction: column; }
   .footer-bottom { flex-direction: column; }
+}
+
+@media (max-width: 390px) {
+  .nav-dl { width: 38px; padding: 0; justify-content: center; }
+  .nav-dl span { display: none; }
 }
 
 @media (max-width: 480px) {

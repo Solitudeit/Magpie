@@ -18,6 +18,33 @@
     demoKey: 'mgp_live_xxxxxxxxxxxx'
   }, window.MAGPIE_SITE_CONFIG || {});
 
+  var docEl = document.documentElement;
+  var ROOT = docEl.getAttribute('data-root') || '';
+  var RELEASE_NOTES_KEY = docEl.getAttribute('data-release-notes') || 'notes';
+
+  function localText(name, fallback) {
+    var value = docEl.getAttribute(name);
+    return value === null || value === '' ? fallback : value;
+  }
+
+  var TEXT = {
+    themeLight: localText('data-theme-light-label', '切換亮色模式'),
+    themeDark: localText('data-theme-dark-label', '切換深色模式'),
+    listenLan: localText('data-listen-lan-label', '區網共用中'),
+    listenLocal: localText('data-listen-local-label', '本機運行中'),
+    localOnly: localText('data-local-only-label', '僅限本機'),
+    gateway: localText('data-gateway-label', '閘道'),
+    lanShare: localText('data-lan-share-label', '區網共用'),
+    localLoop: localText('data-local-loop-label', '本機回環'),
+    copied: localText('data-copied-label', '已複製'),
+    copyFailed: localText('data-copy-failed-label', '複製失敗'),
+    expand: localText('data-expand-label', '展開完整紀錄'),
+    collapse: localText('data-collapse-label', '收起完整紀錄'),
+    qrAlt: localText('data-qr-alt', '下載 Magpie for Android APK'),
+    qrFail: localText('data-qr-fail', 'QR Code 產生失敗'),
+    latest: localText('data-latest-label', '最新')
+  };
+
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $$(sel, root) {
     return Array.prototype.slice.call((root || document).querySelectorAll(sel));
@@ -46,7 +73,7 @@
       try { localStorage.setItem('magpie-theme', theme); } catch (e) {}
     }
     if (themeBtn) {
-      themeBtn.setAttribute('aria-label', theme === 'dark' ? '切換亮色模式' : '切換深色模式');
+      themeBtn.setAttribute('aria-label', theme === 'dark' ? TEXT.themeLight : TEXT.themeDark);
     }
     if (themeMeta) {
       themeMeta.setAttribute('content', theme === 'dark' ? '#141316' : '#F2F2F7');
@@ -190,9 +217,9 @@
     var sub = $('#p-gw-sub');
     var url = $('#p-gw-url');
 
-    if (status) status.textContent = lan ? '區網共用中' : '本機運行中';
-    if (addr) addr.textContent = lan ? ('0.0.0.0:' + port + ' · ' + ip) : ('127.0.0.1:' + port + ' · 僅限本機');
-    if (sub) sub.textContent = lan ? ('閘道 · 0.0.0.0:' + port) : ('閘道 · 127.0.0.1:' + port);
+    if (status) status.textContent = lan ? TEXT.listenLan : TEXT.listenLocal;
+    if (addr) addr.textContent = lan ? ('0.0.0.0:' + port + ' · ' + ip) : ('127.0.0.1:' + port + ' · ' + TEXT.localOnly);
+    if (sub) sub.textContent = lan ? (TEXT.gateway + ' · 0.0.0.0:' + port) : (TEXT.gateway + ' · 127.0.0.1:' + port);
     if (url) url.textContent = 'http://' + host + '/v1';
   }
 
@@ -315,6 +342,14 @@
     }
   };
 
+  var clientDataEl = $('#clientExamples');
+  if (clientDataEl) {
+    try {
+      var customClients = JSON.parse(clientDataEl.textContent);
+      if (customClients && typeof customClients === 'object') CLIENTS = customClients;
+    } catch (e) {}
+  }
+
   var connectState = { client: 'claude', host: 'lan' };
   var codeEl = $('#connectCode');
   var codeLabel = $('#codeLabel');
@@ -330,7 +365,7 @@
     if (codeEl) codeEl.textContent = text;
     if (codeLabel) {
       codeLabel.textContent = client.label + ' · ' +
-        (connectState.host === 'lan' ? '區網共用' : '本機回環');
+        (connectState.host === 'lan' ? TEXT.lanShare : TEXT.localLoop);
     }
   }
 
@@ -377,11 +412,11 @@
       if (!btn) return;
       if (ok) {
         btn.classList.add('copied');
-        btn.setAttribute('aria-label', '已複製');
-        if (labelEl) labelEl.textContent = '已複製';
+        btn.setAttribute('aria-label', TEXT.copied);
+        if (labelEl) labelEl.textContent = TEXT.copied;
         window.setTimeout(reset, 1800);
       } else if (labelEl) {
-        labelEl.textContent = '複製失敗';
+        labelEl.textContent = TEXT.copyFailed;
         window.setTimeout(reset, 1800);
       }
     }
@@ -469,7 +504,7 @@
         item.hidden = expanded;
       });
       releaseMore.setAttribute('aria-expanded', expanded ? 'false' : 'true');
-      releaseMore.textContent = expanded ? '展開完整紀錄' : '收起完整紀錄';
+      releaseMore.textContent = expanded ? TEXT.expand : TEXT.collapse;
     });
   }
 
@@ -565,10 +600,10 @@
         cellSize: 8,
         margin: 2,
         scalable: true,
-        alt: '下載 Magpie for Android APK'
+        alt: TEXT.qrAlt
       });
     } catch (e) {
-      box.textContent = 'QR Code 產生失敗';
+      box.textContent = TEXT.qrFail;
     }
   }
 
@@ -595,12 +630,12 @@
       if (index === 0) {
         var tag = document.createElement('span');
         tag.className = 'release-tag';
-        tag.textContent = '最新';
+        tag.textContent = TEXT.latest;
         ver.appendChild(tag);
       }
 
       var p = document.createElement('p');
-      p.textContent = rel.notes || '';
+      p.textContent = rel[RELEASE_NOTES_KEY] || rel.notes || '';
 
       article.appendChild(ver);
       article.appendChild(p);
@@ -618,7 +653,7 @@
       } else {
         more.hidden = false;
         more.setAttribute('aria-expanded', 'false');
-        more.textContent = '展開完整紀錄';
+        more.textContent = TEXT.expand;
       }
     }
   }
@@ -637,11 +672,21 @@
     renderCode();
   }
 
+  $$('a[data-lang-switch]').forEach(function (link) {
+    link.addEventListener('click', function (event) {
+      var base = link.getAttribute('href').split('#')[0];
+      if (location.hash) {
+        event.preventDefault();
+        window.location.href = base + location.hash;
+      }
+    });
+  });
+
   applyConfig();
   renderCode();
   renderQr();
 
-  fetch('assets/data/release.json', { cache: 'no-store' })
+  fetch(ROOT + 'assets/data/release.json', { cache: 'no-store' })
     .then(function (response) { return response.ok ? response.json() : null; })
     .then(applyReleaseData)
     .catch(function () { /* 離線或檔案不存在時使用靜態設定 */ });

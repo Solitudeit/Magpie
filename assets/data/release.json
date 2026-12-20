@@ -9,6 +9,7 @@
       "version": "v0.7.3",
       "date": "2026-12-20",
       "notes": "全量上游 Schema 校準、原子 provider/route 切換、可選登入步驟一鍵跳過（完整支援訊飛 Loomy 等簡訊登入）、Mistral 金鑰落盤修復。",
+      "notesSimplified": "全量上游 Schema 校准、原子 provider/route 切换、可选登录步骤一键跳过（完整支持讯飞 Loomy 等短信登录）、Mistral 密钥落盘修复。",
       "page": "https://github.com/Solitudeit/Magpie/releases/tag/v0.7.3"
     }
   ]

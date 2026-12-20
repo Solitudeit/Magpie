@@ -79,6 +79,36 @@ function extractChangelog(body) {
   return stripMarkdown(body).slice(0, 300);
 }
 
+/**
+ * Release 說明可同時放入「繁體中文」與「简体中文」兩個小標題區段：
+ *
+ *   ### 繁體中文
+ *   - ...
+ *
+ *   ### 简体中文
+ *   - ...
+ *
+ * 沒有雙語小標題時，沿用單一 notes；簡體欄位會保留同版本既有內容。
+ */
+function splitLanguageSections(body) {
+  if (!body) return null;
+  const text = String(body);
+  const heading = /^#{2,4}\s*(繁體中文|繁体中文|正體中文|简体中文|簡體中文)\s*$/gm;
+  const matches = Array.from(text.matchAll(heading));
+  if (matches.length < 2) return null;
+
+  const sections = {};
+  matches.forEach((match, index) => {
+    const start = (match.index || 0) + match[0].length;
+    const end = index + 1 < matches.length ? matches[index + 1].index : text.length;
+    const key = /繁|正/.test(match[1]) ? 'hant' : 'hans';
+    const notes = extractChangelog(text.slice(start, end));
+    if (notes && !sections[key]) sections[key] = notes;
+  });
+
+  return sections.hant && sections.hans ? sections : null;
+}
+
 function extractSha(text) {
   if (!text) return null;
   const value = String(text);
@@ -197,12 +227,21 @@ async function main() {
   if (!offline) {
     console.log(`查詢 GitHub Releases：${repo}`);
     const githubReleases = await fetchGitHubReleases();
-    releases = githubReleases.map((release) => ({
-      version: release.version,
-      date: release.date,
-      notes: release.notes,
-      page: release.page
-    }));
+    const existingByVersion = new Map(
+      (Array.isArray(existing.releases) ? existing.releases : [])
+        .map((release) => [release.version, release])
+    );
+    releases = githubReleases.map((release) => {
+      const sections = splitLanguageSections(release.body);
+      const previous = existingByVersion.get(release.version) || {};
+      return {
+        version: release.version,
+        date: release.date,
+        notes: (sections && sections.hant) || release.notes,
+        notesSimplified: (sections && sections.hans) || previous.notesSimplified || '',
+        page: release.page
+      };
+    });
     latest = githubReleases[0];
 
     if (latest.apkAsset) {

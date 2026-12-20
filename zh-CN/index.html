@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="zh-Hans-CN" data-theme="dark" data-root="../" data-theme-light-label="切换浅色模式" data-theme-dark-label="切换深色模式" data-listen-lan-label="局域网共享中" data-listen-local-label="本机运行中" data-local-only-label="仅限本机" data-gateway-label="网关" data-lan-share-label="局域网共享" data-local-loop-label="本机回环" data-copied-label="已复制" data-copy-failed-label="复制失败" data-expand-label="展开完整记录" data-collapse-label="收起完整记录" data-qr-alt="下载 Magpie for Android APK" data-qr-fail="QR Code 生成失败" data-latest-label="最新" data-release-notes="notesSimplified">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Magpie for Android — 把手机变成 24/7 本机 AI 路由心脏</title>
+  <meta name="description" content="Magpie for Android 是原生集成 Magpie 核心与 Bun 插件引擎的 Android AI 路由网关。聚合多账号 OAuth 订阅、单账号额度防撞墙、首字超时秒切与智能条件分流，完全在本机运行，零云端中转。">
+  <meta name="theme-color" content="#141316">
+  <meta name="color-scheme" content="dark light">
+  <link rel="canonical" href="https://magpie.zlfrp.top/zh-CN/">
+  <link rel="alternate" hreflang="zh-Hant-TW" href="https://magpie.zlfrp.top/">
+  <link rel="alternate" hreflang="zh-Hans-CN" href="https://magpie.zlfrp.top/zh-CN/">
+  <link rel="alternate" hreflang="x-default" href="https://magpie.zlfrp.top/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://magpie.zlfrp.top/zh-CN/">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="zh_TW">
+  <meta property="og:title" content="Magpie for Android — 把手机变成 24/7 本机 AI 路由心脏">
+  <meta property="og:description" content="多账号 OAuth 自动轮换、额度防撞墙、首字超时秒切、条件分流。凭证 100% 留在本机。">
+  <meta property="og:image" content="https://magpie.zlfrp.top/assets/og-cover-zh-cn.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Magpie for Android">
+  <meta name="twitter:description" content="把手机变成你的 24/7 本机 AI 路由心脏">
+  <meta name="twitter:image" content="https://magpie.zlfrp.top/assets/og-cover-zh-cn.png">
+
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/main.css">
+
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('magpie-theme'); } catch (e) {}
+      if (t !== 'light' && t !== 'dark') {
+        t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+      }
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Magpie for Android",
+    "url": "https://magpie.zlfrp.top/zh-CN/",
+    "operatingSystem": "Android 8.0+",
+    "applicationCategory": "DeveloperApplication",
+    "softwareVersion": "0.7.3",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" },
+    "inLanguage": "zh-Hans-CN",
+    "description": "把手机变成 24/7 本机 AI 路由心脏：多账号 OAuth 轮换、单账号额度防撞墙、首字超时秒切与智能条件分流。"
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="site-header" id="top">
+    <nav class="navbar" aria-label="主导航">
+      <a class="brand" href="#top" aria-label="Magpie for Android 首页">
+        <img class="brand-logo" src="../assets/favicon.svg" alt="" width="28" height="28">
+        <span class="brand-name">Magpie</span>
+        <span class="brand-tag">Android</span>
+      </a>
+
+      <div class="nav-links">
+        <a href="#features">核心能力</a>
+        <a href="#routing">多账号与路由</a>
+        <a href="#connect">快速接入</a>
+        <a href="#download">下载</a>
+      </div>
+
+      <div class="nav-actions">
+        <a class="lang-switch" href="../" hreflang="zh-Hant-TW" lang="zh-Hant-TW" data-lang-switch aria-label="切换到繁体中文">繁体</a>
+        <button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-label="切换浅色模式">
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4l1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
+        </button>
+        <a class="nav-dl" href="#download" aria-label="下载">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>
+          <span>下载 <span class="nav-ver" data-version>v0.7.3</span></span>
+        </a>
+        <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="mobileDrawer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="mobile-drawer" id="mobileDrawer" aria-label="手机菜单" aria-hidden="true">
+    <div class="drawer-head">
+      <span class="drawer-title">菜单</span>
+      <button class="icon-btn" id="drawerClose" type="button" aria-label="关闭菜单">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <a class="drawer-link" href="#features">核心能力</a>
+    <a class="drawer-link" href="#routing">多账号与路由</a>
+    <a class="drawer-link" href="#connect">快速接入</a>
+    <a class="drawer-link" href="#keepalive">常驻保活</a>
+    <a class="drawer-link" href="#faq">常见问题</a>
+    <a class="drawer-link" href="../" hreflang="zh-Hant-TW" lang="zh-Hant-TW" data-lang-switch>切换到繁体中文</a>
+    <a class="btn btn-primary drawer-dl" href="#download">下载 Android APK</a>
+  </aside>
+
+  <main id="main">
+    <!-- ============ Section 1：Hero ============ -->
+    <section class="hero" id="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <span class="version-pill">
+            <i class="pulse-dot" aria-hidden="true"></i>
+            <span><span data-version>v0.7.3</span> · 原生 Android 8.0+ · ARM64</span>
+          </span>
+
+          <h1 class="hero-title">把手机变成你的<br>24/7 本机 AI<br>路由心脏</h1>
+
+          <p class="hero-lead">原生集成 Magpie 核心与 Bun 插件引擎。聚合多账号 OAuth 订阅、单账号额度防撞墙、首字超时秒切与智能条件分流——完全在本机运行，零云端中转。</p>
+
+          <div class="hero-ctas">
+            <a class="btn btn-primary btn-lg" data-apk-link href="https://github.com/Solitudeit/Magpie/releases/download/v0.7.3/Magpie_0.7.3.apk" download hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>
+              下载 Android APK
+            </a>
+            <a class="btn btn-secondary btn-lg" href="#connect">
+              快速接入 Agent
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6l6 6-6 6"/></svg>
+            </a>
+          </div>
+          <p class="cta-note"><span data-version>v0.7.3</span> · Android 8.0+ · arm64-v8a · <span data-size>~101.3 MB</span></p>
+
+          <dl class="hero-metrics">
+            <div class="metric">
+              <dt>官方品牌图标</dt>
+              <dd>239</dd>
+            </div>
+            <div class="metric">
+              <dt>本机零中转</dt>
+              <dd>100<span>%</span></dd>
+            </div>
+            <div class="metric">
+              <dt>核心路由策略</dt>
+              <dd>10</dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- 交互式手机仿真器 -->
+        <div class="hero-visual">
+          <div class="phone" aria-label="Magpie App 交互预览">
+            <div class="phone-screen">
+              <div class="p-status" aria-hidden="true">
+                <span>09:57</span>
+                <span class="p-status-r">
+                  <svg viewBox="0 0 16 12" width="14" height="11"><path d="M1 11V8M5 11V5M9 11V3M13 11V1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                  <span>5G</span>
+                  <span class="p-batt">71</span>
+                </span>
+              </div>
+
+              <div class="phone-body">
+                <!-- 网关 -->
+                <section class="p-panel active" data-panel="gateway" role="tabpanel" id="ppanel-gateway" aria-labelledby="ptab-gateway">
+                  <div class="p-head">
+                    <div>
+                      <div class="p-title">Magpie</div>
+                      <div class="p-sub" id="p-gw-sub">网关 · 127.0.0.1:3425</div>
+                    </div>
+                    <div class="p-head-actions">
+                      <span class="p-round" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 8a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-8V3"/></svg></span>
+                      <span class="p-round" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21h-4v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3v-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.6V3h4v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.1v4H21a1.7 1.7 0 0 0-1.6 1z"/></svg></span>
+                    </div>
+                  </div>
+
+                  <div class="p-card">
+                    <div class="p-between">
+                      <div>
+                        <div class="p-kv"><i class="p-dot sage pulse" aria-hidden="true"></i><span id="p-gw-status">本机运行中</span></div>
+                        <div class="p-sub p-mono" id="p-gw-addr">127.0.0.1:3425 · 仅限本机</div>
+                      </div>
+                      <span class="p-btn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>停止</span>
+                    </div>
+                    <div class="p-sep"></div>
+                    <div class="p-between">
+                      <div>
+                        <div class="p-strong">监听模式</div>
+                        <div class="p-hint">同 Wi-Fi 设备可连，强制 Key 认证</div>
+                      </div>
+                      <div class="p-seg" role="group" aria-label="监听模式">
+                        <button type="button" class="on" data-listen="local" aria-pressed="true">本机</button>
+                        <button type="button" data-listen="lan" aria-pressed="false">局域网</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="p-stats3">
+                    <div class="p-card">
+                      <div class="p-label">在线平台</div>
+                      <div class="p-stat">6</div>
+                      <div class="p-hint">账号管理</div>
+                    </div>
+                    <div class="p-card">
+                      <div class="p-label">对话模型</div>
+                      <div class="p-stat">34</div>
+                      <div class="p-hint">模型开关</div>
+                    </div>
+                    <div class="p-card">
+                      <div class="p-label">路由组</div>
+                      <div class="p-stat">7</div>
+                      <div class="p-hint">智能调度</div>
+                    </div>
+                  </div>
+
+                  <div class="p-card">
+                    <div class="p-between">
+                      <div class="p-strong">今日活动</div>
+                      <div class="p-link">额度与日志 ›</div>
+                    </div>
+                    <div class="p-stats3 p-stats-flat">
+                      <div>
+                        <div class="p-label">请求数</div>
+                        <div class="p-stat">4185</div>
+                      </div>
+                      <div>
+                        <div class="p-label">总 Token</div>
+                        <div class="p-stat">26.2M</div>
+                      </div>
+                      <div>
+                        <div class="p-label">平均首字</div>
+                        <div class="p-stat amber">4.3s</div>
+                      </div>
+                    </div>
+                    <div class="p-dots" aria-hidden="true">
+                      <div class="p-dots-line"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                      <div class="p-dots-labels"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+                    </div>
+                  </div>
+
+                  <div class="p-card">
+                    <div class="p-between">
+                      <div>
+                        <div class="p-label">OpenAI Base URL</div>
+                        <div class="p-mono" id="p-gw-url">http://127.0.0.1:3425/v1</div>
+                      </div>
+                      <span class="p-icon-btn" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg></span>
+                    </div>
+                    <div class="p-sep"></div>
+                    <div class="p-between">
+                      <div>
+                        <div class="p-label">网关 API Key</div>
+                        <div class="p-mono">sk-magpie-key-...xxxxxx</div>
+                      </div>
+                      <div class="p-head-actions">
+                        <span class="p-icon-btn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg></span>
+                        <span class="p-icon-btn" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg></span>
+                      </div>
+                    </div>
+                    <div class="p-sep"></div>
+                    <div class="p-between">
+                      <span class="p-link">Anthropic / Gemini 端点 ▾</span>
+                      <span class="p-hint">管理密钥</span>
+                    </div>
+                  </div>
+                </section>
+
+                <!-- 平台 -->
+                <section class="p-panel" data-panel="platforms" role="tabpanel" id="ppanel-platforms" aria-labelledby="ptab-platforms" aria-hidden="true">
+                  <div class="p-head">
+                    <div>
+                      <div class="p-title">平台</div>
+                      <div class="p-sub">已接入 6 个平台 · 10 个账号</div>
+                    </div>
+                    <span class="p-round" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+                  </div>
+
+                  <div class="p-seg p-seg-full" aria-hidden="true">
+                    <span class="on">已接入 (6)</span><span>OAuth 登录</span><span>API Key</span>
+                  </div>
+                  <div class="p-section-title">已设置的平台和账号（6）</div>
+
+                  <div class="p-card p-plat">
+                    <div class="p-plat-top">
+                      <div class="p-plat-main">
+                        <img class="p-app-icon" src="../assets/brand-icons/workbuddy.svg" alt="" width="28" height="28">
+                        <div>
+                          <div class="p-strong">WorkBuddy <span class="p-chip">OAuth · 2</span></div>
+                          <div class="p-sub">主力账号，备用账号</div>
+                        </div>
+                      </div>
+                      <button class="p-toggle on" type="button" role="switch" aria-checked="true" aria-label="WorkBuddy 启用"></button>
+                    </div>
+                    <div class="p-plat-foot"><span>管理账号（2/2 启用） · 优先主账号</span><span>›</span></div>
+                  </div>
+
+                  <div class="p-card p-plat">
+                    <div class="p-plat-top">
+                      <div class="p-plat-main">
+                        <img class="p-app-icon" src="../assets/brand-icons/minimax.svg" alt="" width="28" height="28">
+                        <div>
+                          <div class="p-strong">MiniMax Code <span class="p-chip">OAuth · 2</span></div>
+                          <div class="p-sub">demo-main, demo-backup</div>
+                        </div>
+                      </div>
+                      <button class="p-toggle on" type="button" role="switch" aria-checked="true" aria-label="MiniMax Code 启用"></button>
+                    </div>
+                    <div class="p-plat-foot"><span>管理账号（2/2 启用）</span><span>›</span></div>
+                  </div>
+
+                  <div class="p-card p-plat">
+                    <div class="p-plat-top">
+                      <div class="p-plat-main">
+                        <img class="p-app-icon" src="../assets/brand-icons/loomy.svg" alt="" width="28" height="28">
+                        <div>
+                          <div class="p-strong">Loomy（讯飞） <span class="p-chip">OAuth · 1</span></div>
+                          <div class="p-sub">138****0000</div>
+                        </div>
+                      </div>
+                      <button class="p-toggle on" type="button" role="switch" aria-checked="true" aria-label="Loomy 启用"></button>
+                    </div>
+                    <div class="p-plat-foot"><span>管理账号（1/1 启用）</span><span>›</span></div>
+                  </div>
+
+                  <div class="p-card p-plat">
+                    <div class="p-plat-top">
+                      <div class="p-plat-main">
+                        <img class="p-app-icon" src="../assets/brand-icons/autoclaw.svg" alt="" width="28" height="28">
+                        <div>
+                          <div class="p-strong">AutoClaw 国内 <span class="p-chip">OAuth · 1</span></div>
+                          <div class="p-sub">demo-user</div>
+                        </div>
+                      </div>
+                      <button class="p-toggle on" type="button" role="switch" aria-checked="true" aria-label="AutoClaw 启用"></button>
+                    </div>
+                    <div class="p-plat-foot"><span>管理账号（1/1 启用）</span><span>›</span></div>
+                  </div>
+
+                  <div class="p-card p-plat">
+                    <div class="p-plat-top">
+                      <div class="p-plat-main">
+                        <img class="p-app-icon mono-icon" src="../assets/brand-icons/trae.svg" alt="" width="28" height="28">
+                        <div>
+                          <div class="p-strong">Trae CN <span class="p-chip">OAuth · 2</span></div>
+                          <div class="p-sub">dev-primary, dev-secondary</div>
+                        </div>
+                      </div>
+                      <button class="p-toggle on" type="button" role="switch" aria-checked="true" aria-label="Trae CN 启用"></button>
+                    </div>
+                    <div class="p-plat-foot"><span>管理账号（2/2 启用）</span><span>›</span></div>
+                  </div>
+
+                  <div class="p-card p-plat">
+                    <div class="p-plat-top">
+                      <div class="p-plat-main">
+                        <img class="p-app-icon" src="../assets/brand-icons/sensenova.svg" alt="" width="28" height="28">
+                        <div>
+                          <div class="p-strong">商汤小浣熊 <span class="p-chip">OAuth · 2</span></div>
+                          <div class="p-sub">team-a, team-b</div>
+                        </div>
+                      </div>
+                      <button class="p-toggle on" type="button" role="switch" aria-checked="true" aria-label="商汤小浣熊 启用"></button>
+                    </div>
+                    <div class="p-plat-foot"><span>管理账号（2/2 启用）</span><span>›</span></div>
+                  </div>
+                </section>
+
+                <!-- 模型 -->
+                <section class="p-panel" data-panel="models" role="tabpanel" id="ppanel-models" aria-labelledby="ptab-models" aria-hidden="true">
+                  <div class="p-head">
+                    <div>
+                      <div class="p-title">模型</div>
+                      <div class="p-sub">已启用 34 / 177 · 已停用 143</div>
+                    </div>
+                    <span class="p-btn primary" aria-hidden="true">＋ 添加模型</span>
+                  </div>
+
+                  <div class="p-seg p-seg-full" aria-hidden="true">
+                    <span class="on">对话模型 (177)</span><span>停用规则 (156)</span>
+                  </div>
+                  <div class="p-search" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg>
+                    搜索模型 ID 或平台
+                  </div>
+                  <div class="p-chips" aria-hidden="true">
+                    <span class="on">全部 (6)</span><span>WorkBuddy (35)</span><span>MiniMax Code (7)</span>
+                  </div>
+                  <div class="p-hint p-hint-line">默认会过滤 3 个生图/非对话模型</div>
+
+                  <div class="p-card p-model">
+                    <img class="p-app-icon" src="../assets/brand-icons/workbuddy.svg" alt="" width="28" height="28">
+                    <div class="p-model-main">
+                      <div class="p-strong">WorkBuddy <span class="p-chip blue">5 / 35</span></div>
+                      <div class="p-hint">点击展开查看 35 个模型</div>
+                    </div>
+                    <span class="p-plus" aria-hidden="true">＋</span><span class="p-chev" aria-hidden="true">⌄</span>
+                  </div>
+                  <div class="p-card p-model">
+                    <img class="p-app-icon" src="../assets/brand-icons/minimax.svg" alt="" width="28" height="28">
+                    <div class="p-model-main">
+                      <div class="p-strong">MiniMax Code <span class="p-chip blue">2 / 7</span></div>
+                      <div class="p-hint">点击展开查看 7 个模型</div>
+                    </div>
+                    <span class="p-plus" aria-hidden="true">＋</span><span class="p-chev" aria-hidden="true">⌄</span>
+                  </div>
+                  <div class="p-card p-model">
+                    <img class="p-app-icon" src="../assets/brand-icons/loomy.svg" alt="" width="28" height="28">
+                    <div class="p-model-main">
+                      <div class="p-strong">Loomy（讯飞） <span class="p-chip blue">4 / 10</span></div>
+                      <div class="p-hint">点击展开查看 10 个模型</div>
+                    </div>
+                    <span class="p-plus" aria-hidden="true">＋</span><span class="p-chev" aria-hidden="true">⌄</span>
+                  </div>
+                  <div class="p-card p-model">
+                    <img class="p-app-icon" src="../assets/brand-icons/autoclaw.svg" alt="" width="28" height="28">
+                    <div class="p-model-main">
+                      <div class="p-strong">AutoClaw 国内 <span class="p-chip blue">5 / 7</span></div>
+                      <div class="p-hint">点击展开查看 7 个模型</div>
+                    </div>
+                    <span class="p-plus" aria-hidden="true">＋</span><span class="p-chev" aria-hidden="true">⌄</span>
+                  </div>
+                  <div class="p-card p-model">
+                    <img class="p-app-icon mono-icon" src="../assets/brand-icons/trae.svg" alt="" width="28" height="28">
+                    <div class="p-model-main">
+                      <div class="p-strong">Trae CN <span class="p-chip blue">5 / 105</span></div>
+                      <div class="p-hint">点击展开查看 105 个模型</div>
+                    </div>
+                    <span class="p-plus" aria-hidden="true">＋</span><span class="p-chev" aria-hidden="true">⌄</span>
+                  </div>
+                  <div class="p-card p-model">
+                    <img class="p-app-icon" src="../assets/brand-icons/sensenova.svg" alt="" width="28" height="28">
+                    <div class="p-model-main">
+                      <div class="p-strong">商汤小浣熊 <span class="p-chip blue">13 / 13</span></div>
+                      <div class="p-hint">点击展开查看 13 个模型</div>
+                    </div>
+                    <span class="p-plus" aria-hidden="true">＋</span><span class="p-chev" aria-hidden="true">⌄</span>
+                  </div>
+                </section>
+
+                <!-- 路由 -->
+                <section class="p-panel" data-panel="routes" role="tabpanel" id="ppanel-routes" aria-labelledby="ptab-routes" aria-hidden="true">
+                  <div class="p-head">
+                    <div>
+                      <div class="p-title">模型路由</div>
+                      <div class="p-sub">7 个路由组 · 智能调度与自动容灾</div>
+                    </div>
+                    <span class="p-btn primary" aria-hidden="true">＋ 添加路由组</span>
+                  </div>
+
+                  <div class="p-card p-plat">
+                    <div class="p-plat-top">
+                      <div class="p-plat-main">
+                        <span class="p-route-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h11a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h11"/></svg></span>
+                        <div>
+                          <div class="p-strong">自动发现路由组</div>
+                          <div class="p-hint">多个平台提供同名模型时自动聚合；关闭后仅保留自建路由组</div>
+                        </div>
+                      </div>
+                      <button class="p-toggle on" type="button" role="switch" aria-checked="true" aria-label="自动发现路由组"></button>
+                    </div>
+                    <div class="p-plat-foot"><span>自动创建路由组</span><span>›</span></div>
+                  </div>
+
+                  <div class="p-card">
+                    <div class="p-between">
+                      <div class="p-plat-main">
+                        <span class="p-route-icon amber" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg></span>
+                        <div>
+                          <div class="p-strong">防卡顿秒切与全局调度默认</div>
+                          <div class="p-hint">首字超时 15 秒 · 忙碌排队 1 分钟 · 条件分流已开启</div>
+                        </div>
+                      </div>
+                      <span class="p-chev" aria-hidden="true">⌄</span>
+                    </div>
+                    <div class="p-badges" aria-hidden="true">
+                      <span class="p-badge sage">首字超时 15 秒</span>
+                      <span class="p-badge">忙碌排队 1 分钟</span>
+                      <span class="p-badge blue">条件分流</span>
+                    </div>
+                  </div>
+
+                  <div class="p-section-title">模型路由与自动容灾（共 7 组）</div>
+
+                  <div class="p-card p-route">
+                    <div class="p-between">
+                      <div class="p-plat-main">
+                        <span class="p-route-icon blue" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
+                        <div>
+                          <div class="p-strong">WorkBuddy AI 路由 <span class="p-chip blue">顺序</span></div>
+                          <div class="p-hint">group/ai-workbuddy · 2 个成员模型</div>
+                        </div>
+                      </div>
+                      <button class="p-toggle on" type="button" role="switch" aria-checked="true" aria-label="WorkBuddy AI 路由 启用"></button>
+                    </div>
+                    <div class="p-mono p-route-id">workbuddy/minimax-m4-highspeed#demo-main</div>
+                  </div>
+
+                  <div class="p-card p-route">
+                    <div class="p-between">
+                      <div class="p-plat-main">
+                        <span class="p-route-icon blue" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
+                        <div>
+                          <div class="p-strong">MiniMax Code 路由 <span class="p-chip blue">顺序</span></div>
+                          <div class="p-hint">group/minimax-code · 2 个成员模型</div>
+                        </div>
+                      </div>
+                      <button class="p-toggle on" type="button" role="switch" aria-checked="true" aria-label="MiniMax Code 路由 启用"></button>
+                    </div>
+                    <div class="p-mono p-route-id">minimax-code/MiniMax-M3#demo-main</div>
+                  </div>
+
+                  <div class="p-card p-route">
+                    <div class="p-between">
+                      <div class="p-plat-main">
+                        <span class="p-route-icon blue" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
+                        <div>
+                          <div class="p-strong">Loomy 路由 <span class="p-chip blue">顺序</span></div>
+                          <div class="p-hint">group/loomy · 2 个成员模型</div>
+                        </div>
+                      </div>
+                      <button class="p-toggle on" type="button" role="switch" aria-checked="true" aria-label="Loomy 路由 启用"></button>
+                    </div>
+                    <div class="p-mono p-route-id">loomy/spark-4.0#demo-main</div>
+                  </div>
+
+                  <div class="p-card p-route">
+                    <div class="p-between">
+                      <div class="p-plat-main">
+                        <span class="p-route-icon blue" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
+                        <div>
+                          <div class="p-strong">AutoClaw 路由 <span class="p-chip blue">顺序</span></div>
+                          <div class="p-hint">group/autoclaw · 2 个成员模型</div>
+                        </div>
+                      </div>
+                      <button class="p-toggle on" type="button" role="switch" aria-checked="true" aria-label="AutoClaw 路由 启用"></button>
+                    </div>
+                    <div class="p-mono p-route-id">autoclaw-cn/zai_glm-5.4#demo-main</div>
+                  </div>
+                </section>
+
+                <!-- 活动 -->
+                <section class="p-panel" data-panel="activity" role="tabpanel" id="ppanel-activity" aria-labelledby="ptab-activity" aria-hidden="true">
+                  <div class="p-head">
+                    <div>
+                      <div class="p-title">活动</div>
+                      <div class="p-sub">用量统计与账号额度</div>
+                    </div>
+                    <span class="p-round" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></span>
+                  </div>
+
+                  <div class="p-seg" aria-hidden="true">
+                    <span class="on">24 小时</span><span>7 天</span><span>30 天</span>
+                  </div>
+
+                  <div class="p-stats2">
+                    <div class="p-card">
+                      <div class="p-label">总请求数</div>
+                      <div class="p-stat">4185</div>
+                    </div>
+                    <div class="p-card">
+                      <div class="p-label">总 Token 数</div>
+                      <div class="p-stat">26.16M</div>
+                    </div>
+                  </div>
+
+                  <div class="p-card p-between">
+                    <div class="p-plat-main">
+                      <span class="p-route-icon amber" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M4 13h16M12 9V6M8 6h8"/></svg></span>
+                      <div>
+                        <div class="p-strong">每日签到领取积分</div>
+                        <div class="p-hint">今日已签 5 / 6 个平台</div>
+                      </div>
+                    </div>
+                    <span class="p-btn primary" aria-hidden="true">一键签到</span>
+                  </div>
+
+                  <div class="p-between p-quota-head">
+                    <div>
+                      <div class="p-strong">账号额度状态 10</div>
+                      <div class="p-hint">点击强制刷新</div>
+                    </div>
+                    <div class="p-seg" role="group" aria-label="额度显示方式">
+                      <button type="button" class="on" data-quota="used" aria-pressed="true">已用</button>
+                      <button type="button" data-quota="left" aria-pressed="false">剩余</button>
+                    </div>
+                  </div>
+
+                  <div class="p-card p-quota">
+                    <div class="p-between">
+                      <div class="p-strong">WorkBuddy</div>
+                      <span class="p-chip">Free plan</span>
+                    </div>
+                    <div class="p-quota-grid">
+                      <div class="p-quota-account">
+                        <div class="p-hint">主力账号</div>
+                        <div class="p-ring dual" data-used-a="45" data-used-b="67">
+                          <svg viewBox="0 0 44 44" aria-hidden="true">
+                            <circle class="ring-track" cx="22" cy="22" r="18"></circle>
+                            <circle class="ring-fill blue" cx="22" cy="22" r="18" pathLength="100" data-ring="a" style="stroke-dasharray:45 100"></circle>
+                            <circle class="ring-track" cx="22" cy="22" r="12"></circle>
+                            <circle class="ring-fill amber" cx="22" cy="22" r="12" pathLength="100" data-ring="b" style="stroke-dasharray:67 100"></circle>
+                          </svg>
+                          <div class="p-ring-legend">
+                            <span><b data-ring-num="a">45%</b>5 小时</span>
+                            <span><b data-ring-num="b">67%</b>每周</span>
+                          </div>
+                        </div>
+                        <div class="p-hint">11天14时</div>
+                      </div>
+                      <div class="p-quota-account">
+                        <div class="p-hint">备用账号</div>
+                        <div class="p-ring dual" data-used-a="19" data-used-b="68">
+                          <svg viewBox="0 0 44 44" aria-hidden="true">
+                            <circle class="ring-track" cx="22" cy="22" r="18"></circle>
+                            <circle class="ring-fill blue" cx="22" cy="22" r="18" pathLength="100" data-ring="a" style="stroke-dasharray:19 100"></circle>
+                            <circle class="ring-track" cx="22" cy="22" r="12"></circle>
+                            <circle class="ring-fill amber" cx="22" cy="22" r="12" pathLength="100" data-ring="b" style="stroke-dasharray:68 100"></circle>
+                          </svg>
+                          <div class="p-ring-legend">
+                            <span><b data-ring-num="a">19%</b>5 小时</span>
+                            <span><b data-ring-num="b">68%</b>每周</span>
+                          </div>
+                        </div>
+                        <div class="p-hint">15天14时</div>
+                      </div>
+                    </div>
+                    <div class="p-sep"></div>
+                    <div class="p-between">
+                      <span class="p-hint">Extra credits</span>
+                      <span class="p-hint">67% · 68%</span>
+                    </div>
+                  </div>
+
+                  <div class="p-card p-quota">
+                    <div class="p-between">
+                      <div class="p-strong">MiniMax Code</div>
+                      <span class="p-chip">Free</span>
+                    </div>
+                    <div class="p-quota-grid">
+                      <div class="p-quota-account">
+                        <div class="p-hint">demo-main</div>
+                        <div class="p-ring" data-used-a="38">
+                          <svg viewBox="0 0 44 44" aria-hidden="true">
+                            <circle class="ring-track" cx="22" cy="22" r="18"></circle>
+                            <circle class="ring-fill blue" cx="22" cy="22" r="18" pathLength="100" data-ring="a" style="stroke-dasharray:38 100"></circle>
+                          </svg>
+                          <div class="p-ring-num"><b data-ring-num="a">38%</b><small>积分</small></div>
+                        </div>
+                      </div>
+                      <div class="p-quota-account">
+                        <div class="p-hint">demo-backup</div>
+                        <div class="p-ring" data-used-a="62">
+                          <svg viewBox="0 0 44 44" aria-hidden="true">
+                            <circle class="ring-track" cx="22" cy="22" r="18"></circle>
+                            <circle class="ring-fill amber" cx="22" cy="22" r="18" pathLength="100" data-ring="a" style="stroke-dasharray:62 100"></circle>
+                          </svg>
+                          <div class="p-ring-num"><b data-ring-num="a">62%</b><small>积分</small></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="p-card p-quota">
+                    <div class="p-between">
+                      <div class="p-strong">Loomy（讯飞）</div>
+                      <span class="p-chip">Loomy</span>
+                    </div>
+                    <div class="p-quota-grid">
+                      <div class="p-quota-account">
+                        <div class="p-hint">积分合计</div>
+                        <div class="p-ring" data-used-a="24">
+                          <svg viewBox="0 0 44 44" aria-hidden="true">
+                            <circle class="ring-track" cx="22" cy="22" r="18"></circle>
+                            <circle class="ring-fill blue" cx="22" cy="22" r="18" pathLength="100" data-ring="a" style="stroke-dasharray:24 100"></circle>
+                          </svg>
+                          <div class="p-ring-num"><b data-ring-num="a">24%</b><small>积分</small></div>
+                        </div>
+                        <div class="p-hint">14时1分</div>
+                      </div>
+                      <div class="p-quota-account">
+                        <div class="p-hint">永久积分</div>
+                        <div class="p-ring" data-used-a="51">
+                          <svg viewBox="0 0 44 44" aria-hidden="true">
+                            <circle class="ring-track" cx="22" cy="22" r="18"></circle>
+                            <circle class="ring-fill amber" cx="22" cy="22" r="18" pathLength="100" data-ring="a" style="stroke-dasharray:51 100"></circle>
+                          </svg>
+                          <div class="p-ring-num"><b data-ring-num="a">51%</b><small>积分</small></div>
+                        </div>
+                        <div class="p-hint">6000 credits</div>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+              </div>
+
+              <nav class="p-nav" aria-label="App 分页预览" role="tablist">
+                <button type="button" class="on" role="tab" id="ptab-gateway" data-tab="gateway" aria-selected="true" aria-controls="ppanel-gateway">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>
+                  <span>网关</span>
+                </button>
+                <button type="button" role="tab" id="ptab-platforms" data-tab="platforms" aria-selected="false" aria-controls="ppanel-platforms" tabindex="-1">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>
+                  <span>平台</span>
+                </button>
+                <button type="button" role="tab" id="ptab-models" data-tab="models" aria-selected="false" aria-controls="ppanel-models" tabindex="-1">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>
+                  <span>模型</span>
+                </button>
+                <button type="button" role="tab" id="ptab-routes" data-tab="routes" aria-selected="false" aria-controls="ppanel-routes" tabindex="-1">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path d="M8 6h6a4 4 0 0 1 0 8h-4a4 4 0 0 0 0 8h6"/></svg>
+                  <span>路由</span>
+                </button>
+                <button type="button" role="tab" id="ptab-activity" data-tab="activity" aria-selected="false" aria-controls="ppanel-activity" tabindex="-1">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+                  <span>活动</span>
+                </button>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Section 2：品牌生态 ============ -->
+    <section class="ecosystem" id="ecosystem">
+      <div class="wrap">
+        <div class="eco-note reveal">
+          <span class="eco-pill">
+            <i class="pulse-dot" aria-hidden="true"></i>
+            内置 7 种 OAuth 入口 + Claude Setup Token，并支持 80+ 社区插件与 API Key 平台
+          </span>
+        </div>
+        <div class="brand-strip reveal" role="list" aria-label="支持的平台与品牌">
+          <div class="marquee-row" data-marquee>
+            <div class="marquee-track">
+              <div class="marquee-group">
+                <div class="brand-tile" tabindex="0" role="listitem" data-tip="OAuth 多账号 + 设备码" aria-label="OpenAI：OAuth 多账号 + 设备码"><img class="mono-icon" src="../assets/brand-icons/openai.svg" alt="" width="28" height="28" loading="lazy"></div>
+                <div class="brand-tile" tabindex="0" role="listitem" data-tip="OAuth + Setup Token" aria-label="Anthropic Claude：OAuth + Setup Token"><img src="../assets/brand-icons/claude.svg" alt="" width="28" height="28" loading="lazy"></div>
+                <div class="brand-tile" tabindex="0" role="listitem" data-tip="OAuth 登录" aria-label="Google Gemini：OAuth 登录"><img src="../assets/brand-icons/gemini.svg" alt="" width="28" height="28" loading="lazy"></div>
+                <div class="brand-tile" tabindex="0" role="listitem" data-tip="OAuth 多账号 + 设备码" aria-label="GitHub Copilot：OAuth 多账号 + 设备码"><img src="../assets/brand-icons/copilot.svg" alt="" width="28" height="28" loading="lazy"></div>
+                <div class="brand-tile" tabindex="0" role="listitem" data-tip="浏览器 OAuth" aria-label="Cursor：浏览器 OAuth"><img class="mono-icon" src="../assets/brand-icons/cursor.svg" alt="" width="28" height="28" loading="lazy"></div>
+                <div class="brand-tile" tabindex="0" role="listitem" data-tip="OAuth 多账号" aria-label="Grok：OAuth 多账号"><img class="mono-icon" src="../assets/brand-icons/grok.svg" alt="" width="28" height="28" loading="lazy"></div>
+                <div class="brand-tile" tabindex="0" role="listitem" data-tip="OAuth 多账号" aria-label="Kiro：OAuth 多账号"><img src="../assets/brand-icons/kiro.svg" alt="" width="28" height="28" loading="lazy"></div>
+                <div class="brand-tile" tabindex="0" role="listitem" data-tip="OAuth 授权" aria-label="Mistral：OAuth 授权"><img src="../assets/brand-icons/mistral.svg" alt="" width="28" height="28" loading="lazy"></div>
+                <div class="brand-tile" tabindex="0" role="listitem" data-tip="OpenAI 兼容 API" aria-label="DeepSeek：OpenAI 兼容 API"><img src="../assets/brand-icons/deepseek.svg" alt="" width="28" height="28" loading="lazy"></div>
+              </div>
+            </div>
+          </div>
+          <div class="marquee-row reverse" data-marquee>
+            <div class="marquee-track">
+              <div class="marquee-group">
+                <div class="brand-tile" tabindex="0" role="listitem" data-tip="API Key 平台" aria-label="Kimi：API Key 平台"><img class="mono-icon" src="../assets/brand-icons/kimi.svg" alt="" width="28" height="28" loading="lazy"></div>
+                <div class="brand-tile" tabindex="0" role="listitem" data-tip="OAuth 多账号" aria-label="MiniMax：OAuth 多账号"><img src="../assets/brand-icons/minimax.svg" alt="" width="28" height="28" loading="lazy"></div>
+                <div class="brand-tile" tabindex="0" role="listitem" data-tip="API Key 平台" aria-label="智谱 GLM：API Key 平台"><img src="../assets/brand-icons/glm.svg" alt="" width="28" height="28" loading="lazy"></div>
+                <div class="brand-tile" tabindex="0" role="listitem" data-tip="OpenAI 兼容 API" aria-label="通义千问：OpenAI 兼容 API"><img src="../assets/brand-icons/qwen.svg" alt="" width="28" height="28" loading="lazy"></div>
+                <div class="brand-tile" tabindex="0" role="listitem" data-tip="OAuth 多账号 + 优先主账号" aria-label="WorkBuddy：OAuth 多账号 + 优先主账号"><img src="../assets/brand-icons/workbuddy.svg" alt="" width="28" height="28" loading="lazy"></div>
+                <div class="brand-tile" tabindex="0" role="listitem" data-tip="OAuth 多账号" aria-label="Trae：OAuth 多账号"><img class="mono-icon" src="../assets/brand-icons/trae.svg" alt="" width="28" height="28" loading="lazy"></div>
+                <div class="brand-tile" tabindex="0" role="listitem" data-tip="社区插件 + 短信验证码" aria-label="Loomy（讯飞）：社区插件 + 短信验证码"><img src="../assets/brand-icons/loomy.svg" alt="" width="28" height="28" loading="lazy"></div>
+                <div class="brand-tile" tabindex="0" role="listitem" data-tip="OAuth 多账号" aria-label="AutoClaw：OAuth 多账号"><img src="../assets/brand-icons/autoclaw.svg" alt="" width="28" height="28" loading="lazy"></div>
+                <div class="brand-tile" tabindex="0" role="listitem" data-tip="OAuth 多账号" aria-label="商汤小浣熊：OAuth 多账号"><img src="../assets/brand-icons/sensenova.svg" alt="" width="28" height="28" loading="lazy"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Section 3：四大核心能力 Bento ============ -->
+    <section class="section" id="features">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="eyebrow">核心能力</span>
+          <h2>为长时间运行的 Agent 而生</h2>
+          <p class="section-lead">从多账号调度到首字秒切，再到条件分流——把不稳定的上游，变成一个可靠的端点。</p>
+        </div>
+
+        <div class="bento">
+          <article class="bento-card bento-a reveal" id="routing">
+            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="16" r="3"/><path d="M11 8h3a2 2 0 0 1 2 2v3"/></svg></span>
+            <div>
+              <h3>多账号真·自动轮换与防撞墙</h3>
+              <p>同平台多账号不只是“能登多个”，还可以精细管控每个账号的消耗方式。</p>
+            </div>
+            <div class="strategy-block">
+              <div class="chip-row" role="group" aria-label="分配模式">
+                <button type="button" class="chip on" data-strategy="primary" data-desc="主账号额度还有剩余时，所有请求优先发往主账号；达到上限后才切换备用账号。">优先用主账号</button>
+                <button type="button" class="chip" data-strategy="fastest" data-desc="按各账号下次重置时间排序，优先消耗最快恢复的额度。">最快重置</button>
+                <button type="button" class="chip" data-strategy="drain" data-desc="先把单个账号的额度用尽，再切换下一个，减少来回切换。">榨干再切</button>
+                <button type="button" class="chip" data-strategy="roundrobin" data-desc="按顺序轮流分配请求，让多个账号平均分摊。">轮询</button>
+                <button type="button" class="chip" data-strategy="balance" data-desc="比较各账号剩余额度，优先发往余量最多的账号。">余额优先</button>
+                <button type="button" class="chip" data-strategy="weighted" data-desc="按自定义权重分配流量，重要账号可以承担更多请求。">权重</button>
+              </div>
+              <p class="strategy-note" id="strategyNote" aria-live="polite">主账号额度还有剩余时，所有请求优先发往主账号；达到上限后才切换备用账号。</p>
+            </div>
+            <div class="tag-row" aria-label="可调参数">
+              <span class="tag">上限 80%</span>
+              <span class="tag">并发 3</span>
+              <span class="tag">权重 ×3</span>
+              <span class="tag">达到上限前复查</span>
+              <span class="tag">全部账号达到上限也不退避</span>
+            </div>
+          </article>
+
+          <article class="bento-card bento-b reveal">
+            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg></span>
+            <div>
+              <h3>首字超时秒切 &amp; 排队缓冲</h3>
+              <p>彻底解决上游假死、卡住 30 秒拖垮长任务的问题；满载时先排队，不直接向 Agent 抛出 429。</p>
+            </div>
+            <ol class="timeline">
+              <li class="tl-item">
+                <i class="tl-dot" aria-hidden="true"></i>
+                <div>
+                  <b>上游 A · 无首字响应</b>
+                  <span>等待 <span class="mono">15.0s</span> 后触发熔断</span>
+                </div>
+              </li>
+              <li class="tl-item">
+                <i class="tl-dot sage" aria-hidden="true"></i>
+                <div>
+                  <b>上游 B · 无缝接管</b>
+                  <span><span class="mono">1.2s</span> 返回首字，流式输出持续</span>
+                </div>
+              </li>
+            </ol>
+            <div class="quick-metrics">
+              <div>
+                <strong>TTFT</strong>
+                <span>1.2s</span>
+              </div>
+              <div>
+                <strong>输出速度</strong>
+                <span>12.4 tok/s</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="bento-card bento-c reveal">
+            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h6l2 3h8M4 12h4l2 3h10M4 18h8l2-3h6"/></svg></span>
+            <div>
+              <h3>智能条件分流路由引擎</h3>
+              <p>Agent 只需填一个 <code>group/daily</code>，网关会根据内容自动决定交给谁处理。</p>
+            </div>
+            <ul class="rule-list">
+              <li class="rule"><span>含图片请求</span><i aria-hidden="true">→</i><code>gemini/pro</code></li>
+              <li class="rule"><span>上下文 ≥ 64K</span><i aria-hidden="true">→</i><code>长文本模型</code></li>
+              <li class="rule"><span>对话压缩摘要</span><i aria-hidden="true">→</i><code>快速轻量模型</code></li>
+              <li class="rule"><span>高思考请求</span><i aria-hidden="true">→</i><code>旗舰模型</code></li>
+            </ul>
+          </article>
+
+          <article class="bento-card bento-d reveal">
+            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 10h8M8 14h5"/></svg></span>
+            <div>
+              <h3>全流程登录与 Bun 社区插件</h3>
+              <p>内置 arm64 Go 核心 + Bun 运行时；浏览器 OAuth、Device Code、手机短信验证码、Cookie/Setup Token 一站打通。</p>
+            </div>
+            <div class="mini-steps">
+              <div class="mini-step">
+                <span class="step-num">01</span>
+                <b>回调链接</b>
+                <span>剪贴板一键检测，粘贴即完成登录。</span>
+              </div>
+              <div class="mini-step">
+                <span class="step-num">02</span>
+                <b>多账号隔离</b>
+                <span>无痕会话引导，同平台多账号互不干扰。</span>
+              </div>
+              <div class="mini-step">
+                <span class="step-num">03</span>
+                <b>可选步骤跳过</b>
+                <span>支持讯飞 Loomy 等短信插件按需补填。</span>
+              </div>
+            </div>
+            <div class="auth-badges" aria-label="登录方式">
+              <span class="badge">浏览器 OAuth</span>
+              <span class="badge">Device Code</span>
+              <span class="badge">短信验证码</span>
+              <span class="badge">Cookie</span>
+              <span class="badge">Setup Token</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Section 4：快速接入 ============ -->
+    <section class="section" id="connect">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="eyebrow">快速接入</span>
+          <h2>30 秒接入任何 Agent</h2>
+          <p class="section-lead">把手机上的 Magpie 接入本机或同一 Wi-Fi 下的开发工具。选好客户端与网络模式，复制即可使用。</p>
+        </div>
+
+        <div class="connect-card reveal">
+          <div class="connect-top">
+            <div class="client-tabs" role="tablist" aria-label="客户端">
+              <button type="button" class="on" role="tab" aria-selected="true" data-client="claude">Claude Code</button>
+              <button type="button" role="tab" aria-selected="false" data-client="codex">Codex CLI</button>
+              <button type="button" role="tab" aria-selected="false" data-client="opencode">OpenCode</button>
+              <button type="button" role="tab" aria-selected="false" data-client="cherry">Cherry Studio</button>
+              <button type="button" role="tab" aria-selected="false" data-client="curl">curl 测试</button>
+            </div>
+            <div class="net-switch" role="group" aria-label="网络模式">
+              <button type="button" data-host="local" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg>
+                本机回环
+              </button>
+              <button type="button" class="on" data-host="lan" aria-pressed="true">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+                局域网共享
+              </button>
+            </div>
+          </div>
+
+          <div class="code-card">
+            <div class="code-head">
+              <div class="code-meta">
+                <span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="code-label" id="codeLabel">Claude Code · 局域网共享</span>
+              </div>
+              <button type="button" class="copy-btn" id="copyCode">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>
+                <span>复制命令</span>
+              </button>
+            </div>
+            <pre class="code-body" tabindex="0"><code id="connectCode"></code></pre>
+          </div>
+          <p class="connect-hint">把示例中的 <code>192.168.1.24</code> 换成你手机在局域网中的 IP；密钥请在 App 的“网关”页面复制。开启局域网共享时，请设置独立的 Caller Key。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Section 5：本机优先与隐私 ============ -->
+    <section class="section" id="security">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="eyebrow">本机优先</span>
+          <h2>你的凭证，只留在你的手机</h2>
+          <p class="section-lead">所有请求从手机直接发往官方接口。没有第三方中转，也没有开发者服务器。</p>
+        </div>
+
+        <div class="arch reveal">
+          <div class="arch-flow">
+            <div class="arch-node">你的 AI 客户端 / Agent</div>
+            <div class="arch-link" aria-hidden="true"><i></i><span>OpenAI / Anthropic / Gemini 统一协议</span><i></i></div>
+            <div class="arch-node mid">
+              <div class="arch-title">Magpie for Android（本机沙盒）</div>
+              <div class="arch-layer">
+                <span class="layer-key">安全闸门</span>
+                <span class="layer-val">Loopback 隔离 / 局域网 API Key 鉴权 / IP 白名单 / 敏感词脱敏</span>
+              </div>
+              <div class="arch-layer">
+                <span class="layer-key">路由引擎</span>
+                <span class="layer-val"><code>libmagpie.so</code>（多账号轮换 · 额度上限 · 首字秒切 · 条件分流）</span>
+              </div>
+              <div class="arch-layer">
+                <span class="layer-key">插件核心</span>
+                <span class="layer-val"><code>libbun.so</code>（arm64 原生社区插件运行时）</span>
+              </div>
+            </div>
+            <div class="arch-link" aria-hidden="true"><i></i><span>HTTPS 直连或自定义代理</span><i></i></div>
+            <div class="arch-node">各大 AI 平台官方接口（无第三方中转服务器）</div>
+          </div>
+        </div>
+
+        <div class="sec-grid">
+          <article class="sec-card reveal">
+            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></span>
+            <h3>零云端中转</h3>
+            <p>所有 API Key、OAuth Token 与请求日志仅保存在手机本机的应用沙盒中，不会上传到任何开发者服务器。</p>
+          </article>
+          <article class="sec-card reveal">
+            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v2"/></svg></span>
+            <h3>局域网安全护栏</h3>
+            <p>默认仅监听 <code>127.0.0.1</code>；开启局域网共享时强制验证独立的 Caller Key，并支持 IP 白名单与隐私关键词自动脱敏。</p>
+          </article>
+          <article class="sec-card reveal">
+            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M8 12l3 3 5-6"/></svg></span>
+            <h3>上游开源 · 版本可验证</h3>
+            <p>基于开源 <code>yetone/magpie</code> 核心；网站提供每个版本 APK 的 SHA-256 哈希值，下载后可自行核对。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Section 6：常驻保活 ============ -->
+    <section class="section" id="keepalive">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="eyebrow">常驻保活</span>
+          <h2>让网关在 Android 上长期保持连接</h2>
+          <p class="section-lead">各家 ROM 的后台策略不同。App 内置 4 层保活机制，下面再整理经过实际验证的设置。</p>
+        </div>
+
+        <div class="keep-grid">
+          <article class="keep-item reveal">
+            <span class="keep-num">01</span>
+            <h3>前台常驻服务</h3>
+            <p>Foreground Service</p>
+          </article>
+          <article class="keep-item reveal">
+            <span class="keep-num">02</span>
+            <h3>独立看门狗</h3>
+            <p>Crash Backoff &amp; Health Watchdog</p>
+          </article>
+          <article class="keep-item reveal">
+            <span class="keep-num">03</span>
+            <h3>周期守护</h3>
+            <p>JobScheduler</p>
+          </article>
+          <article class="keep-item reveal">
+            <span class="keep-num">04</span>
+            <h3>开机自动启动</h3>
+            <p>Boot Receiver</p>
+          </article>
+        </div>
+
+        <div class="device-guide reveal">
+          <div class="device-tabs" role="tablist" aria-label="系统保活指南">
+            <button type="button" class="on" role="tab" aria-selected="true" data-device="coloros">ColorOS / OxygenOS</button>
+            <button type="button" role="tab" aria-selected="false" data-device="lineage">LineageOS / 原生 AOSP</button>
+            <button type="button" role="tab" aria-selected="false" data-device="hyperos">HyperOS / MIUI</button>
+            <button type="button" role="tab" aria-selected="false" data-device="oneui">OneUI</button>
+          </div>
+
+          <div class="device-panel" data-device-panel="coloros">
+            <h3>ColorOS / OxygenOS（一加 / OPPO）</h3>
+            <ul class="check-list">
+              <li>设置 → 应用 → Magpie → 电池 → 允许“完全后台行为”。</li>
+              <li>关闭“省电模式”对 Magpie 的自动限制。</li>
+              <li>在最近任务中长按 Magpie 卡片，选择“锁定”。开启关联启动可以让它更早启动。</li>
+            </ul>
+          </div>
+          <div class="device-panel" data-device-panel="lineage" hidden>
+            <h3>LineageOS / 原生 AOSP</h3>
+            <ul class="check-list">
+              <li>设置 → 应用 → Magpie → 电池 → 电池优化 → 设为“无限制”。</li>
+              <li>如果使用第三方电池管理或睡眠调度工具，请将 Magpie 加入白名单。</li>
+            </ul>
+          </div>
+          <div class="device-panel" data-device-panel="hyperos" hidden>
+            <h3>HyperOS / MIUI</h3>
+            <ul class="check-list">
+              <li>设置 → 应用 → Magpie → 自启动 → 开启。</li>
+              <li>省电策略 → 选择“无限制”。</li>
+              <li>最近任务中为 Magpie 上锁，避免一键清理时被关闭。</li>
+            </ul>
+          </div>
+          <div class="device-panel" data-device-panel="oneui" hidden>
+            <h3>OneUI</h3>
+            <ul class="check-list">
+              <li>设置 → 应用 → Magpie → 电池 → 选择“不受限制”。</li>
+              <li>设置 → 电池 → 后台使用量限制 → 把 Magpie 从“深度休眠”列表移出。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Section 7：下载中心 ============ -->
+    <section class="section" id="download">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="eyebrow">下载中心</span>
+          <h2>获取最新版本</h2>
+          <p class="section-lead">APK 直接下载，附 SHA-256 校验码。无需账号，也没有付费墙。</p>
+        </div>
+
+        <div class="download-card reveal">
+          <div class="dl-main">
+            <div class="dl-version-row">
+              <span class="dl-app">Magpie Android</span>
+              <span class="dl-version" data-version>v0.7.3</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-chip">Android 8.0+ (minSdk 26)</span>
+              <span class="spec-chip">arm64-v8a</span>
+              <span class="spec-chip" data-size>~101.3 MB</span>
+              <span class="spec-chip">MIT 开源上游</span>
+            </div>
+            <div class="dl-actions">
+              <a class="btn btn-primary btn-lg" data-apk-link href="https://github.com/Solitudeit/Magpie/releases/download/v0.7.3/Magpie_0.7.3.apk" download hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>
+                直接下载 APK
+              </a>
+              <a class="dl-mirror" data-releases-link href="#" target="_blank" rel="noopener">
+                查看所有版本
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+              </a>
+            </div>
+            <div class="hash-block" hidden>
+              <span class="hash-label">SHA-256</span>
+              <div class="hash-row">
+                <code class="hash" data-sha>76ad402c3282cfe874591d7e9028db4a89b457fbd40d30d3befdb235e019444d</code>
+                <button class="icon-btn hash-copy" type="button" aria-label="复制 SHA-256">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <aside class="qr-card" hidden>
+            <div class="qr-box" id="qrCode" role="img" aria-label="扫码下载最新 APK"></div>
+            <p class="qr-note">手机扫码直接下载安装</p>
+            <noscript><p class="qr-note">请启用 JavaScript 以生成 QR Code。</p></noscript>
+          </aside>
+        </div>
+
+        <div class="release-area reveal">
+          <div class="release-head">
+            <h3>近期版本</h3>
+            <button class="link-btn" type="button" id="releaseMore" aria-expanded="false">展开完整记录</button>
+          </div>
+          <div class="release-list">
+            <article class="release-item">
+              <div class="release-ver"><span class="mono" data-version>v0.7.3</span><span class="release-tag">最新</span></div>
+              <p>全量上游 Schema 校准、原子 <code>provider/route</code> 切换、可选登录步骤一键跳过（完整支持讯飞 Loomy 等短信登录）、Mistral 密钥落盘修复。</p>
+            </article>
+            <article class="release-item">
+              <div class="release-ver"><span class="mono">v0.7.2</span></div>
+              <p>平台级多账号分配模式切换（支持严格优先消耗主账号额度）与主账号置顶同步。</p>
+            </article>
+            <article class="release-item">
+              <div class="release-ver"><span class="mono">v0.7.0</span></div>
+              <p>多账号单账号额度上限/并发限流/权重、全局防卡顿首字秒切、10 种调度策略与条件自动分流规则。</p>
+            </article>
+            <article class="release-item" data-release-item hidden>
+              <div class="release-ver"><span class="mono">v0.6.7</span></div>
+              <p>MATERIAL STUDY · 001 × iOS 26 磨砂几何视觉全面升级。</p>
+            </article>
+          </div>
+        </div>
+
+        <aside class="disclaimer-card reveal" id="disclaimer" aria-labelledby="disclaimer-title">
+          <div class="disclaimer-head">
+            <span class="disclaimer-dot" aria-hidden="true"></span>
+            <h3 id="disclaimer-title">使用须知与免责声明</h3>
+          </div>
+          <p class="disclaimer-lead">本软件基于开源 <code>yetone/magpie</code> 核心构建，按“现状”（AS-IS）免费提供，不保证 100% 安全、无错误或持续可用。</p>
+          <ul class="disclaimer-list">
+            <li><strong>可用性与接口变动</strong>：各 AI 平台的接口、OAuth 授权、插件登录流程、额度规则与可用性可能随时调整、失效或中止，本项目不保证长期兼容与服务稳定性。</li>
+            <li><strong>账号与合规风险</strong>：通过第三方插件、非官方客户端或多账号轮换调用服务，可能违反部分平台条款并触发限流、验证码或账号封禁；请自行评估并承担风险。</li>
+            <li><strong>本机安全与网络暴露</strong>：虽然采用本机优先架构且不经过开发者服务器，如果设备感染恶意程序、凭证保管不当，或将局域网端口直接暴露在公网，仍可能导致密钥泄露或额度被盗用。请设置独立的 Caller Key 与 IP 白名单，并避免直接对公网开放。</li>
+            <li><strong>安装校验与数据备份</strong>：APK 为侧载安装，下载后请自行核对上方 SHA-256 校验码，并定期备份设置。因使用或无法使用本软件导致的数据丢失、额度消耗或其他损失，开发者与上游项目概不负责。</li>
+            <li><strong>商标与从属关系</strong>：本项目与所提及的任何 AI 平台均无官方合作或背书关系；所有第三方商标与图标归其原权利人所有。</li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ Section 8：FAQ ============ -->
+    <section class="section" id="faq">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="eyebrow">常见问题</span>
+          <h2>开始之前，你可能想问</h2>
+        </div>
+
+        <div class="faq-list reveal">
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">
+              <span>Magpie Android 和原版桌面端 Magpie 是什么关系？</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="faq-a"><div><p>Magpie for Android 以开源 <code>yetone/magpie</code> 核心为基础，针对 Android 重新打造原生体验，加入多账号管理、单账号额度防撞墙、智能路由与本机 UI。本 App 由独立开发者维护，并非上游官方发行版。</p></div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">
+              <span>为什么 APK 体积约 100 MB？</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="faq-a"><div><p>安装包内置完整的 arm64 Go 网关核心（<code>libmagpie.so</code>）、Bun 插件引擎（<code>libbun.so</code>）与 239 个品牌矢量图标。开箱即用，无需额外安装 Termux 或任何运行环境。</p></div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">
+              <span>设为主账号后为什么有时还是会扣另一个账号的额度？</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="faq-a"><div><p>平台分配模式的默认值是“最快重置优先”。请到“平台” → 该平台 → “管理账号” → “分配模式”，切换为“优先用主账号”，并确认主账号已置顶。</p></div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">
+              <span>支持哪些 Agent 客户端？能否让同 Wi-Fi 的电脑连接？</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="faq-a"><div><p>任何支持 OpenAI / Anthropic 兼容端点的客户端都可以，例如 Claude Code、Codex CLI、OpenCode、Cherry Studio、ChatBox。开启“局域网共享”并设置 Caller Key 后，同一 Wi-Fi 下的电脑即可通过手机 IP 连接。</p></div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">
+              <span>为什么某些平台签到会提示“需要图形验证码”？</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="faq-a"><div><p>人机验证无法自动绕过。遇到提示时，请前往该平台的官方页面完成验证后再试；其余签到流程仍会正常执行。</p></div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">
+              <span>我的 OAuth Token 与 API Key 安全吗？会上传到任何服务器吗？</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="faq-a"><div><p>所有凭证与请求日志只存放在手机本机的应用沙盒中，不会上传到开发者服务器。开启局域网共享时，网关会强制验证独立的 Caller Key；你也可以设置 IP 白名单与敏感词脱敏。</p></div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">
+              <span>使用本软件是否保证 100% 安全、稳定或不会触发账号风控？</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="faq-a"><div><p>不保证。Magpie for Android 按“现状”（AS-IS）提供，无法控制第三方平台的接口变动、系统后台限制、设备本机安全环境或各平台的风控与条款政策。安装前请仔细阅读下载区的<a href="#disclaimer">使用须知与免责声明</a>，并自行评估风险。</p></div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">
+              <span>App 和官网支持哪些语言？</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="faq-a"><div><p>新版 App 首次支持官方简体中文，同时提供繁体中文（台湾用语）界面。官网也提供<a href="../">繁体</a>与<a href="./">简体</a>两套独立页面，各自采用当地惯用词汇与标点，页首可随时切换。</p></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="#top" aria-label="Magpie for Android 首页">
+            <img class="brand-logo" src="../assets/favicon.svg" alt="" width="28" height="28">
+            <span class="brand-name">Magpie</span>
+            <span class="brand-tag">Android</span>
+          </a>
+          <p>本机优先的 Android AI 路由网关。</p>
+          <p class="footer-thanks">开源致谢 <a data-upstream-link href="https://github.com/yetone/magpie" target="_blank" rel="noopener">yetone/magpie</a></p>
+        </div>
+        <div class="footer-col">
+          <h4>产品</h4>
+          <ul>
+            <li><a href="#features">核心能力</a></li>
+            <li><a href="#connect">快速接入</a></li>
+            <li><a href="#keepalive">常驻保活</a></li>
+            <li><a href="#download">下载</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>支持</h4>
+          <ul>
+            <li><a href="#faq">常见问题</a></li>
+            <li><a href="#disclaimer">免责声明</a></li>
+            <li><a data-issues-link href="#" target="_blank" rel="noopener">问题反馈</a></li>
+            <li><a data-releases-link href="#" target="_blank" rel="noopener">版本发布</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>开发</h4>
+          <ul>
+            <li><a data-repo-link href="#" target="_blank" rel="noopener">官网仓库</a></li>
+            <li><a data-upstream-link href="https://github.com/yetone/magpie" target="_blank" rel="noopener">上游 yetone/magpie</a></li>
+            <li><a data-license-link href="https://github.com/yetone/magpie/blob/main/LICENSE" target="_blank" rel="noopener">上游许可协议</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Magpie for Android · 按现状提供，不保证 100% 安全或持续可用，使用风险由用户自行承担。</span>
+        <span>所有第三方 AI 品牌商标与图标归其原权利人所有。</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="application/json" id="clientExamples">
+{
+  "claude": {
+    "label": "Claude Code",
+    "code": "export ANTHROPIC_BASE_URL=\"http://{HOST}\"\nexport ANTHROPIC_AUTH_TOKEN=\"{KEY}\"\nclaude --model group/daily"
+  },
+  "codex": {
+    "label": "Codex CLI",
+    "code": "export OPENAI_BASE_URL=\"http://{HOST}/v1\"\nexport OPENAI_API_KEY=\"{KEY}\"\ncodex --model group/daily"
+  },
+  "opencode": {
+    "label": "OpenCode",
+    "code": "{\n  \"$schema\": \"https://opencode.ai/config.json\",\n  \"provider\": {\n    \"magpie\": {\n      \"npm\": \"@ai-sdk/openai-compatible\",\n      \"options\": {\n        \"baseURL\": \"http://{HOST}/v1\",\n        \"apiKey\": \"{KEY}\"\n      },\n      \"models\": {\n        \"group/daily\": {}\n      }\n    }\n  }\n}"
+  },
+  "cherry": {
+    "label": "Cherry Studio",
+    "code": "# Cherry Studio → 设置 → 模型服务 → 新增\nAPI 地址：http://{HOST}/v1\nAPI 密钥：{KEY}\n模型 ID：group/daily"
+  },
+  "curl": {
+    "label": "curl 测试",
+    "code": "curl http://{HOST}/v1/chat/completions \\\n  -H \"Authorization: Bearer {KEY}\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\":\"group/daily\",\"messages\":[{\"role\":\"user\",\"content\":\"Hello\"}]}'"
+  }
+}
+</script>
+
+  <script src="../assets/js/vendor/qrcode.js"></script>
+  <script src="../assets/js/config.js"></script>
+  <script src="../assets/js/main.js"></script>
+</body>
+</html>
