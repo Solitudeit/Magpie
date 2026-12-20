@@ -1,0 +1,90 @@
+/* tokens.css — 1:1 對應 App Theme.kt（MATERIAL STUDY · 001） */
+:root,
+[data-theme="dark"] {
+  /* 四階暖炭黑明度階層 */
+  --bg-paper: #141316;
+  --bg-card: #222124;
+  --bg-ctrl: #2A2A2C;
+  --bg-lift: #313133;
+  --bg-nav: #1E1D21;
+
+  /* 細描邊與分隔線 */
+  --border-hairline: rgba(255, 255, 255, 0.10);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-active: rgba(255, 255, 255, 0.18);
+  --border-separator: rgba(255, 255, 255, 0.11);
+
+  /* 文字階層 */
+  --text-primary: #F0EFF2;
+  --text-secondary: #A8A8AC;
+  --text-tertiary: #6E6E73;
+
+  /* 克制信號色 */
+  --signal-blue: #4F85DD;
+  --signal-blue-bg: rgba(79, 133, 221, 0.14);
+  --signal-sage: #6C8B74;
+  --signal-sage-text: #82998A;
+  --signal-sage-bg: rgba(108, 139, 116, 0.14);
+  --signal-amber: #C8A03C;
+  --signal-amber-bg: rgba(200, 160, 60, 0.14);
+  --signal-red: #D66A63;
+  --signal-red-text: #E07A73;
+  --signal-red-bg: rgba(214, 106, 99, 0.16);
+
+  /* 陰影（深色模式強制歸零） */
+  --shadow-card: none;
+  --shadow-nav: none;
+
+  --cta-bg: #F0EFF2;
+  --cta-fg: #141316;
+  --btn-bg: #313133;
+  --btn-border: rgba(255, 255, 255, 0.16);
+  --hairline-strong: rgba(255, 255, 255, 0.18);
+  --scrim: rgba(0, 0, 0, 0.55);
+  --code-bg: #2A2A2C;
+  --selection: rgba(79, 133, 221, 0.35);
+
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg-paper: #F2F2F7;
+  --bg-card: #FFFFFF;
+  --bg-ctrl: #E5E5EA;
+  --bg-lift: #FFFFFF;
+  --bg-nav: #FFFFFF;
+
+  --border-hairline: rgba(0, 0, 0, 0.08);
+  --border-subtle: rgba(0, 0, 0, 0.06);
+  --border-active: rgba(0, 0, 0, 0.16);
+  --border-separator: #C6C6C8;
+
+  --text-primary: #000000;
+  --text-secondary: #5A5A5E;
+  --text-tertiary: #6E6E73;
+
+  --signal-blue: #007AFF;
+  --signal-blue-bg: #E5F1FF;
+  --signal-sage: #34C759;
+  --signal-sage-text: #1B7F3A;
+  --signal-sage-bg: #E3F9E8;
+  --signal-amber: #FF9500;
+  --signal-amber-bg: #FFF3DF;
+  --signal-red: #FF3B30;
+  --signal-red-text: #C71F16;
+  --signal-red-bg: #FFE7E6;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-nav: 0 8px 24px rgba(0, 0, 0, 0.08);
+
+  --cta-bg: #141316;
+  --cta-fg: #F0EFF2;
+  --btn-bg: #FFFFFF;
+  --btn-border: rgba(0, 0, 0, 0.12);
+  --hairline-strong: rgba(0, 0, 0, 0.16);
+  --scrim: rgba(20, 19, 22, 0.35);
+  --code-bg: #E5E5EA;
+  --selection: rgba(0, 122, 255, 0.22);
+
+  color-scheme: light;
+}

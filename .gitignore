@@ -1,0 +1,16 @@
+# 原始截圖含內網位址與金鑰片段，請勿提交到公開倉庫
+Screenshot_*.jpg
+screenshots-source/
+
+# sync-release.mjs --download 下載的 APK（不進版控）
+releases/
+*.apk
+
+# 本地工具
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+
+# GitHub API 凭据（请勿提交）
+GitHubAPI.txt

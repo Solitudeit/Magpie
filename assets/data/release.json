@@ -1,0 +1,33 @@
+{
+  "version": "v0.7.3",
+  "size": "~101.3 MB",
+  "apkUrl": "https://github.com/Solitudeit/Magpie/releases/download/v0.7.3/Magpie_0.7.3.apk",
+  "sha256": "76ad402c3282cfe874591d7e9028db4a89b457fbd40d30d3befdb235e019444d",
+  "generatedAt": "2026-12-20T00:00:00.000Z",
+  "releases": [
+    {
+      "version": "v0.7.3",
+      "date": "",
+      "notes": "全量上游 Schema 校準、原子 provider/route 切換、可選登入步驟一鍵跳過（完整支援訊飛 Loomy 等簡訊登入）、Mistral 金鑰落盤修復。",
+      "page": ""
+    },
+    {
+      "version": "v0.7.2",
+      "date": "",
+      "notes": "平台級多帳號分配模式切換（支援嚴格優先消耗主號額度）與主號置頂同步。",
+      "page": ""
+    },
+    {
+      "version": "v0.7.0",
+      "date": "",
+      "notes": "多帳號單號額度上限／併發限流／權重、全域防卡頓首字秒切、10 種調度策略與條件自動分流規則。",
+      "page": ""
+    },
+    {
+      "version": "v0.6.7",
+      "date": "",
+      "notes": "MATERIAL STUDY · 001 × iOS 26 霧面幾何視覺全面升級。",
+      "page": ""
+    }
+  ]
+}
