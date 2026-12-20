@@ -1,10 +1,17 @@
 {
-  "version": "v0.7.4",
+  "version": "v0.7.5",
   "size": "~101 MB",
-  "apkUrl": "https://github.com/Solitudeit/Magpie/releases/download/v0.7.4/Magpie_v0.7.4-debug.apk",
-  "sha256": "f35d2e12f3d0003c597a451993f8c38a416fdf63937eb451938f0c9767384508",
-  "generatedAt": "2026-12-20T11:36:44.484Z",
+  "apkUrl": "https://github.com/Solitudeit/Magpie/releases/download/v0.7.5/Magpie_v0.7.5-debug.apk",
+  "sha256": "66a7baf98ca7595d3c4700b777c9dd8434712b93bfe4c59cab19e2168bfd2484",
+  "generatedAt": "2026-12-20T13:31:13.208Z",
   "releases": [
+    {
+      "version": "v0.7.5",
+      "date": "2026-12-20",
+      "notes": "新增官網靜態清單更新檢查（支援備援通道與 24 小時啟動靜默檢查） · 支援繁／簡雙語更新日誌、一鍵複製 SHA-256 與瀏覽器跳轉下載 · 設定頁新增「檢查更新」與「啟動時自動檢查更新」開關",
+      "notesSimplified": "新增官网静态清单更新检查（支持备用通道与 24 小时启动静默检查） · 支持繁/简双语更新日志、一键复制 SHA-256 与浏览器跳转下载 · 设置页新增“检查更新”与“启动时自动检查更新”开关",
+      "page": "https://github.com/Solitudeit/Magpie/releases/tag/v0.7.5"
+    },
     {
       "version": "v0.7.4",
       "date": "2026-12-20",
