@@ -37,7 +37,7 @@ python3 -m http.server 8080
 
 ## 部署到 GitHub Pages
 
-本站已部署於 <https://solitudeit.github.io/Magpie/>，原始碼在 `Solitudeit/Magpie`。
+本站已部署於 <https://magpie.zlfrp.top/>，原始碼在 `Solitudeit/Magpie`。
 
 1. 把變更推送到 `main`（`Screenshot_*.jpg`、`releases/`、`*.apk` 已在 `.gitignore` 排除）。
 2. 新版本：到 **Releases → Draft a new release**，建立版本標籤（例如 `v0.7.3`），把 APK 上傳為附件，並附上 64 位 SHA-256（或一併上傳 `.sha256` 附件）。
