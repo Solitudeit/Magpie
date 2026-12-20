@@ -42,7 +42,8 @@
     collapse: localText('data-collapse-label', '收起完整紀錄'),
     qrAlt: localText('data-qr-alt', '下載 Magpie for Android APK'),
     qrFail: localText('data-qr-fail', 'QR Code 產生失敗'),
-    latest: localText('data-latest-label', '最新')
+    latest: localText('data-latest-label', '最新'),
+    liveNotesFallback: localText('data-live-notes-fallback', '本次發佈未附說明。')
   };
 
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -50,12 +51,18 @@
     return Array.prototype.slice.call((root || document).querySelectorAll(sel));
   }
 
-  function hasValidDownload() {
+  function hasValidUrl() {
     var url = String(cfg.apkUrl || '').trim();
-    var sha = String(cfg.sha256 || '').trim().toLowerCase();
-    if (!/^https:\/\//.test(url) || /YOUR-/.test(url)) return false;
-    return /^[0-9a-f]{64}$/.test(sha);
+    return /^https:\/\//.test(url) && !/YOUR-/.test(url);
   }
+
+  function hasValidSha() {
+    return /^[0-9a-f]{64}$/.test(String(cfg.sha256 || '').trim().toLowerCase());
+  }
+
+  /* 下載按鈕與 QR Code 只看網址；沒有校驗碼時只隱藏 SHA-256 區塊。
+     發行版剛推送、還沒附 .sha256 附件時，下載按鈕不該跟著消失。 */
+  function hasValidDownload() { return hasValidUrl() && hasValidSha(); }
 
   /* ------------------------------------------------------------------
      主題切換
@@ -570,9 +577,10 @@
   function applyConfig() {
     $$('[data-version]').forEach(function (el) { el.textContent = cfg.version; });
     $$('[data-size]').forEach(function (el) { el.textContent = cfg.size; });
-    var hasDownload = hasValidDownload();
+    var hasUrl = hasValidUrl();
+    var hasSha = hasValidSha();
     $$('[data-apk-link]').forEach(function (el) {
-      if (hasDownload) {
+      if (hasUrl) {
         el.href = cfg.apkUrl;
         el.hidden = false;
       } else {
@@ -581,8 +589,8 @@
       }
     });
     $$('[data-sha]').forEach(function (el) { el.textContent = cfg.sha256 || ''; });
-    $$('.hash-block').forEach(function (el) { el.hidden = !hasDownload; });
-    $$('.hash-copy').forEach(function (el) { el.hidden = !hasDownload; });
+    $$('.hash-block').forEach(function (el) { el.hidden = !hasSha; });
+    $$('.hash-copy').forEach(function (el) { el.hidden = !hasSha; });
 
     [
       ['data-repo-link', 'repoUrl'],
@@ -601,7 +609,7 @@
     var box = $('#qrCode');
     if (!box) return;
     var card = box.closest('.qr-card');
-    if (!hasValidDownload()) {
+    if (!hasValidUrl()) {
       box.textContent = '';
       box.hidden = true;
       if (card) card.hidden = true;
@@ -773,8 +781,230 @@
   applyPendingScroll();
   window.addEventListener('load', applyPendingScroll);
 
+  /* ------------------------------------------------------------------
+     發行版即時同步：GitHub Releases API
+     打包流程（AntigravityCLI）會直接把 APK 推到發行版，所以官網的版本號、
+     下載連結、檔案大小與 SHA-256 一律以發行版當下狀態為準；
+     assets/data/release.json 只是離線或 API 限流時的後備。
+     ------------------------------------------------------------------ */
+  var LIVE_CACHE_KEY = 'magpie-live-release';
+  var STATIC_CACHE_KEY = 'magpie-release-static';
+  var LIVE_CACHE_TTL = 5 * 60 * 1000;
+
+  function repoSlug() {
+    var match = /^https?:\/\/github\.com\/([^/]+\/[^/]+?)(?:\.git)?\/?$/.exec(String(cfg.repoUrl || ''));
+    return match ? match[1] : '';
+  }
+
+  function formatSize(bytes) {
+    if (!isFinite(bytes) || bytes <= 0) return '';
+    var mb = bytes / 1048576;
+    return mb >= 10 ? '~' + Math.round(mb) + ' MB' : '~' + mb.toFixed(1) + ' MB';
+  }
+
+  function stripMarkdown(text) {
+    return String(text || '')
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+      .replace(/[`*_>#]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function extractChangelog(body) {
+    if (!body) return '';
+    var items = String(body)
+      .split(/\r?\n/)
+      .map(function (line) { return line.trim(); })
+      .filter(function (line) { return /^[-*]\s+/.test(line); })
+      .map(function (line) { return stripMarkdown(line.replace(/^[-*]\s+/, '')); })
+      .filter(Boolean);
+    if (items.length) return items.join(' · ');
+    return stripMarkdown(body).slice(0, 300);
+  }
+
+  function splitLanguageSections(body) {
+    if (!body) return null;
+    var text = String(body);
+    var heading = /^#{2,4}\s*(繁體中文|繁体中文|正體中文|简体中文|簡體中文)\s*$/gm;
+    var matches = [];
+    var found;
+    while ((found = heading.exec(text)) !== null) {
+      matches.push({ index: found.index, length: found[0].length, name: found[1] });
+    }
+    if (matches.length < 2) return null;
+    var sections = {};
+    matches.forEach(function (match, index) {
+      var start = match.index + match.length;
+      var end = index + 1 < matches.length ? matches[index + 1].index : text.length;
+      var key = /繁|正/.test(match.name) ? 'hant' : 'hans';
+      var notes = extractChangelog(text.slice(start, end));
+      if (notes && !sections[key]) sections[key] = notes;
+    });
+    return sections.hant && sections.hans ? sections : null;
+  }
+
+  function extractSha(text) {
+    if (!text) return '';
+    var value = String(text);
+    var labelled = value.match(/(?:sha[- ]?256|checksum|校驗碼|雜湊)[^\n]*?([a-fA-F0-9]{64})/i);
+    if (labelled) return labelled[1].toLowerCase();
+    var plain = value.match(/\b([a-fA-F0-9]{64})\b/);
+    return plain ? plain[1].toLowerCase() : '';
+  }
+
+  function toReleaseEntry(release) {
+    var sections = splitLanguageSections(release.body || '');
+    return {
+      version: release.tag_name || release.name || '',
+      date: (release.published_at || '').slice(0, 10),
+      notes: (sections && sections.hant) || extractChangelog(release.body || ''),
+      notesSimplified: (sections && sections.hans) || '',
+      page: release.html_url || ''
+    };
+  }
+
+  function fetchLiveRelease(slug) {
+    return fetch('https://api.github.com/repos/' + slug + '/releases?per_page=10', {
+      headers: { Accept: 'application/vnd.github+json' }
+    }).then(function (response) {
+      if (!response.ok) throw new Error('GitHub API ' + response.status);
+      return response.json();
+    }).then(function (list) {
+      var published = (Array.isArray(list) ? list : []).filter(function (release) {
+        return release && !release.draft;
+      });
+      if (!published.length) throw new Error('沒有可用的發行版');
+
+      var latest = published[0];
+      var assets = latest.assets || [];
+      var apk = assets.filter(function (asset) { return /\.apk$/i.test(asset.name); })[0];
+      var shaAsset = assets.filter(function (asset) { return /\.sha256$/i.test(asset.name); })[0];
+      var entry = toReleaseEntry(latest);
+
+      var live = {
+        version: entry.version,
+        date: entry.date,
+        notes: entry.notes,
+        notesSimplified: entry.notesSimplified,
+        page: entry.page,
+        size: apk ? formatSize(apk.size) : '',
+        apkUrl: apk ? apk.browser_download_url : '',
+        sha256: extractSha(latest.body || ''),
+        shaAssetUrl: shaAsset ? shaAsset.url : '',
+        history: published.slice(1).map(toReleaseEntry)
+      };
+
+      if (live.sha256 || !live.shaAssetUrl) return live;
+      return fetch(live.shaAssetUrl, { headers: { Accept: 'application/octet-stream' } })
+        .then(function (response) { return response.ok ? response.text() : ''; })
+        .then(function (text) {
+          live.sha256 = extractSha(text) || live.sha256;
+          return live;
+        })
+        .catch(function () { return live; });
+    });
+  }
+
+  function readJsonCache(key) {
+    try {
+      var parsed = JSON.parse(localStorage.getItem(key) || 'null');
+      return parsed && typeof parsed === 'object' ? parsed : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function writeJsonCache(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch (e) { /* 無痕模式或配額用盡：忽略 */ }
+  }
+
+  function readLiveCache() {
+    var cached = readJsonCache(LIVE_CACHE_KEY);
+    return cached && cached.data && cached.data.version ? cached : null;
+  }
+
+  function mergeReleases(live, staticList) {
+    var list = [];
+    var seen = {};
+    function push(rel) {
+      if (!rel || !rel.version || seen[rel.version]) return;
+      seen[rel.version] = true;
+      list.push(rel);
+    }
+    if (live) {
+      push({
+        version: live.version,
+        date: live.date,
+        notes: live.notes,
+        notesSimplified: live.notesSimplified,
+        page: live.page
+      });
+    }
+    (live && live.history ? live.history : []).forEach(push);
+    (staticList || []).forEach(push);
+    return list;
+  }
+
+  function applyLive(live, staticData) {
+    if (!live || !live.version) return;
+    var staticList = (staticData && Array.isArray(staticData.releases)) ? staticData.releases : [];
+    var sameVersion = !!(staticData && staticData.version === live.version);
+    var sameEntry = staticList.filter(function (rel) { return rel && rel.version === live.version; })[0];
+
+    var entry = {
+      version: live.version,
+      date: live.date || (sameEntry && sameEntry.date) || '',
+      notes: live.notes || (sameEntry && sameEntry.notes) || TEXT.liveNotesFallback,
+      notesSimplified: live.notesSimplified || (sameEntry && sameEntry.notesSimplified) || '',
+      page: live.page || (sameEntry && sameEntry.page) || ''
+    };
+
+    applyReleaseData({
+      version: live.version,
+      size: live.size || (sameVersion ? staticData.size : ''),
+      apkUrl: live.apkUrl || (sameVersion ? staticData.apkUrl : ''),
+      sha256: live.sha256 || (sameVersion ? staticData.sha256 : ''),
+      releases: mergeReleases(entry, staticList)
+    });
+  }
+
+  function syncLiveRelease(staticData) {
+    var slug = repoSlug();
+    if (!slug) return;
+
+    var cached = readLiveCache();
+    if (cached && Date.now() - cached.at < LIVE_CACHE_TTL) {
+      applyLive(cached.data, staticData);
+      return;
+    }
+
+    fetchLiveRelease(slug)
+      .then(function (live) {
+        writeJsonCache(LIVE_CACHE_KEY, { at: Date.now(), data: live });
+        applyLive(live, staticData);
+      })
+      .catch(function () {
+        /* 限流、離線或 API 變動：沿用靜態資料（快取過期就放棄即時更新） */
+        if (cached) applyLive(cached.data, staticData);
+      });
+  }
+
   fetch(ROOT + 'assets/data/release.json', { cache: 'no-store' })
     .then(function (response) { return response.ok ? response.json() : null; })
-    .then(applyReleaseData)
-    .catch(function () { /* 離線或檔案不存在時使用靜態設定 */ });
+    .then(function (data) {
+      if (data) {
+        writeJsonCache(STATIC_CACHE_KEY, data);
+        applyReleaseData(data);
+      } else {
+        applyReleaseData(readJsonCache(STATIC_CACHE_KEY));
+      }
+      syncLiveRelease(data || readJsonCache(STATIC_CACHE_KEY));
+    })
+    .catch(function () {
+      var cached = readJsonCache(STATIC_CACHE_KEY);
+      applyReleaseData(cached);
+      syncLiveRelease(cached);
+    });
 })();
