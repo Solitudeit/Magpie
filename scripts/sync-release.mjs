@@ -242,6 +242,15 @@ async function main() {
         page: release.page
       };
     });
+    // GitHub 上只保留最新一個 Release（見 scripts/publish-release.mjs 的單一 Release 政策），
+    // 因此把既有但已不在 GitHub 上的歷史版本接在後面，避免官網的版本紀錄被清空。
+    const syncedVersions = new Set(releases.map((release) => release.version));
+    const history = (Array.isArray(existing.releases) ? existing.releases : []).filter(
+      (release) => release && release.version && !syncedVersions.has(release.version)
+    );
+    if (history.length) {
+      releases = releases.concat(history);
+    }
     latest = githubReleases[0];
 
     if (latest.apkAsset) {
