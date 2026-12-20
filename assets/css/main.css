@@ -1824,6 +1824,53 @@ body.scrolled .navbar { border-color: var(--border-active); }
   stroke-linejoin: round;
 }
 
+.mirror-block { margin-top: 20px; max-width: 640px; }
+.mirror-label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--text-tertiary);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: .08em;
+}
+.mirror-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.mirror-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: var(--bg-ctrl);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: border-color .15s ease, color .15s ease;
+}
+.mirror-chip:hover { color: var(--text-primary); border-color: var(--border-active); }
+.mirror-note {
+  margin-top: 8px;
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+.cta-mirrors {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.cta-mirrors-label {
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+.cta-mirrors .mirror-chip { padding: 6px 10px; font-size: 11px; }
+
 .hash-block { max-width: 640px; }
 .hash-label {
   display: block;

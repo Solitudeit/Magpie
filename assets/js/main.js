@@ -15,7 +15,8 @@
     licenseUrl: 'https://github.com/yetone/magpie/blob/main/LICENSE',
     lanHost: '192.168.1.24:3425',
     localHost: '127.0.0.1:3425',
-    demoKey: 'mgp_live_xxxxxxxxxxxx'
+    demoKey: 'mgp_live_xxxxxxxxxxxx',
+    downloadMirrors: []
   }, window.MAGPIE_SITE_CONFIG || {});
 
   var docEl = document.documentElement;
@@ -63,6 +64,39 @@
   /* 下載按鈕與 QR Code 只看網址；沒有校驗碼時只隱藏 SHA-256 區塊。
      發行版剛推送、還沒附 .sha256 附件時，下載按鈕不該跟著消失。 */
   function hasValidDownload() { return hasValidUrl() && hasValidSha(); }
+
+  /* 下載加速鏡像：鏡像前綴 + 原始下載網址 */
+  function mirrorHref(prefix, url) {
+    var p = String(prefix || '').trim();
+    var u = String(url || '').trim();
+    if (!p || !/^https:\/\//.test(u)) return '';
+    return p.replace(/\/*$/, '/') + u;
+  }
+
+  function renderMirrors(hasUrl) {
+    var blocks = $$('[data-mirror-block]');
+    if (!blocks.length) return;
+    var list = Array.isArray(cfg.downloadMirrors) ? cfg.downloadMirrors : [];
+    blocks.forEach(function (block) {
+      var box = $('[data-mirror-list]', block) || block;
+      box.textContent = '';
+      if (hasUrl) {
+        list.forEach(function (item) {
+          if (!item) return;
+          var href = mirrorHref(item.prefix, cfg.apkUrl);
+          if (!href) return;
+          var link = document.createElement('a');
+          link.className = 'mirror-chip';
+          link.href = href;
+          link.target = '_blank';
+          link.rel = 'noopener';
+          link.textContent = item.name || String(item.prefix).replace(/^https?:\/\//, '').replace(/\/*$/, '');
+          box.appendChild(link);
+        });
+      }
+      block.hidden = !box.childNodes.length;
+    });
+  }
 
   /* ------------------------------------------------------------------
      主題切換
@@ -591,6 +625,7 @@
     $$('[data-sha]').forEach(function (el) { el.textContent = cfg.sha256 || ''; });
     $$('.hash-block').forEach(function (el) { el.hidden = !hasSha; });
     $$('.hash-copy').forEach(function (el) { el.hidden = !hasSha; });
+    renderMirrors(hasUrl);
 
     [
       ['data-repo-link', 'repoUrl'],

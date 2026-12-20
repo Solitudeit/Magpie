@@ -7,6 +7,14 @@ window.MAGPIE_SITE_CONFIG = {
   apkUrl: "https://github.com/Solitudeit/Magpie/releases/download/v0.7.5/Magpie_v0.7.5-debug.apk",
   sha256: "66a7baf98ca7595d3c4700b777c9dd8434712b93bfe4c59cab19e2168bfd2484",
 
+  /* 下載加速鏡像：實際網址 = 前綴 + 上面的 apkUrl。某站失效時直接刪掉該行即可 */
+  downloadMirrors: [
+    { name: "gh.wglee.org", prefix: "https://gh.wglee.org/" },
+    { name: "wget.la", prefix: "https://wget.la/" },
+    { name: "gh-proxy.com", prefix: "https://gh-proxy.com/" },
+    { name: "ghproxy.net", prefix: "https://ghproxy.net/" }
+  ],
+
   /* 官網靜態倉庫（GitHub Pages） */
   repoUrl: "https://github.com/Solitudeit/Magpie",
   releasesUrl: "https://github.com/Solitudeit/Magpie/releases",
