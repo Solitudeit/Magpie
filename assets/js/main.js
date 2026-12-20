@@ -113,9 +113,11 @@
   var drawer = $('#mobileDrawer');
   var backdrop = $('#drawerBackdrop');
   var drawerClose = $('#drawerClose');
+  var drawerScrollY = 0;
 
   function setDrawer(open) {
     if (!drawer) return;
+    if (open) drawerScrollY = window.scrollY;
     drawer.classList.toggle('open', open);
     if (backdrop) backdrop.classList.toggle('open', open);
     document.body.classList.toggle('drawer-open', open);
@@ -124,9 +126,11 @@
 
     if (open) {
       var first = drawer.querySelector('a, button');
-      if (first) window.setTimeout(function () { first.focus(); }, 40);
+      if (first) window.setTimeout(function () { first.focus({ preventScroll: true }); }, 40);
     } else if (menuBtn) {
-      menuBtn.focus();
+      menuBtn.focus({ preventScroll: true });
+      // 鎖定捲動期間若瀏覽器改變了 scrollY，關閉時補回去，避免畫面跳動
+      if (window.scrollY !== drawerScrollY) jumpTo(drawerScrollY);
     }
   }
 
@@ -186,7 +190,7 @@
       }
       if (next) {
         event.preventDefault();
-        next.focus();
+        next.focus({ preventScroll: true });
         showPhoneTab(next.getAttribute('data-tab'));
       }
     });
@@ -422,18 +426,32 @@
     }
 
     function fallback() {
+      var ta = null;
       try {
-        var ta = document.createElement('textarea');
+        ta = document.createElement('textarea');
         ta.value = text;
         ta.setAttribute('readonly', '');
+        ta.setAttribute('aria-hidden', 'true');
+        ta.tabIndex = -1;
+        // 放在視口內的 1px 透明元素：focus / select 不會觸發瀏覽器捲動
         ta.style.position = 'fixed';
-        ta.style.top = '-1000px';
+        ta.style.top = '0';
+        ta.style.left = '0';
+        ta.style.width = '1px';
+        ta.style.height = '1px';
+        ta.style.padding = '0';
+        ta.style.border = '0';
+        ta.style.opacity = '0';
+        ta.style.pointerEvents = 'none';
         document.body.appendChild(ta);
+        ta.focus({ preventScroll: true });
         ta.select();
         var ok = document.execCommand('copy');
         document.body.removeChild(ta);
+        ta = null;
         finish(ok);
       } catch (e) {
+        if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
         finish(false);
       }
     }
@@ -670,21 +688,90 @@
     applyConfig();
     renderQr();
     renderCode();
+    applyPendingScroll();
+  }
+
+  /* ------------------------------------------------------------------
+     捲動工具：瞬間定位（不受任何 smooth 設定影響）
+     ------------------------------------------------------------------ */
+  function jumpTo(y) {
+    var prev = docEl.style.scrollBehavior;
+    docEl.style.scrollBehavior = 'auto';
+    window.scrollTo(0, y);
+    if (prev) docEl.style.scrollBehavior = prev;
+    else docEl.style.removeProperty('scroll-behavior');
+  }
+
+  /* ------------------------------------------------------------------
+     語言切換：保留閱讀位置
+     舊版會把 location.hash 帶到新頁面（window.location.href = base + hash），
+     只要網址上留有 #disclaimer / #download，換語言後新頁面就會自動滾到
+     該區塊。改為記錄捲動位置，換頁後原位還原。
+     ------------------------------------------------------------------ */
+  var SCROLL_KEY = 'magpie-lang-scroll';
+  var pendingScroll = null;
+  var userMoved = false;
+
+  try {
+    var savedScroll = sessionStorage.getItem(SCROLL_KEY);
+    if (savedScroll !== null) {
+      sessionStorage.removeItem(SCROLL_KEY);
+      var savedY = parseInt(savedScroll, 10);
+      if (isFinite(savedY) && savedY > 0) pendingScroll = savedY;
+    }
+  } catch (e) {}
+
+  ['wheel', 'touchmove', 'keydown'].forEach(function (type) {
+    window.addEventListener(type, function () { userMoved = true; }, { passive: true });
+  });
+
+  function applyPendingScroll() {
+    if (pendingScroll === null) return;
+    if (userMoved) { pendingScroll = null; return; }
+    jumpTo(pendingScroll);
   }
 
   $$('a[data-lang-switch]').forEach(function (link) {
-    link.addEventListener('click', function (event) {
-      var base = link.getAttribute('href').split('#')[0];
-      if (location.hash) {
-        event.preventDefault();
-        window.location.href = base + location.hash;
-      }
+    link.addEventListener('click', function () {
+      try {
+        sessionStorage.setItem(SCROLL_KEY, String(Math.round(window.scrollY)));
+      } catch (e) {}
     });
+  });
+
+  /* ------------------------------------------------------------------
+     頁內錨點：平滑捲動
+     不再依賴 html { scroll-behavior: smooth } —— 那會讓瀏覽器自發的
+     focus / 還原捲動也變成動畫，看起來就像「點了按鈕就自動往下滑」。
+     ------------------------------------------------------------------ */
+  document.addEventListener('click', function (event) {
+    if (event.defaultPrevented || event.button !== 0) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    var link = event.target && event.target.closest
+      ? event.target.closest('a[href^="#"]')
+      : null;
+    if (!link) return;
+    var id = link.getAttribute('href').slice(1);
+    if (!id) return;
+    var target = document.getElementById(id);
+    if (!target) return;
+    event.preventDefault();
+    if (target.scrollIntoView) {
+      target.scrollIntoView({
+        behavior: reduceMotion ? 'auto' : 'smooth',
+        block: 'start'
+      });
+    }
+    if (history.replaceState) {
+      try { history.replaceState(null, '', '#' + id); } catch (e) {}
+    }
   });
 
   applyConfig();
   renderCode();
   renderQr();
+  applyPendingScroll();
+  window.addEventListener('load', applyPendingScroll);
 
   fetch(ROOT + 'assets/data/release.json', { cache: 'no-store' })
     .then(function (response) { return response.ok ? response.json() : null; })

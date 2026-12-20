@@ -10,15 +10,30 @@
 
 *,
 *::before,
-*::after { box-sizing: border-box; }
+*::after {
+  box-sizing: border-box;
+  /* 移除行動瀏覽器預設的藍色觸控高亮（Android Chrome / Edge 會畫半透明藍框） */
+  -webkit-tap-highlight-color: transparent;
+}
 
 [hidden] { display: none !important; }
 
 html {
-  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
+
+/* 互動元素：去掉 300ms 點擊延遲與雙擊縮放，觸控回饋改由各自的 :active 樣式負責 */
+a,
+button,
+summary,
+label,
+input,
+select,
+textarea,
+[role="tab"],
+[role="button"] { touch-action: manipulation; }
 
 body {
   margin: 0;
@@ -31,6 +46,8 @@ body {
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   overflow-x: hidden;
+  /* clip 不會建立捲動容器，避免行動瀏覽器因而出現自動捲動 / sticky 異常 */
+  overflow-x: clip;
   transition: background-color .25s ease, color .25s ease;
 }
 
@@ -47,6 +64,22 @@ code { font-family: var(--font-mono); }
   outline-offset: 3px;
   border-radius: 8px;
 }
+
+/* 觸控 / 滑鼠點擊不顯示焦點框，鍵盤操作仍保留 :focus-visible 焦點環 */
+:focus:not(:focus-visible) { outline: none; }
+
+/* 觸控回饋：移除瀏覽器藍色高亮後，按壓回饋改由這裡統一提供 */
+.chip:active,
+.faq-q:active,
+.link-btn:active,
+.drawer-link:active,
+.p-toggle:active,
+.p-nav button:active,
+.p-seg > button:active,
+.p-seg-full > button:active,
+.client-tabs button:active,
+.device-tabs button:active,
+.net-switch button:active { transform: scale(.97); }
 
 section[id],
 #routing { scroll-margin-top: 92px; }
