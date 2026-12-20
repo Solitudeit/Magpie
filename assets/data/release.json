@@ -1,10 +1,17 @@
 {
-  "version": "v0.7.3",
+  "version": "v0.7.4",
   "size": "~101 MB",
   "apkUrl": "https://github.com/Solitudeit/Magpie/releases/download/v0.7.3/Magpie_0.7.3.apk",
-  "sha256": "76ad402c3282cfe874591d7e9028db4a89b457fbd40d30d3befdb235e019444d",
-  "generatedAt": "2026-12-20T09:55:13.464Z",
+  "sha256": "f35d2e12f3d0003c597a451993f8c38a416fdf63937eb451938f0c9767384508",
+  "generatedAt": "2026-12-20T11:33:12.681Z",
   "releases": [
+    {
+      "version": "v0.7.4",
+      "date": "2026-12-20",
+      "notes": "首次支援官方簡體中文介面：新增「繁體中文 / 簡體中文 / 跟隨系統」顯示語言設定。 · 內建 384 組詞彙與 597 個字元／標點轉換，簡體模式使用大陸慣用詞彙與標點。 · 補齊 2 處漏翻的介面字串。 · 核心版本 v0.1.6068（與 v0.7.3 相同）。",
+      "notesSimplified": "首次支持官方简体中文界面：新增“繁体中文 / 简体中文 / 跟随系统”显示语言设置。 · 内置 384 组词汇与 597 个字符/标点转换，简体模式使用大陆惯用词汇与标点。 · 补齐 2 处漏翻的界面文案。 · 核心版本 v0.1.6068（与 v0.7.3 相同）。",
+      "page": "https://github.com/Solitudeit/Magpie/releases/tag/v0.7.4"
+    },
     {
       "version": "v0.7.3",
       "date": "2026-12-20",
