@@ -4,8 +4,8 @@
   document.documentElement.classList.add('js');
 
   var cfg = Object.assign({
-    version: 'v0.7.3',
-    size: '~101.3 MB',
+    version: 'v0.7.4',
+    size: '~101 MB',
     apkUrl: '#',
     sha256: '',
     repoUrl: '#',

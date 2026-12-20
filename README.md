@@ -42,7 +42,7 @@ python3 -m http.server 8080
 本站已部署於 <https://magpie.zlfrp.top/>，原始碼在 `Solitudeit/Magpie`。
 
 1. 把變更推送到 `main`（`Screenshot_*.jpg`、`releases/`、`*.apk` 已在 `.gitignore` 排除）。
-2. 新版本：到 **Releases → Draft a new release**，建立版本標籤（例如 `v0.7.3`），把 APK 上傳為附件，並附上 64 位 SHA-256（或一併上傳 `.sha256` 附件）。版本說明的寫法見下方「雙語版本說明」。
+2. 新版本：到 **Releases → Draft a new release**，建立版本標籤（例如 `v0.7.4`），把 APK 上傳為附件，並附上 64 位 SHA-256（或一併上傳 `.sha256` 附件）。版本說明的寫法見下方「雙語版本說明」。
 3. 開啟 **Actions → Sync release data → Run workflow**，或在本機執行 `GITHUB_REPO=Solitudeit/Magpie node scripts/sync-release.mjs`，更新 `assets/data/release.json`。
 4. 倉庫 **Settings → Pages** 使用 `main` 分支、`/(root)` 目錄；約 1–2 分鐘後生效。
 
@@ -62,8 +62,8 @@ python3 -m http.server 8080
 
 | 欄位 | 說明 |
 | --- | --- |
-| `version` | 目前版本，例如 `v0.7.3` |
-| `size` | APK 大小文字，例如 `~101.3 MB` |
+| `version` | 目前版本，例如 `v0.7.4` |
+| `size` | APK 大小文字，例如 `~101 MB` |
 | `apkUrl` | APK 下載網址；預設指向倉庫 Releases，同步後會改成 APK 附件的直連網址 |
 | `sha256` | APK 的 SHA-256；可用同步腳本自動算 |
 | `repoUrl` / `releasesUrl` / `issuesUrl` | 官網倉庫、Releases、Issues 連結 |
