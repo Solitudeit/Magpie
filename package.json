@@ -1,0 +1,13 @@
+{
+  "name": "magpie-website",
+  "private": true,
+  "description": "Magpie for Android official static website",
+  "scripts": {
+    "test": "node --test tests/*.test.cjs",
+    "test:unit": "node --test tests/consistency.test.cjs tests/scripts.test.cjs",
+    "test:e2e": "node --test tests/site.test.cjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.0"
+  }
+}

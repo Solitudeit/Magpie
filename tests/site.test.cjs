@@ -1,81 +1,245 @@
 const {test, before, after} = require('node:test');
 const assert = require('node:assert/strict');
 const {chromium} = require('playwright');
-const fs = require('node:fs/promises');
 const path = require('node:path');
-const {spawnSync} = require('node:child_process');
-const root = path.resolve(__dirname, '..');
-const good = {version:'v1.2.3', apkUrl:'https://download.example.org/app.apk', sha256:'f1'.repeat(32)};
-let browser;
-before(async () => {browser = await chromium.launch()});
-after(async () => {await browser.close()});
 
-async function load(t, release, width=390) {
-  const page = await browser.newPage({viewport:{width,height:844}, reducedMotion:'reduce'});
-  const errors=[];
-  page.on('pageerror', e=>errors.push(e.message));
-  page.on('console', m=>{if(m.type()==='error') errors.push(m.text())});
-  t.after(async()=>{await page.close(); assert.deepEqual(errors,[])});
-  await page.route('**/*', async route=>{
-    const url = new URL(route.request().url());
-    if(url.origin!=='https://site.test') return route.abort();
-    if(release && url.pathname==='/assets/data/release.json') return route.fulfill({json:release});
-    if(release && url.pathname==='/assets/js/config.js') return route.fulfill({contentType:'application/javascript',body:`window.MAGPIE_SITE_CONFIG=${JSON.stringify({...good,version:'v1.0.0',sha256:'ab'.repeat(32)})}`});
-    return route.fulfill({path:path.join(root,url.pathname==='/'?'index.html':url.pathname)});
+const root = path.resolve(__dirname, '..');
+const good = {
+  version: 'v1.2.3',
+  apkUrl: 'https://download.example.org/app.apk',
+  sha256: 'f1'.repeat(32)
+};
+
+let browser;
+before(async () => {
+  browser = await chromium.launch();
+});
+after(async () => {
+  await browser.close();
+});
+
+async function load(
+  t,
+  release,
+  {
+    width = 390,
+    routePath = '/',
+    configOverride = null,
+    githubReleases = null,
+    localStorageInit = null
+  } = {}
+) {
+  const page = await browser.newPage({
+    viewport: {width, height: 844},
+    reducedMotion: 'reduce'
   });
-  await page.goto('https://site.test/',{waitUntil:'networkidle'});
+  if (localStorageInit) {
+    await page.addInitScript((entries) => {
+      for (const [k, v] of Object.entries(entries)) {
+        localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+      }
+    }, localStorageInit);
+  }
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text());
+  });
+  t.after(async () => {
+    await page.close();
+    assert.deepEqual(errors, []);
+  });
+  await page.route('**/*', async (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'https://api.github.com') {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(githubReleases || [])
+      });
+    }
+    if (url.origin !== 'https://site.test') return route.abort();
+    if (url.pathname === '/assets/data/release.json') {
+      if (release === null) return route.fulfill({json: {}});
+      return route.fulfill({json: release});
+    }
+    if (url.pathname === '/assets/js/config.js') {
+      const cfg = configOverride || {...good, version: 'v1.0.0', sha256: 'ab'.repeat(32)};
+      return route.fulfill({
+        contentType: 'application/javascript',
+        body: `window.MAGPIE_SITE_CONFIG=${JSON.stringify(cfg)}`
+      });
+    }
+    const relPath =
+      url.pathname === '/'
+        ? 'index.html'
+        : url.pathname.endsWith('/')
+          ? `${url.pathname}index.html`
+          : url.pathname;
+    return route.fulfill({path: path.join(root, relPath)});
+  });
+  await page.goto(`https://site.test${routePath}`, {waitUntil: 'networkidle'});
   return page;
 }
 
-for (const [name,data] of [['unconfigured demo',null],['missing digest',{...good,sha256:''}],['HTTP',{...good,apkUrl:'http://download.example.org/app.apk'}],['placeholder',{...good,apkUrl:'https://YOUR-GITHUB-USERNAME.github.io/app.apk'}],['missing URL',{...good,apkUrl:''}]]) {
-  test(`${name} offers no APK, QR or hash copy`, async t=>{
-    const page=await load(t,data);
-    assert.equal(await page.locator('[data-apk-link][href], #qrCode svg, .hash-copy:visible').count(),0);
+const unconfigured = {
+  version: 'v1.0.0',
+  apkUrl: 'https://YOUR-GITHUB-USERNAME.github.io/app.apk',
+  sha256: ''
+};
+for (const [name, data, configOverride] of [
+  ['unconfigured demo', null, unconfigured],
+  ['HTTP', {...good, apkUrl: 'http://download.example.org/app.apk'}, null],
+  ['placeholder', {...good, apkUrl: 'https://YOUR-GITHUB-USERNAME.github.io/app.apk'}, null],
+  ['missing URL', {...good, apkUrl: ''}, null]
+]) {
+  test(`${name} offers no APK, QR or hash copy`, async (t) => {
+    const page = await load(t, data, {configOverride});
+    assert.equal(
+      await page.locator('[data-apk-link][href], #qrCode svg, .hash-copy:visible').count(),
+      0
+    );
   });
 }
-test('complete release displays matching download, QR and digest', async t=>{
-  const page=await load(t,good);
-  assert.equal(await page.locator('#download [data-apk-link]').getAttribute('href'),good.apkUrl);
-  assert.equal(await page.locator('[data-sha]').innerText(),good.sha256);
-  assert.ok(await page.locator('#qrCode svg').isVisible());
-});
-test('client examples start on loopback and LAN warning tracks selection',async t=>{
-  const page=await load(t);
-  assert.match(await page.locator('#connectCode').innerText(),/127\.0\.0\.1/);
-  await page.locator('[data-host="lan"]').click();
-  assert.match(await page.locator('#connectCode').innerText(),/192\.168\./);
-  assert.match(await page.locator('#connect').innerText(),/HTTP.*未加密/);
-  await page.locator('[data-host="local"]').click();
-  assert.doesNotMatch(await page.locator('#connect').innerText(),/HTTP.*未加密/);
-});
-async function syncFixture(args, fixture = '') {
-  const dir=await fs.mkdtemp(path.join(require('node:os').tmpdir(),'magpie-test-'));
-  await fs.mkdir(path.join(dir,'scripts'));
-  await fs.mkdir(path.join(dir,'assets/data'),{recursive:true});
-  const out=path.join(dir,'assets/data/release.json');
-  await fs.writeFile(out,JSON.stringify({...good,releases:[{version:good.version}]}));
-  await fs.copyFile(path.join(root,'scripts/sync-release.mjs'),path.join(dir,'scripts/sync-release.mjs'));
-  await fs.writeFile(path.join(dir,'fixture.mjs'),fixture);
-  const result=spawnSync(process.execPath,['--import','./fixture.mjs','scripts/sync-release.mjs',...args],{cwd:dir,encoding:'utf8',env:{}});
-  const data=JSON.parse(await fs.readFile(out));
-  return {data,result};
+
+for (const [lang, routePath] of [
+  ['zh-Hant', '/'],
+  ['zh-CN', '/zh-CN/']
+]) {
+  test(`missing digest on ${lang} keeps download and QR, hides hash block and shows warning note`, async (t) => {
+    const page = await load(t, {...good, sha256: ''}, {routePath});
+    assert.equal(await page.locator('#download [data-apk-link]').getAttribute('href'), good.apkUrl);
+    assert.ok(await page.locator('#download [data-apk-link]').isVisible());
+    assert.ok(await page.locator('#qrCode svg').isVisible());
+    assert.equal(await page.locator('.hash-block:visible, .hash-copy:visible').count(), 0);
+    const note = page.locator('[data-sha-missing]');
+    assert.ok(await note.isVisible());
+    const expectedLabel = await page.locator('html').getAttribute('data-sha-missing-label');
+    assert.equal((await note.innerText()).trim(), expectedLabel);
+  });
 }
-test('offline URL override cannot inherit a different file digest',async()=>{
-  const {data,result}=await syncFixture(['--offline','--apk-url','https://cdn.example.org/other.apk']);
-  assert.equal(data.apkUrl,good.apkUrl);
-  assert.notEqual(result.status,0);
+
+test('complete release displays matching download, QR, digest and JSON-LD version', async (t) => {
+  const page = await load(t, good);
+  assert.equal(await page.locator('#download [data-apk-link]').getAttribute('href'), good.apkUrl);
+  assert.equal(await page.locator('[data-sha]').innerText(), good.sha256);
+  assert.ok(await page.locator('#qrCode svg').isVisible());
+  assert.equal(await page.locator('[data-sha-missing]:visible').count(), 0);
+  const jsonLd = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+  assert.equal(jsonLd.softwareVersion, '1.2.3');
 });
-const github = `globalThis.fetch=async url=>String(url).startsWith('https://api.github.com/')?Response.json([{
-  tag_name:'v2.0.0',body:'Other file: '+ '85'.repeat(32),assets:[{name:'new.apk',digest:'sha256:'+'cd'.repeat(32),browser_download_url:'https://github.com/demo/app/releases/download/v2.0.0/new.apk',size:1024}]
-}]):new Response('different file');`;
-test('prefer digest of the APK to unrelated release text',async()=>{
-  const {data,result}=await syncFixture(['--repo','demo/app'],github);
-  assert.equal(result.status,0,result.stderr);
-  assert.equal(data.version,'v2.0.0');
-  assert.equal(data.sha256,'cd'.repeat(32));
+
+test('client examples toggle cleanly between LAN default and loopback', async (t) => {
+  const page = await load(t, good);
+  assert.match(await page.locator('#connectCode').innerText(), /192\.168\./);
+  assert.match(await page.locator('#codeLabel').innerText(), /區網共用/);
+  await page.locator('[data-host="local"]').click();
+  assert.match(await page.locator('#connectCode').innerText(), /127\.0\.0\.1/);
+  assert.match(await page.locator('#codeLabel').innerText(), /本機回環/);
+  await page.locator('[data-host="lan"]').click();
+  assert.match(await page.locator('#connectCode').innerText(), /192\.168\./);
 });
-test('a mirror mismatch preserves the previous release',async()=>{
-  const {data,result}=await syncFixture(['--repo','demo/app','--apk-url','https://cdn.example.org/new.apk','--download'],github);
-  assert.notEqual(result.status,0);
-  assert.equal(data.version,good.version);
+
+test('live GitHub sync prefers APK asset digest, merges history, and updates JSON-LD', async (t) => {
+  const assetSha = 'cd'.repeat(32);
+  const page = await load(
+    t,
+    {
+      ...good,
+      releases: [{version: 'v1.2.3', notes: 'Static v1.2.3'}]
+    },
+    {
+      configOverride: {
+        ...good,
+        repoUrl: 'https://github.com/demo/app'
+      },
+      githubReleases: [
+        {
+          tag_name: 'v1.4.0',
+          published_at: '2026-12-21T00:00:00Z',
+          body: 'Other file: ' + '85'.repeat(32) + '\n- Live v1.4.0 note',
+          assets: [
+            {
+              name: 'Magpie_v1.4.0.apk',
+              digest: `sha256:${assetSha}`,
+              browser_download_url: 'https://github.com/demo/app/releases/download/v1.4.0/Magpie_v1.4.0.apk',
+              size: 105 * 1048576
+            }
+          ]
+        },
+        {
+          tag_name: 'v1.3.0',
+          published_at: '2026-12-20T00:00:00Z',
+          body: '- Live history v1.3.0',
+          assets: []
+        }
+      ]
+    }
+  );
+  assert.equal(await page.locator('#download .dl-version').innerText(), 'v1.4.0');
+  assert.equal(await page.locator('[data-sha]').innerText(), assetSha);
+  const jsonLd = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+  assert.equal(jsonLd.softwareVersion, '1.4.0');
+  const versions = await page.locator('.release-list .release-ver .mono').allInnerTexts();
+  assert.deepEqual(versions, ['v1.4.0', 'v1.3.0', 'v1.2.3']);
+});
+
+test('older cached or prerelease live data never downgrades newer static release.json', async (t) => {
+  const page = await load(
+    t,
+    {...good, version: 'v1.2.3'},
+    {
+      configOverride: {
+        ...good,
+        repoUrl: 'https://github.com/demo/app'
+      },
+      localStorageInit: {
+        'magpie-live-release': {
+          at: Date.now(),
+          data: {
+            version: 'v1.1.0',
+            apkUrl: 'https://download.example.org/old.apk',
+            sha256: 'aa'.repeat(32)
+          }
+        }
+      },
+      githubReleases: [
+        {
+          tag_name: 'v1.2.3-beta.1',
+          published_at: '2026-12-20T00:00:00Z',
+          body: '- Prerelease',
+          assets: [
+            {
+              name: 'Magpie_v1.2.3-beta.1.apk',
+              digest: 'sha256:' + 'bb'.repeat(32),
+              browser_download_url: 'https://github.com/demo/app/releases/download/v1.2.3-beta.1/app.apk',
+              size: 100 * 1048576
+            }
+          ]
+        }
+      ]
+    }
+  );
+  assert.equal(await page.locator('#download .dl-version').innerText(), 'v1.2.3');
+  assert.equal(await page.locator('[data-sha]').innerText(), good.sha256);
+});
+
+test('optional mirrors in release.json override config downloadMirrors', async (t) => {
+  const page = await load(
+    t,
+    {
+      ...good,
+      mirrors: [{name: 'custom-mirror.test', prefix: 'https://custom-mirror.test/'}]
+    },
+    {
+      configOverride: {
+        ...good,
+        downloadMirrors: [{name: 'old-mirror.test', prefix: 'https://old-mirror.test/'}]
+      }
+    }
+  );
+  const chips = await page.locator('#download [data-mirror-list] .mirror-chip').allInnerTexts();
+  assert.deepEqual(chips, ['custom-mirror.test']);
+  const href = await page.locator('#download [data-mirror-list] .mirror-chip').first().getAttribute('href');
+  assert.equal(href, `https://custom-mirror.test/${good.apkUrl}`);
 });
