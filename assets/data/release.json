@@ -1,10 +1,17 @@
 {
-  "version": "v0.7.6",
-  "size": "~104 MB",
-  "apkUrl": "https://github.com/Solitudeit/Magpie/releases/download/v0.7.6/Magpie_v0.7.6-debug.apk",
-  "sha256": "7a4141734ee3376f4ce3bb010aa5d865caa580bd7baab42f27ecf39d489f9015",
-  "generatedAt": "2026-12-21T10:52:12.225Z",
+  "version": "v0.7.7",
+  "size": "~105 MB",
+  "apkUrl": "https://github.com/Solitudeit/Magpie/releases/download/v0.7.7/Magpie_v0.7.7-debug.apk",
+  "sha256": "3f9ae9b8c83ac9988e29a7d14513213c3f8cf8d2b212ce40caa83f17ef1ce908",
+  "generatedAt": "2026-12-21T16:41:54.327Z",
   "releases": [
+    {
+      "version": "v0.7.7",
+      "date": "2026-12-21",
+      "notes": "修復本機閘道 CORS 預檢與跨來源標頭：Chatbox Android、WebView、Electron 與本機瀏覽器工具（localhost、127.0.0.1、capacitor://localhost、ionic://localhost）開箱即用，無需手動設定 · 全面支援 OPTIONS 204 預檢（GET / POST / PUT / PATCH / DELETE / OPTIONS）與錯誤回應標頭，並嚴格保留安全防護（絕不回傳萬用字元 、阻擋任意外部網站與 Origin: null、外部白名單與區網存取仍強制驗證閘道 API Key） · 設定頁「進階閘道設定」新增跨來源網頁白名單（CORS Origins）管理，支援外部網頁、瀏覽器擴充與回環動態埠（如 http://127.0.0.1:） · 首頁閘道端點卡補齊第三方客戶端防踩坑提示（保留 http:// 與 provider/model 格式說明），並同步優化簡體用詞（「位址」→「地址」） · 授權聲明：Android 殼層採 MIT（預編譯 APK 分發）；內嵌核心 yetone/magpie v0.1.7006（MIT）；內建 Bun 1.4.2（MIT，靜態連結 JavaScriptCore／WebKit 採 LGPL-2.1）",
+      "notesSimplified": "修复本地网关 CORS 预检与跨源响应头：Chatbox Android、WebView、Electron 与本机浏览器工具（localhost、127.0.0.1、capacitor://localhost、ionic://localhost）开箱即用，无需手动配置 · 全面支持 OPTIONS 204 预检（GET / POST / PUT / PATCH / DELETE / OPTIONS）与错误响应头，并严格保留安全防护（绝不返回通配符 、拦截任意外部网站与 Origin: null、外部白名单与局域网访问仍强制校验网关 API Key） · 设置页“高级网关设置”新增跨源网页白名单（CORS Origins）管理，支持外部网页、浏览器扩展与回环动态端口（如 http://127.0.0.1:） · 首页网关端点卡片补齐第三方客户端防踩坑提示（保留 http:// 与 provider/model 格式说明），并同步优化简体用词（“位址”→“地址”） · 授权声明：Android 壳层采用 MIT（预编译 APK 分发）；内嵌核心 yetone/magpie v0.1.7006（MIT）；内置 Bun 1.4.2（MIT，静态链接 JavaScriptCore/WebKit 采用 LGPL-2.1）",
+      "page": "https://github.com/Solitudeit/Magpie/releases/tag/v0.7.7"
+    },
     {
       "version": "v0.7.6",
       "date": "2026-12-21",
