@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /**
- * 覆蓋式發佈（單一 Release 政策）。
+ * 覆蓋式發佈（單一 Release 政策，Draft-first 原子切換）。
  *
- * 官網倉庫在 GitHub 上**只保留一個 Release**：每次拿到新 APK，
- * 直接把現有那個 Release 改成最新版本（換 tag、換標題與說明、換掉 APK 與 .sha256 附件），
- * 其餘舊 Release 與舊 tag 一律刪除，不留版本迭代紀錄。
+ * 官網倉庫在 GitHub 上**只保留一個已發佈 Release**：每次拿到新 APK，
+ * 先建立 Draft Release 並上傳 APK 與 .sha256 附件，驗證附件大小與雜湊無誤後，
+ * 再把 Draft 轉為正式發佈（穩定觸發 release.published workflow），最後才刪除舊 Release 與舊 tag。
+ * 若上傳或驗證中途失敗，會自動清除剛建立的 Draft，線上舊版完全不受影響。
  *
  * 用法：
  *   GITHUB_REPO=Solitudeit/Magpie GITHUB_TOKEN=ghp_xxx \
@@ -27,12 +28,12 @@
  *   --token TOKEN         覆蓋 GITHUB_TOKEN
  *   --keep-history        保留其他舊 Release（預設刪除，只留一個）
  *   --prune-only          只把多餘的舊 Release 與舊 tag 刪掉，保留最新那一個不動
- *                         （不需要 --apk / --version）
+ *                         （不動 Draft；不需要 --apk / --version）
  *   --dry-run             只印出將執行的動作，不做任何寫入
  *
- * 發佈完成後記得同步官網：
- *   assets/js/config.js（version / size / apkUrl / sha256）、
- *   assets/data/release.json、index.html 與 index.zh-CN.html 的版本與 SHA 文案。
+ * 發佈完成後會自動觸發 Sync release data workflow；如需在本機立即同步官網，可執行：
+ *   GITHUB_REPO=Solitudeit/Magpie node scripts/sync-release.mjs --apply-site
+ * 以同步 assets/data/release.json、assets/js/config.js、index.html 與 zh-CN/index.html。
  */
 
 import { createHash } from 'node:crypto';
@@ -70,6 +71,12 @@ const SELF_FILE = path.relative(REPO_ROOT, fileURLToPath(import.meta.url));
 function fail(message) {
   console.error(`發佈失敗：${message}`);
   process.exit(1);
+}
+
+function parseAssetDigest(digest) {
+  if (!digest) return null;
+  const match = String(digest).trim().match(/^(?:sha256:)?([a-fA-F0-9]{64})$/i);
+  return match ? match[1].toLowerCase() : null;
 }
 
 /* 發佈前護欄：內部開發文件不得進入公開倉庫。
@@ -129,6 +136,17 @@ function guardLocalDocs() {
   console.log(`本機護欄：${files.length} 個追蹤檔案，沒有內部文件 ✓`);
 }
 
+async function resolveTagCommitSha(tagObject) {
+  if (!tagObject || !tagObject.sha) return null;
+  if (tagObject.type === 'tag') {
+    const annotated = await must('GET', `/repos/${repo}/git/tags/${tagObject.sha}`);
+    if (annotated && annotated.object && annotated.object.sha) {
+      return annotated.object.sha;
+    }
+  }
+  return tagObject.sha;
+}
+
 async function guardRemoteDocs() {
   const repoInfo = await must('GET', `/repos/${repo}`);
   const branch = repoInfo.default_branch || 'main';
@@ -139,8 +157,11 @@ async function guardRemoteDocs() {
 
   const tagRef = await api('GET', `/repos/${repo}/git/ref/tags/${encodeURIComponent(version)}`);
   if (tagRef.ok && tagRef.json && tagRef.json.object) {
-    const tagCommit = await must('GET', `/repos/${repo}/commits/${tagRef.json.object.sha}`);
-    targets.push({ label: `tag ${version}@${tagCommit.sha.slice(0, 7)}`, tree: tagCommit.commit.tree.sha });
+    const commitSha = await resolveTagCommitSha(tagRef.json.object);
+    if (commitSha) {
+      const tagCommit = await must('GET', `/repos/${repo}/commits/${commitSha}`);
+      targets.push({ label: `tag ${version}@${tagCommit.sha.slice(0, 7)}`, tree: tagCommit.commit.tree.sha });
+    }
   }
 
   for (const target of targets) {
@@ -158,6 +179,8 @@ async function guardRemoteDocs() {
     }
     console.log(`遠端護欄：${target.label} 共 ${(tree.tree || []).length} 個項目，沒有內部文件 ✓`);
   }
+
+  return { defaultBranch: branch, headSha: head.sha };
 }
 
 if (!repo) fail('缺少 GITHUB_REPO 或 --repo');
@@ -198,7 +221,7 @@ async function api(method, url, body) {
 async function must(method, url, body) {
   const result = await api(method, url, body);
   if (!result.ok) {
-    fail(`${method} ${url} → ${result.status} ${result.text.slice(0, 300)}`);
+    throw new Error(`${method} ${url} → ${result.status} ${result.text.slice(0, 300)}`);
   }
   return result.json;
 }
@@ -240,7 +263,29 @@ async function deleteTag(tag) {
   } else if (result.status === 404 || result.status === 422) {
     console.log(`  舊 tag 不存在或不可刪除，略過：${tag}（${result.status}）`);
   } else {
-    fail(`刪除 tag ${tag} 失敗：${result.status} ${result.text.slice(0, 200)}`);
+    throw new Error(`刪除 tag ${tag} 失敗：${result.status} ${result.text.slice(0, 200)}`);
+  }
+}
+
+async function deleteRelease(release) {
+  if (!release || !release.id) return;
+  const result = await api('DELETE', `/repos/${repo}/releases/${release.id}`);
+  if (!result.ok && result.status !== 404) {
+    throw new Error(`刪除 Release ${release.tag_name || release.id} 失敗：${result.status} ${result.text.slice(0, 200)}`);
+  }
+}
+
+async function cleanupDraft(draftId) {
+  if (!draftId) return;
+  try {
+    const result = await api('DELETE', `/repos/${repo}/releases/${draftId}`);
+    if (result.ok || result.status === 404) {
+      console.error(`  已自動清除失敗的 Draft Release（id ${draftId}），線上舊版不受影響。`);
+    } else {
+      console.error(`  注意：自動清除 Draft（id ${draftId}）失敗（${result.status}），請手動刪除。`);
+    }
+  } catch (cleanupError) {
+    console.error(`  注意：自動清除 Draft（id ${draftId}）發生錯誤：${cleanupError.message}`);
   }
 }
 
@@ -255,19 +300,44 @@ async function uploadAsset(releaseId, name, buffer, contentType) {
     body: buffer
   });
   const text = await response.text();
-  if (!response.ok) fail(`上傳 ${name} 失敗：${response.status} ${text.slice(0, 300)}`);
+  if (!response.ok) {
+    throw new Error(`上傳 ${name} 失敗：${response.status} ${text.slice(0, 300)}`);
+  }
   return JSON.parse(text);
+}
+
+function verifyUploadedAsset(asset, expectedName, expectedSize, expectedSha) {
+  if (!asset || typeof asset !== 'object') {
+    throw new Error(`附件 ${expectedName} 上傳回應無效`);
+  }
+  if (asset.state && asset.state !== 'uploaded') {
+    throw new Error(`附件 ${expectedName} 上傳狀態異常（${asset.state}）`);
+  }
+  if (typeof asset.size === 'number' && asset.size !== expectedSize) {
+    throw new Error(`附件 ${expectedName} 大小不符（遠端 ${asset.size} bytes，本機 ${expectedSize} bytes）`);
+  }
+  if (expectedSha) {
+    const remoteSha = parseAssetDigest(asset.digest);
+    if (remoteSha && remoteSha !== expectedSha) {
+      throw new Error(`附件 ${expectedName} SHA-256 不符（遠端 ${remoteSha}，本機 ${expectedSha}）`);
+    }
+  }
 }
 
 async function main() {
   if (pruneOnly) {
     const list = await must('GET', `/repos/${repo}/releases?per_page=100`);
-    const published = (Array.isArray(list) ? list : []).filter((release) => !release.draft);
+    const all = Array.isArray(list) ? list : [];
+    const published = all.filter((release) => release && !release.draft);
+    const drafts = all.filter((release) => release && release.draft);
     const keep = published[0] || null;
     const others = published.slice(1);
-    console.log(`現有 Release：${published.map((r) => r.tag_name).join('、') || '（無）'}`);
+    console.log(`現有已發佈 Release：${published.map((r) => r.tag_name).join('、') || '（無）'}`);
+    if (drafts.length) {
+      console.log(`略過 ${drafts.length} 個 Draft Release（不會刪除草稿）。`);
+    }
     if (!others.length) {
-      console.log('已經只有一個 Release，無需處理。');
+      console.log('已經只有一個已發佈 Release，無需處理。');
       return;
     }
     if (dryRun) {
@@ -276,10 +346,7 @@ async function main() {
     }
     for (const old of others) {
       console.log(`刪除舊 Release：${old.tag_name}（id ${old.id}）`);
-      const result = await api('DELETE', `/repos/${repo}/releases/${old.id}`);
-      if (!result.ok && result.status !== 404) {
-        fail(`刪除 Release ${old.tag_name} 失敗：${result.status} ${result.text.slice(0, 200)}`);
-      }
+      await deleteRelease(old);
       await deleteTag(old.tag_name);
     }
     console.log(`✅ 已收斂為單一 Release：${keep ? keep.tag_name : '（無）'}`);
@@ -292,6 +359,7 @@ async function main() {
   const sha = createHash('sha256').update(buffer).digest('hex');
   const sizeMb = buffer.length / 1048576;
   const body = await buildBody(sha);
+  const shaBuffer = Buffer.from(`${sha}  ${assetName}\n`, 'utf8');
 
   console.log(`APK：${apkPath}`);
   console.log(`版本：${version}　檔名：${assetName}`);
@@ -300,121 +368,151 @@ async function main() {
   if (dryRun) console.log('（--dry-run：不會做任何寫入）');
   console.log('');
 
-  await guardRemoteDocs();
+  const { defaultBranch, headSha } = await guardRemoteDocs();
 
   const list = await must('GET', `/repos/${repo}/releases?per_page=100`);
-  const published = (Array.isArray(list) ? list : []).filter((release) => !release.draft);
-  const keep = published[0] || null;
-  const others = published.slice(1);
+  const all = Array.isArray(list) ? list : [];
+  const published = all.filter((release) => release && !release.draft);
+  const drafts = all.filter((release) => release && release.draft);
+  const sameTagRelease = published.find((release) => release.tag_name === version) || null;
+  const oldPublished = published.filter((release) => !sameTagRelease || release.id !== sameTagRelease.id);
 
-  console.log(`現有 Release：${published.map((r) => r.tag_name).join('、') || '（無）'}`);
-
-  // 1) 清掉多餘的舊 Release，只留最新那一個
-  if (others.length) {
-    if (keepHistory) {
-      console.log(`--keep-history：保留其餘 ${others.length} 個舊 Release`);
-    } else {
-      for (const old of others) {
-        console.log(`刪除舊 Release：${old.tag_name}（id ${old.id}）`);
-        if (!dryRun) {
-          const result = await api('DELETE', `/repos/${repo}/releases/${old.id}`);
-          if (!result.ok && result.status !== 404) {
-            fail(`刪除 Release ${old.tag_name} 失敗：${result.status} ${result.text.slice(0, 200)}`);
-          }
-          await deleteTag(old.tag_name);
-        }
-      }
-    }
+  console.log(`現有已發佈 Release：${published.map((r) => r.tag_name).join('、') || '（無）'}`);
+  if (drafts.length) {
+    console.log(`現有 Draft Release：${drafts.length} 個（不主動刪除既有的草稿）`);
   }
 
-  let releaseId;
-  let oldTag = null;
-
-  if (keep) {
-    oldTag = keep.tag_name;
-    releaseId = keep.id;
-    console.log(`沿用既有 Release：id ${keep.id}（舊 tag ${oldTag}）`);
-
-    // 2) 移除舊附件
-    for (const asset of keep.assets || []) {
-      console.log(`  刪除舊附件：${asset.name}`);
-      if (!dryRun) {
-        const result = await api('DELETE', `/repos/${repo}/releases/assets/${asset.id}`);
-        if (!result.ok && result.status !== 404) {
-          fail(`刪除附件 ${asset.name} 失敗：${result.status} ${result.text.slice(0, 200)}`);
-        }
-      }
-    }
-
-    // 3) 同一個 Release 改指向新版本
-    if (!dryRun) {
-      await must('PATCH', `/repos/${repo}/releases/${keep.id}`, {
-        tag_name: version,
-        name: title,
-        body,
-        draft: false,
-        prerelease: false,
-        make_latest: 'true'
-      });
-    }
-  } else {
-    console.log('沒有既有 Release，直接建立一個。');
-    if (!dryRun) {
-      const created = await must('POST', `/repos/${repo}/releases`, {
-        tag_name: version,
-        name: title,
-        body,
-        draft: false,
-        prerelease: false,
-        make_latest: 'true'
-      });
-      releaseId = created.id;
-    }
+  if (sameTagRelease && keepHistory) {
+    throw new Error(`已存在同名已發佈 Release（${version}），無法同時使用 --keep-history`);
   }
 
   if (dryRun) {
     console.log('');
-    console.log(`將會上傳：${assetName}、${assetName}.sha256`);
+    console.log(`1) 建立 Draft Release：tag ${version} → ${defaultBranch}@${headSha.slice(0, 7)}`);
+    console.log(`2) 上傳附件至 Draft 並驗證大小／雜湊：${assetName}、${assetName}.sha256`);
+    if (sameTagRelease) {
+      console.log(`3) 釋放同名舊 Release：${sameTagRelease.tag_name}（id ${sameTagRelease.id}）`);
+      console.log(`4) 將 Draft 轉為正式發佈（觸發 release.published）`);
+    } else {
+      console.log(`3) 將 Draft 轉為正式發佈（觸發 release.published）`);
+    }
+    if (oldPublished.length) {
+      if (keepHistory) {
+        console.log(`--keep-history：保留其餘 ${oldPublished.length} 個舊 Release`);
+      } else {
+        console.log(`清理舊已發佈 Release 與舊 tag：${oldPublished.map((r) => r.tag_name).join('、')}`);
+      }
+    }
+    console.log('');
     console.log(`Release body：\n${body}`);
     return;
   }
 
-  // 4) 舊 tag 收尾（Release 已改指向新 tag，舊 tag 不留）
-  if (oldTag && oldTag !== version) await deleteTag(oldTag);
+  // 1) 建立 Draft Release（不公開、不觸發 release 事件）
+  console.log(`建立 Draft Release（tag ${version} → ${defaultBranch}@${headSha.slice(0, 7)}）…`);
+  const draft = await must('POST', `/repos/${repo}/releases`, {
+    tag_name: version,
+    target_commitish: headSha,
+    name: title,
+    body,
+    draft: true,
+    prerelease: false
+  });
+  const draftId = draft.id;
+  let switchedToPublished = false;
+  let apkAsset = null;
 
-  // 5) 確認新 tag 存在；PATCH 通常會自動建立，沒有就手動補
-  const ref = await api('GET', `/repos/${repo}/git/ref/tags/${encodeURIComponent(version)}`);
-  if (!ref.ok) {
-    const repoInfo = await must('GET', `/repos/${repo}`);
-    const branch = repoInfo.default_branch || 'main';
-    const commit = await must('GET', `/repos/${repo}/commits/${encodeURIComponent(branch)}`);
-    await must('POST', `/repos/${repo}/git/refs`, {
-      ref: `refs/tags/${version}`,
-      sha: commit.sha
+  try {
+    // 2) 上傳新附件到 Draft 並驗證大小與 digest
+    console.log(`上傳 ${assetName}（~${Math.round(sizeMb)} MB）至 Draft…`);
+    apkAsset = await uploadAsset(
+      draftId,
+      assetName,
+      buffer,
+      'application/vnd.android.package-archive'
+    );
+    verifyUploadedAsset(apkAsset, assetName, buffer.length, sha);
+
+    const shaAsset = await uploadAsset(
+      draftId,
+      `${assetName}.sha256`,
+      shaBuffer,
+      'text/plain'
+    );
+    const shaFileDigest = createHash('sha256').update(shaBuffer).digest('hex');
+    verifyUploadedAsset(shaAsset, `${assetName}.sha256`, shaBuffer.length, shaFileDigest);
+    console.log('附件上傳與校驗通過 ✓');
+
+    // 3) 若重發完全相同 tag，在附件都已就緒後才釋放舊同名 Release，將空窗縮到最低
+    if (sameTagRelease) {
+      console.log(`移除同名舊 Release：${sameTagRelease.tag_name}（id ${sameTagRelease.id}）`);
+      await deleteRelease(sameTagRelease);
+    }
+
+    // 4) 將 Draft 轉為正式發佈（GitHub 會自動建立 tag 並觸發 release.published）
+    console.log(`正式發佈 ${version}（draft: false）…`);
+    const publishedRelease = await must('PATCH', `/repos/${repo}/releases/${draftId}`, {
+      tag_name: version,
+      target_commitish: headSha,
+      name: title,
+      body,
+      draft: false,
+      prerelease: false,
+      make_latest: 'true'
     });
-    console.log(`  已補建 tag：${version} → ${commit.sha.slice(0, 7)}`);
+    switchedToPublished = true;
+
+    // 5) 確認新 tag 存在；PATCH 通常會自動建立，沒有就手動補指向已檢查的 headSha
+    const ref = await api('GET', `/repos/${repo}/git/ref/tags/${encodeURIComponent(version)}`);
+    if (!ref.ok) {
+      await must('POST', `/repos/${repo}/git/refs`, {
+        ref: `refs/tags/${version}`,
+        sha: headSha
+      });
+      console.log(`  已補建 tag：${version} → ${headSha.slice(0, 7)}`);
+    }
+
+    const publishedApkAsset =
+      (publishedRelease && Array.isArray(publishedRelease.assets)
+        ? publishedRelease.assets.find((asset) => asset.name === assetName)
+        : null) || apkAsset;
+
+    // 6) 最後再刪除舊已發佈 Release 與舊 tag（零空窗）
+    if (oldPublished.length) {
+      if (keepHistory) {
+        console.log(`--keep-history：保留其餘 ${oldPublished.length} 個舊 Release`);
+      } else {
+        for (const old of oldPublished) {
+          console.log(`刪除舊 Release：${old.tag_name}（id ${old.id}）`);
+          await deleteRelease(old);
+          if (old.tag_name && old.tag_name !== version) {
+            await deleteTag(old.tag_name);
+          }
+        }
+      }
+    }
+
+    const downloadUrl =
+      (publishedApkAsset && publishedApkAsset.browser_download_url) ||
+      `https://github.com/${repo}/releases/download/${version}/${assetName}`;
+    console.log('');
+    console.log('✅ 已透過 Draft-first 原子切換發佈完成');
+    console.log(`版本：${version}`);
+    console.log(`下載：${downloadUrl}`);
+    console.log(`SHA-256：${sha}`);
+    console.log(`大小：~${Math.round(sizeMb)} MB`);
+    console.log('');
+    console.log('GitHub Actions 將自動同步官網；如需本機立即同步：');
+    console.log(
+      `  GITHUB_REPO=${repo} node scripts/sync-release.mjs --apply-site`
+    );
+    console.log('（同步 assets/data/release.json、assets/js/config.js、index.html 與 zh-CN/index.html）');
+  } catch (error) {
+    if (!switchedToPublished) {
+      await cleanupDraft(draftId);
+    }
+    throw error;
   }
-
-  // 6) 上傳新附件
-  console.log(`上傳 ${assetName}（${Math.round(sizeMb)} MB）…`);
-  const apkAsset = await uploadAsset(releaseId, assetName, buffer, 'application/vnd.android.package-archive');
-  const shaContent = `${sha}  ${assetName}\n`;
-  await uploadAsset(
-    releaseId,
-    `${assetName}.sha256`,
-    Buffer.from(shaContent, 'utf8'),
-    'text/plain'
-  );
-
-  const downloadUrl = apkAsset.browser_download_url || `https://github.com/${repo}/releases/download/${version}/${assetName}`;
-  console.log('');
-  console.log('✅ 已覆蓋發佈完成');
-  console.log(`版本：${version}`);
-  console.log(`下載：${downloadUrl}`);
-  console.log(`SHA-256：${sha}`);
-  console.log(`大小：~${Math.round(sizeMb)} MB`);
-  console.log('');
-  console.log('接著同步官網：assets/js/config.js、assets/data/release.json、index.html 與 index.zh-CN.html。');
 }
 
 main().catch((error) => fail(error.message));
