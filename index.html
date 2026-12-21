@@ -1084,8 +1084,9 @@
             <div class="spec-row">
               <span class="spec-chip">Android 8.0+ (minSdk 26)</span>
               <span class="spec-chip">arm64-v8a</span>
-              <span class="spec-chip" data-size>~101 MB</span>
-              <span class="spec-chip">MIT 開源上游</span>
+             <span class="spec-chip" data-size>~101 MB</span>
+             <span class="spec-chip">MIT 開源上游</span>
+              <span class="spec-chip">MIT 殼層</span>
             </div>
             <div class="dl-actions">
               <a class="btn btn-primary btn-lg" data-apk-link href="https://github.com/Solitudeit/Magpie/releases/download/v0.7.5/Magpie_v0.7.5-debug.apk" download hidden>
@@ -1185,7 +1186,17 @@
               <span>Magpie Android 和原版桌面端 Magpie 是什麼關係？</span>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
             </button>
-            <div class="faq-a"><div><p>Magpie for Android 以開源 <code>yetone/magpie</code> 核心為基礎，實作 Android 應用程式，加入多帳號管理、單號額度上限、路由與本機介面。本 App 由獨立開發者維護，並非上游官方發行版。</p></div></div>
+           <div class="faq-a"><div><p>Magpie for Android 以開源 <code>yetone/magpie</code> 核心為基礎，實作 Android 應用程式，加入多帳號管理、單號額度上限、路由與本機介面。本 App 由獨立開發者維護，並非上游官方發行版。</p></div></div>
+         </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">
+              <span>授權與來源：App 是開源的嗎？會提供源碼嗎？</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="faq-a"><div>
+              <p>本產品由三部分組成：上游核心 Magpie Core（<code>yetone/magpie</code>）為 MIT License，原樣編譯、未作修改；Android 殼層（<code>com.magpie.android</code>）同樣依 MIT License 授權，僅以 APK 形式分發，不提供源碼；第三方元件清單見 APK 內 <code>assets/THIRD_PARTY_NOTICES</code>。</p>
+              <p>內建的 Bun 插件引擎（<code>libbun.so</code>，Bun 1.4.2）本身為 MIT，但靜態連結 JavaScriptCore 與 WebKit（LGPL-2.1）；依該授權，你有權修改該元件並重新連結。源碼：<a href="https://github.com/oven-sh/bun" target="_blank" rel="noopener">oven-sh/bun</a>（tag <code>bun-v1.4.2</code>）與 <a href="https://github.com/oven-sh/webkit" target="_blank" rel="noopener">oven-sh/webkit</a>。</p>
+            </div></div>
           </div>
           <div class="faq-item">
             <button class="faq-q" type="button" aria-expanded="false">
