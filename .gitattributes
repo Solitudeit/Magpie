@@ -1,0 +1,2 @@
+# 內部開發文件不進 Release 自動產生的 Source code 壓縮包
+docs/ export-ignore
