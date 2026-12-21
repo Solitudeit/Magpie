@@ -28,21 +28,22 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Sync release.json
+      - name: Sync release.json and site fallback files
         env:
           GITHUB_REPO: ${{ vars.MAGPIE_REPO || github.repository }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           APK_URL: ${{ vars.MAGPIE_APK_URL }}
-        run: node scripts/sync-release.mjs
+        run: node scripts/sync-release.mjs --apply-site
 
       - name: Commit changes
         run: |
-          if git diff --quiet -- assets/data/release.json; then
+          TARGETS="assets/data/release.json assets/js/config.js index.html zh-CN/index.html"
+          if git diff --quiet -- $TARGETS; then
             echo "No release data changes."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/data/release.json
+          git add $TARGETS
           git commit -m "chore: sync release data"
           git push
