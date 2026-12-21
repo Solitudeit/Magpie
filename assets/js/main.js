@@ -4,7 +4,7 @@
   document.documentElement.classList.add('js');
 
   var cfg = Object.assign({
-    version: 'v0.7.4',
+    version: 'v0.7.5',
     size: '~101 MB',
     apkUrl: '#',
     sha256: '',
@@ -44,7 +44,8 @@
     qrAlt: localText('data-qr-alt', '下載 Magpie for Android APK'),
     qrFail: localText('data-qr-fail', 'QR Code 產生失敗'),
     latest: localText('data-latest-label', '最新'),
-    liveNotesFallback: localText('data-live-notes-fallback', '本次發佈未附說明。')
+    liveNotesFallback: localText('data-live-notes-fallback', '本次發佈未附說明。'),
+    shaMissing: localText('data-sha-missing-label', '此版本暫未提供 SHA-256 校驗碼，請謹慎安裝。')
   };
 
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -61,9 +62,8 @@
     return /^[0-9a-f]{64}$/.test(String(cfg.sha256 || '').trim().toLowerCase());
   }
 
-  /* 下載按鈕與 QR Code 只看網址；沒有校驗碼時只隱藏 SHA-256 區塊。
+  /* 下載按鈕與 QR Code 只看網址；沒有校驗碼時隱藏 SHA-256 區塊並顯示提示。
      發行版剛推送、還沒附 .sha256 附件時，下載按鈕不該跟著消失。 */
-  function hasValidDownload() { return hasValidUrl() && hasValidSha(); }
 
   /* 下載加速鏡像：鏡像前綴 + 原始下載網址 */
   function mirrorHref(prefix, url) {
@@ -613,6 +613,15 @@
     $$('[data-size]').forEach(function (el) { el.textContent = cfg.size; });
     var hasUrl = hasValidUrl();
     var hasSha = hasValidSha();
+    $$('script[type="application/ld+json"]').forEach(function (el) {
+      try {
+        var data = JSON.parse(el.textContent);
+        if (data && data.softwareVersion !== undefined) {
+          data.softwareVersion = String(cfg.version || '').replace(/^v/i, '');
+          el.textContent = JSON.stringify(data, null, 2);
+        }
+      } catch (e) { /* 非 JSON-LD 或格式異常：略過 */ }
+    });
     $$('[data-apk-link]').forEach(function (el) {
       if (hasUrl) {
         el.href = cfg.apkUrl;
@@ -623,8 +632,12 @@
       }
     });
     $$('[data-sha]').forEach(function (el) { el.textContent = cfg.sha256 || ''; });
-    $$('.hash-block').forEach(function (el) { el.hidden = !hasSha; });
-    $$('.hash-copy').forEach(function (el) { el.hidden = !hasSha; });
+    $$('.hash-block').forEach(function (el) { el.hidden = !(hasUrl && hasSha); });
+    $$('.hash-copy').forEach(function (el) { el.hidden = !(hasUrl && hasSha); });
+    $$('[data-sha-missing]').forEach(function (el) {
+      el.textContent = TEXT.shaMissing;
+      el.hidden = !(hasUrl && !hasSha);
+    });
     renderMirrors(hasUrl);
 
     [
@@ -725,6 +738,7 @@
     if (data.size) cfg.size = data.size;
     if (typeof data.apkUrl === 'string') cfg.apkUrl = data.apkUrl;
     if (typeof data.sha256 === 'string') cfg.sha256 = data.sha256;
+    if (Array.isArray(data.mirrors)) cfg.downloadMirrors = data.mirrors;
     if (Array.isArray(data.releases) && data.releases.length) {
       renderReleases(data.releases);
     }
@@ -887,6 +901,12 @@
     return plain ? plain[1].toLowerCase() : '';
   }
 
+  function extractAssetDigest(asset) {
+    var digest = asset && typeof asset.digest === 'string' ? asset.digest : '';
+    var match = /^sha256:([0-9a-f]{64})$/i.exec(digest.trim());
+    return match ? match[1].toLowerCase() : '';
+  }
+
   function toReleaseEntry(release) {
     var sections = splitLanguageSections(release.body || '');
     return {
@@ -924,7 +944,7 @@
         page: entry.page,
         size: apk ? formatSize(apk.size) : '',
         apkUrl: apk ? apk.browser_download_url : '',
-        sha256: extractSha(latest.body || ''),
+        sha256: extractAssetDigest(apk) || extractSha(latest.body || ''),
         shaAssetUrl: shaAsset ? shaAsset.url : '',
         history: published.slice(1).map(toReleaseEntry)
       };
@@ -982,11 +1002,42 @@
     return list;
   }
 
+  function versionParts(version) {
+    var raw = String(version || '').trim().replace(/^v/i, '');
+    var mainPart = raw.split(/[-+]/)[0];
+    var numbers = mainPart.split('.').map(function (part) {
+      var n = parseInt(part, 10);
+      return isFinite(n) ? n : 0;
+    });
+    var isPre = /-/.test(raw);
+    if (isPre) numbers.push(-1);
+    return numbers;
+  }
+
+  /* 比較版本：a 較新回傳 > 0，b 較新回傳 < 0，相同回傳 0 */
+  function compareVersion(a, b) {
+    var pa = versionParts(a);
+    var pb = versionParts(b);
+    var len = Math.max(pa.length, pb.length);
+    for (var i = 0; i < len; i++) {
+      var diff = (pa[i] || 0) - (pb[i] || 0);
+      if (diff) return diff;
+    }
+    return 0;
+  }
+
+  function isOlderThan(live, staticData) {
+    var staticVersion = staticData && staticData.version;
+    if (!live || !live.version || !staticVersion) return false;
+    return compareVersion(live.version, staticVersion) < 0;
+  }
+
   function applyLive(live, staticData) {
     if (!live || !live.version) return;
     var staticList = (staticData && Array.isArray(staticData.releases)) ? staticData.releases : [];
     var sameVersion = !!(staticData && staticData.version === live.version);
     var sameEntry = staticList.filter(function (rel) { return rel && rel.version === live.version; })[0];
+    var sameUrl = sameVersion && (!live.apkUrl || !staticData.apkUrl || live.apkUrl === staticData.apkUrl);
 
     var entry = {
       version: live.version,
@@ -998,10 +1049,12 @@
 
     applyReleaseData({
       version: live.version,
-      size: live.size || (sameVersion ? staticData.size : ''),
+      size: live.size || (sameUrl ? staticData.size : ''),
       apkUrl: live.apkUrl || (sameVersion ? staticData.apkUrl : ''),
-      sha256: live.sha256 || (sameVersion ? staticData.sha256 : ''),
-      releases: mergeReleases(entry, staticList)
+      sha256: live.sha256 || (sameUrl ? staticData.sha256 : ''),
+      releases: mergeReleases(Object.assign({}, entry, {
+        history: Array.isArray(live.history) ? live.history : []
+      }), staticList)
     });
   }
 
@@ -1010,6 +1063,7 @@
     if (!slug) return;
 
     var cached = readLiveCache();
+    if (cached && isOlderThan(cached.data, staticData)) cached = null;
     if (cached && Date.now() - cached.at < LIVE_CACHE_TTL) {
       applyLive(cached.data, staticData);
       return;
@@ -1017,12 +1071,13 @@
 
     fetchLiveRelease(slug)
       .then(function (live) {
+        if (isOlderThan(live, staticData)) return;
         writeJsonCache(LIVE_CACHE_KEY, { at: Date.now(), data: live });
         applyLive(live, staticData);
       })
       .catch(function () {
-        /* 限流、離線或 API 變動：沿用靜態資料（快取過期就放棄即時更新） */
-        if (cached) applyLive(cached.data, staticData);
+        /* 限流、離線或 API 變動：沿用靜態資料；快取若仍比靜態資料新才套用 */
+        if (cached && !isOlderThan(cached.data, staticData)) applyLive(cached.data, staticData);
       });
   }
 

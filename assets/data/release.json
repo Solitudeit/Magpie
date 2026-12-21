@@ -25,6 +25,27 @@
       "notes": "全量上游 Schema 校準、原子 provider/route 切換、可選登入步驟一鍵跳過（完整支援訊飛 Loomy 等簡訊登入）、Mistral 金鑰落盤修復。",
       "notesSimplified": "全量上游 Schema 校准、原子 provider/route 切换、可选登录步骤一键跳过（完整支持讯飞 Loomy 等短信登录）、Mistral 密钥落盘修复。",
       "page": "https://github.com/Solitudeit/Magpie/releases/tag/v0.7.3"
+    },
+    {
+      "version": "v0.7.2",
+      "date": "",
+      "notes": "平台級多帳號分配模式切換（支援嚴格優先消耗主號額度）與主號置頂同步。",
+      "notesSimplified": "平台级多账号分配模式切换（支持严格优先消耗主账号额度）与主账号置顶同步。",
+      "page": ""
+    },
+    {
+      "version": "v0.7.0",
+      "date": "",
+      "notes": "多帳號單號額度上限／併發限流／權重、全域防卡頓首字秒切、10 種調度策略與條件自動分流規則。",
+      "notesSimplified": "多账号单账号额度上限/并发限流/权重、全局防卡顿首字秒切、10 种调度策略与条件自动分流规则。",
+      "page": ""
+    },
+    {
+      "version": "v0.6.7",
+      "date": "",
+      "notes": "MATERIAL STUDY · 001 × iOS 26 霧面幾何視覺全面升級。",
+      "notesSimplified": "MATERIAL STUDY · 001 × iOS 26 磨砂几何视觉全面升级。",
+      "page": ""
     }
   ]
 }
