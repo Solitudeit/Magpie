@@ -1038,7 +1038,7 @@ body.scrolled .navbar { border-color: var(--border-active); }
    品牌生態牆
    ========================================================================== */
 
-.ecosystem { padding: 56px 0 80px; overflow: hidden; }
+.ecosystem { padding: 40px 0 56px; overflow: hidden; }
 
 .eco-note { display: flex; justify-content: center; margin-bottom: 22px; }
 .eco-pill {
@@ -1060,7 +1060,7 @@ body.scrolled .navbar { border-color: var(--border-active); }
 .brand-strip {
   position: relative;
   overflow: hidden;
-  padding-bottom: 36px;
+  padding-bottom: 20px;
   margin: 0 -8px;
 }
 .brand-strip::before,
@@ -1070,13 +1070,13 @@ body.scrolled .navbar { border-color: var(--border-active); }
   top: 0;
   bottom: 0;
   z-index: 3;
-  width: 72px;
+  width: 120px;
   pointer-events: none;
 }
 .brand-strip::before { left: 0; background: linear-gradient(90deg, var(--bg-paper) 12%, transparent); }
 .brand-strip::after { right: 0; background: linear-gradient(270deg, var(--bg-paper) 12%, transparent); }
 
-.marquee-row { display: flex; overflow: hidden; padding: 8px 0 44px; }
+.marquee-row { display: flex; overflow: hidden; padding: 6px 0 28px; }
 .marquee-row:last-child { padding-bottom: 0; }
 .marquee-row:hover .marquee-track,
 .marquee-row:focus-within .marquee-track { animation-play-state: paused; }
@@ -1138,6 +1138,17 @@ body.scrolled .navbar { border-color: var(--border-active); }
    ========================================================================== */
 
 .section { padding: 112px 0; }
+
+/* 區塊節奏：交替底色帶（由 tokens 推導，不新增色票），讓長頁有呼吸 */
+.section--tint {
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-paper);
+}
+@supports (background: color-mix(in srgb, #000 50%, #fff)) {
+  [data-theme="dark"] .section--tint { background: color-mix(in srgb, var(--bg-card) 42%, var(--bg-paper)); }
+  [data-theme="light"] .section--tint { background: color-mix(in srgb, var(--bg-ctrl) 55%, var(--bg-paper)); }
+}
 
 .section-head { max-width: 720px; margin-bottom: 40px; }
 .eyebrow {
@@ -1917,12 +1928,15 @@ body.scrolled .navbar { border-color: var(--border-active); }
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  padding: 14px;
+  gap: 8px;
+  width: 100%;
+  max-width: 200px;
+  padding: 12px;
   border-radius: 18px;
   background: var(--bg-ctrl);
   border: 1px solid var(--border-subtle);
-  align-self: start;
+  align-self: center;
+  justify-self: center;
 }
 .qr-box {
   width: 100%;
@@ -1930,8 +1944,8 @@ body.scrolled .navbar { border-color: var(--border-active); }
   display: grid;
   place-items: center;
   overflow: hidden;
-  padding: 10px;
-  border-radius: 14px;
+  padding: 8px;
+  border-radius: 12px;
   background: #FFFFFF;
 }
 .qr-box svg { width: 100%; height: 100%; }
@@ -1964,12 +1978,14 @@ body.scrolled .navbar { border-color: var(--border-active); }
 .release-list { border-top: 1px solid var(--border-subtle); }
 .release-item {
   display: grid;
-  grid-template-columns: 120px minmax(0, 1fr);
-  gap: 20px;
-  padding: 20px 0;
+  grid-template-columns: 128px minmax(0, 1fr);
+  gap: 24px;
+  padding: 18px 0;
   border-bottom: 1px solid var(--border-subtle);
 }
 .release-item[hidden] { display: none; }
+.release-item:first-child .release-ver .mono { color: var(--signal-sage-text); }
+.release-item:first-child p { color: var(--text-primary); }
 .release-ver { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .release-ver .mono { color: var(--text-primary); font-size: 14px; font-weight: 600; }
 .release-tag {
@@ -1982,7 +1998,18 @@ body.scrolled .navbar { border-color: var(--border-active); }
   line-height: 1;
   letter-spacing: .04em;
 }
-.release-item p { margin: 0; color: var(--text-secondary); font-size: 14px; line-height: 22px; }
+.release-item p { margin: 0; max-width: 680px; color: var(--text-secondary); font-size: 13.5px; line-height: 21px; }
+.release-points { display: flex; flex-direction: column; gap: 6px; }
+.release-point { display: flex; gap: 8px; }
+.release-point::before {
+  content: "";
+  flex: none;
+  width: 4px;
+  height: 4px;
+  margin-top: 8.5px;
+  border-radius: 50%;
+  background: var(--text-tertiary);
+}
 .release-item code {
   padding: 1px 5px;
   border-radius: 6px;
@@ -2186,6 +2213,34 @@ body.scrolled .navbar { border-color: var(--border-active); }
    響應式
    ========================================================================== */
 
+/* ==========================================================================
+   卡片層級：頂部極淡高光 + hover 描邊
+   （深色模式 --shadow-card 為 none，靠這兩層把卡片從底色拉開）
+   ========================================================================== */
+
+.bento-card,
+.connect-card,
+.arch,
+.sec-card,
+.keep-item,
+.device-guide,
+.download-card,
+.disclaimer-card {
+  box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  transition: border-color .15s ease, background-color .15s ease;
+}
+
+@media (hover: hover) {
+  .bento-card:hover,
+  .connect-card:hover,
+  .arch:hover,
+  .sec-card:hover,
+  .keep-item:hover,
+  .device-guide:hover,
+  .download-card:hover,
+  .disclaimer-card:hover { border-color: var(--border-active); }
+}
+
 @media (max-width: 1024px) {
   .bento-a,
   .bento-b,
@@ -2198,12 +2253,12 @@ body.scrolled .navbar { border-color: var(--border-active); }
   .nav-links { display: none; }
   .menu-btn { display: inline-grid; }
 
-  .hero { padding: 48px 0 80px; }
-  .hero-grid { grid-template-columns: 1fr; gap: 36px; }
-  .hero-copy,
-  .hero-visual { grid-column: auto; }
-  .hero-copy { max-width: 640px; }
-  .hero-visual { margin-top: 8px; }
+  .hero { padding: 40px 0 64px; }
+  .hero-grid { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  .hero-copy { display: contents; }
+  .hero-copy > * { max-width: 640px; }
+  .hero-visual { order: 1; margin-top: 28px; }
+  .hero-metrics { order: 2; }
   .hero-visual::before,
   .hero-visual::after { display: none; }
 
@@ -2215,14 +2270,14 @@ body.scrolled .navbar { border-color: var(--border-active); }
 @media (max-width: 820px) {
   .sec-grid { grid-template-columns: 1fr; }
   .download-card { grid-template-columns: 1fr; }
-  .qr-card { width: 100%; max-width: 240px; margin: 0 auto; }
+  .qr-card { width: 100%; max-width: 200px; margin: 0 auto; }
 }
 
 @media (max-width: 768px) {
   .wrap { padding: 0 16px; }
 
   .section { padding: 72px 0; }
-  .ecosystem { padding: 48px 0 64px; }
+  .ecosystem { padding: 32px 0 44px; }
 
   .section-head { margin-bottom: 28px; }
   .section-head h2 { font-size: 26px; line-height: 34px; }
@@ -2237,7 +2292,7 @@ body.scrolled .navbar { border-color: var(--border-active); }
   .bento-card h3 { font-size: 18px; line-height: 24px; }
 
   .brand-strip::before,
-  .brand-strip::after { width: 44px; }
+  .brand-strip::after { width: 64px; }
 
   .release-item { grid-template-columns: 1fr; gap: 6px; }
   .arch { padding: 22px; }
@@ -2274,7 +2329,9 @@ body.scrolled .navbar { border-color: var(--border-active); }
 }
 
 @media (max-width: 480px) {
-  .hero { padding-top: 36px; }
+  .hero { padding-top: 20px; }
+  .hero-title { font-size: 34px; line-height: 42px; margin: 16px 0 14px; }
+  .hero-lead { font-size: 15px; line-height: 23px; margin-bottom: 20px; }
   .hero-metrics { gap: 14px; }
   .metric + .metric { padding-left: 14px; }
   .metric dd { font-size: 19px; }
@@ -2292,7 +2349,7 @@ body.scrolled .navbar { border-color: var(--border-active); }
   .code-body { padding: 14px; font-size: 12.5px; line-height: 21px; }
   .eco-pill { font-size: 12px; padding: 8px 12px; }
   .faq-q { font-size: 16px; padding: 18px 2px; }
-  .qr-card { max-width: 220px; }
+  .qr-card { max-width: 180px; }
 }
 
 @media (max-width: 350px) {

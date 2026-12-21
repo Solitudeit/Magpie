@@ -709,7 +709,22 @@
       }
 
       var p = document.createElement('p');
-      p.textContent = rel[RELEASE_NOTES_KEY] || rel.notes || '';
+      var noteText = String(rel[RELEASE_NOTES_KEY] || rel.notes || '');
+      var points = noteText
+        .split(/\s*[·•]\s*(?=[\u4e00-\u9fff「『（(])|\r?\n+/)
+        .map(function (part) { return part.trim(); })
+        .filter(Boolean);
+      if (points.length > 1) {
+        p.className = 'release-points';
+        points.forEach(function (point) {
+          var span = document.createElement('span');
+          span.className = 'release-point';
+          span.textContent = point;
+          p.appendChild(span);
+        });
+      } else {
+        p.textContent = noteText;
+      }
 
       article.appendChild(ver);
       article.appendChild(p);
