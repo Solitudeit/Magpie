@@ -36,8 +36,11 @@
  */
 
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { readFileSync, statSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const argv = process.argv.slice(2);
 const hasFlag = (name) => argv.includes(name);
@@ -61,10 +64,100 @@ const pruneOnly = hasFlag('--prune-only');
 
 const API = 'https://api.github.com';
 const UPLOAD = 'https://uploads.github.com';
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const SELF_FILE = path.relative(REPO_ROOT, fileURLToPath(import.meta.url));
 
 function fail(message) {
   console.error(`發佈失敗：${message}`);
   process.exit(1);
+}
+
+/* 發佈前護欄：內部開發文件不得進入公開倉庫。
+ * 這類文件會跟著 tag 一起被打進 Release 自動產生的 Source code 壓縮包，
+ * 也會被 GitHub Pages 直接發佈到官網，所以發佈前一律擋下。 */
+const INTERNAL_DOC_PATTERNS = [
+  /^docs\//i,
+  /(^|\/)WEBSITE_DEV_SPEC\.md$/i,
+  /(^|\/)RELEASE_RUNBOOK\.md$/i
+];
+const INTERNAL_DOC_MARKERS = ['WEBSITE_DEV_SPEC', 'RELEASE_RUNBOOK'];
+
+function isInternalDoc(file) {
+  return INTERNAL_DOC_PATTERNS.some((pattern) => pattern.test(file));
+}
+
+function guardLocalDocs() {
+  let files;
+  try {
+    const run = (args) =>
+      execFileSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8', maxBuffer: 1 << 26 });
+    files = [
+      ...new Set([
+        ...run(['ls-files']).split('\n'),
+        ...run(['ls-tree', '-r', '--name-only', 'HEAD']).split('\n')
+      ])
+    ].filter(Boolean);
+  } catch {
+    console.log('（略過本機護欄：這個目錄不是 git 工作區）');
+    return;
+  }
+
+  const tracked = files.filter(isInternalDoc);
+  const marked = [];
+  for (const file of files) {
+    if (isInternalDoc(file) || file === SELF_FILE) continue; // 護欄本身會提到這些檔名
+    try {
+      const full = path.join(REPO_ROOT, file);
+      const stat = statSync(full);
+      if (!stat.isFile() || stat.size > 262144) continue;
+      const text = readFileSync(full, 'utf8');
+      if (text.includes('\u0000')) continue; // 二進位檔
+      if (INTERNAL_DOC_MARKERS.some((marker) => text.includes(marker))) marked.push(file);
+    } catch {
+      /* 讀不到就跳過 */
+    }
+  }
+
+  const hits = [...tracked, ...marked];
+  if (hits.length) {
+    fail(
+      '偵測到內部開發文件仍在版本控制中，發佈中止：\n  ' +
+        hits.join('\n  ') +
+        '\n請先 git rm -r --cached docs，並確認 .gitattributes 含「docs/ export-ignore」。'
+    );
+  }
+  console.log(`本機護欄：${files.length} 個追蹤檔案，沒有內部文件 ✓`);
+}
+
+async function guardRemoteDocs() {
+  const repoInfo = await must('GET', `/repos/${repo}`);
+  const branch = repoInfo.default_branch || 'main';
+  const targets = [];
+
+  const head = await must('GET', `/repos/${repo}/commits/${encodeURIComponent(branch)}`);
+  targets.push({ label: `${branch}@${head.sha.slice(0, 7)}`, tree: head.commit.tree.sha });
+
+  const tagRef = await api('GET', `/repos/${repo}/git/ref/tags/${encodeURIComponent(version)}`);
+  if (tagRef.ok && tagRef.json && tagRef.json.object) {
+    const tagCommit = await must('GET', `/repos/${repo}/commits/${tagRef.json.object.sha}`);
+    targets.push({ label: `tag ${version}@${tagCommit.sha.slice(0, 7)}`, tree: tagCommit.commit.tree.sha });
+  }
+
+  for (const target of targets) {
+    const tree = await must('GET', `/repos/${repo}/git/trees/${target.tree}?recursive=1`);
+    if (tree.truncated) {
+      console.log(`  注意：${target.label} 的檔案清單被截斷，護欄可能不完整`);
+    }
+    const hits = (tree.tree || []).filter((entry) => entry.type === 'blob' && isInternalDoc(entry.path));
+    if (hits.length) {
+      fail(
+        `遠端 ${target.label} 仍含內部開發文件，發佈中止：\n  ` +
+          hits.map((entry) => entry.path).join('\n  ') +
+          '\n這些檔案會隨 Release 的 Source code 壓縮包外流，請先從遠端移除再發佈。'
+      );
+    }
+    console.log(`遠端護欄：${target.label} 共 ${(tree.tree || []).length} 個項目，沒有內部文件 ✓`);
+  }
 }
 
 if (!repo) fail('缺少 GITHUB_REPO 或 --repo');
@@ -193,6 +286,8 @@ async function main() {
     return;
   }
 
+  guardLocalDocs();
+
   const buffer = await readFile(apkPath);
   const sha = createHash('sha256').update(buffer).digest('hex');
   const sizeMb = buffer.length / 1048576;
@@ -204,6 +299,8 @@ async function main() {
   console.log(`SHA-256：${sha}`);
   if (dryRun) console.log('（--dry-run：不會做任何寫入）');
   console.log('');
+
+  await guardRemoteDocs();
 
   const list = await must('GET', `/repos/${repo}/releases?per_page=100`);
   const published = (Array.isArray(list) ? list : []).filter((release) => !release.draft);
