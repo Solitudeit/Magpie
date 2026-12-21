@@ -1,10 +1,17 @@
 {
-  "version": "v0.7.5",
-  "size": "~101 MB",
-  "apkUrl": "https://github.com/Solitudeit/Magpie/releases/download/v0.7.5/Magpie_v0.7.5-debug.apk",
-  "sha256": "66a7baf98ca7595d3c4700b777c9dd8434712b93bfe4c59cab19e2168bfd2484",
-  "generatedAt": "2026-12-20T13:31:13.208Z",
+  "version": "v0.7.6",
+  "size": "~104 MB",
+  "apkUrl": "https://github.com/Solitudeit/Magpie/releases/download/v0.7.6/Magpie_v0.7.6-debug.apk",
+  "sha256": "7a4141734ee3376f4ce3bb010aa5d865caa580bd7baab42f27ecf39d489f9015",
+  "generatedAt": "2026-12-21T05:22:46.065Z",
   "releases": [
+    {
+      "version": "v0.7.6",
+      "date": "2026-12-21",
+      "notes": "上游核心快進至 v0.1.7006（同步最新 THIRDPARTYNOTICES，含 Temml 0.14.1 與 KaTeX 字型，並納入長對話解析與回應快取記憶體上限最佳化） · 閘道啟動時自動關閉核心背景自更新輪詢，統一由 Android 端更新檢查接管 · 安裝包內建三層授權聲明（NOTICE.txt、殼層 LICENSE-Magpie-Shell.txt、核心 THIRDPARTYNOTICES），設定頁升級為三頁籤授權檢視器 · 授權聲明：Android 殼層採 MIT（預編譯 APK 分發）；內嵌核心 yetone/magpie（MIT）；內建 Bun 1.4.2（MIT，靜態連結 JavaScriptCore／WebKit 採 LGPL-2.1）",
+      "notesSimplified": "上游核心快进至 v0.1.7006（同步最新 THIRDPARTYNOTICES，含 Temml 0.14.1 与 KaTeX 字体，并纳入长对话解析与响应缓存内存上限优化） · 网关启动时自动关闭核心后台自更新轮询，统一由 Android 端更新检查接管 · 安装包内置三层授权声明（NOTICE.txt、壳层 LICENSE-Magpie-Shell.txt、核心 THIRDPARTYNOTICES），设置页升级为三标签页授权查看器 · 授权声明：Android 壳层采用 MIT（预编译 APK 分发）；内嵌核心 yetone/magpie（MIT）；内置 Bun 1.4.2（MIT，静态链接 JavaScriptCore/WebKit 采用 LGPL-2.1）",
+      "page": "https://github.com/Solitudeit/Magpie/releases/tag/v0.7.6"
+    },
     {
       "version": "v0.7.5",
       "date": "2026-12-20",
