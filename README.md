@@ -21,8 +21,14 @@
 │   ├── favicon.svg
 │   ├── og-cover.png              # 1200×630 繁體社群分享圖
 │   └── og-cover-zh-cn.png        # 1200×630 簡體社群分享圖
-├── scripts/sync-release.mjs      # GitHub Releases → release.json 同步腳本
-├── .github/workflows/sync-release.yml
+├── scripts/
+│   ├── publish-release.mjs       # Draft-first 覆蓋式發佈腳本
+│   └── sync-release.mjs          # GitHub Releases → release.json／站點兜底值同步腳本
+├── tests/                        # 頁面行為、發佈／同步腳本與雙頁一致性測試
+├── package.json                  # npm test / test:unit / test:e2e（node --test + playwright）
+├── .github/workflows/
+│   ├── sync-release.yml          # Release 發佈後自動同步 release.json 與站點兜底值
+│   └── test.yml                  # push／PR 自動執行單元與瀏覽器測試
 ├── .nojekyll                     # GitHub Pages：停用 Jekyll
 └── .gitignore
 ```
@@ -42,8 +48,8 @@ python3 -m http.server 8080
 本站已部署於 <https://magpie.zlfrp.top/>，原始碼在 `Solitudeit/Magpie`。
 
 1. 把變更推送到 `main`（`Screenshot_*.jpg`、`releases/`、`*.apk` 已在 `.gitignore` 排除）。
-2. 新版本：到 **Releases → Draft a new release**，建立版本標籤（例如 `v0.7.4`），把 APK 上傳為附件，並附上 64 位 SHA-256（或一併上傳 `.sha256` 附件）。版本說明的寫法見下方「雙語版本說明」。
-3. 開啟 **Actions → Sync release data → Run workflow**，或在本機執行 `GITHUB_REPO=Solitudeit/Magpie node scripts/sync-release.mjs`，更新 `assets/data/release.json`。
+2. 新版本：執行 `scripts/publish-release.mjs`（見下方「覆蓋式發佈」），它會先建 Draft、上傳 APK 與 `.sha256`、驗證附件後才轉為正式發佈，並自動觸發同步。也可手動到 **Releases → Draft a new release** 上傳 APK 與 64 位 SHA-256（或 `.sha256` 附件）；版本說明的寫法見下方「雙語版本說明」。
+3. 開啟 **Actions → Sync release data → Run workflow**，或在本機執行 `GITHUB_REPO=Solitudeit/Magpie node scripts/sync-release.mjs --apply-site`，更新 `assets/data/release.json` 與站點兜底值。
 4. 倉庫 **Settings → Pages** 使用 `main` 分支、`/(root)` 目錄；約 1–2 分鐘後生效。
 
 若把本站搬到其他帳號或倉庫，需同步修改 `assets/js/config.js`、`index.html` 與 `zh-CN/index.html` 內的 GitHub 連結及 `og:` 網址。
@@ -62,7 +68,7 @@ python3 -m http.server 8080
 
 | 欄位 | 說明 |
 | --- | --- |
-| `version` | 目前版本，例如 `v0.7.4` |
+| `version` | 目前版本，例如 `v0.7.5` |
 | `size` | APK 大小文字，例如 `~101 MB` |
 | `apkUrl` | APK 下載網址；預設指向倉庫 Releases，同步後會改成 APK 附件的直連網址 |
 | `sha256` | APK 的 SHA-256；可用同步腳本自動算 |
@@ -73,6 +79,22 @@ python3 -m http.server 8080
 | `demoKey` | 接入範例顯示的示範金鑰，請勿填真實金鑰 |
 
 下載按鈕、QR Code、SHA-256、版本文字都會讀取這份設定或 `assets/data/release.json`。
+
+## 覆蓋式發佈（單一 Release）
+
+官網倉庫在 GitHub 上只保留一個已發佈 Release。每次發新版用 `scripts/publish-release.mjs` 直接覆蓋：
+
+```bash
+GITHUB_REPO=Solitudeit/Magpie GITHUB_TOKEN=ghp_xxx \
+node scripts/publish-release.mjs \
+  --apk /path/to/Magpie_v0.7.6-debug.apk \
+  --version v0.7.6 \
+  --title "Magpie Android v0.7.6" \
+  --notes-zh-hant "新增 X · 修正 Y" \
+  --notes-zh-hans "新增 X · 修正 Y"
+```
+
+流程是 Draft-first：先建 Draft 並上傳 APK 與 `.sha256`，驗證附件大小與雜湊無誤後才轉為正式發佈（觸發 `release.published` 同步），最後刪除舊 Release 與舊 tag；中途失敗會自動清除 Draft，線上舊版不受影響。`--dry-run` 只預覽、`--prune-only` 只清理多餘的舊 Release／tag、`--keep-history` 保留舊 Release。發佈前會檢查本機與遠端樹狀清單，出現內部文件（`docs/` 等）就中止。
 
 ## 同步版本資訊
 
@@ -90,8 +112,9 @@ node scripts/sync-release.mjs
 - `--download`：下載 APK 到 `releases/` 並計算 SHA-256 與大小（約 100 MB，CI 會較慢）。
 - `--latest-only`：只同步最新版本。
 - `--offline`：不呼叫 GitHub API。
+- `--apply-site`：以 `release.json` 為單一來源，同步更新 `assets/js/config.js` 與兩個 HTML 的 `data-version`／`data-size`／`data-sha`／`data-apk-link` 兜底值與 JSON-LD `softwareVersion`。
 
-腳本會寫入 `assets/data/release.json`。若 API 失敗且已有檔案，會保留舊資料並正常結束，避免官網出現空的下載按鈕。
+腳本會寫入 `assets/data/release.json`。若暫時性網路／API 失敗且已有檔案，會保留舊資料並以 0 結束；若發生校驗失敗（如更換 URL 未搭配 `--download` 或鏡像雜湊與官方 Release 不符），會保留舊資料並以非 0 結束。
 
 ### 雙語版本說明
 
@@ -120,6 +143,6 @@ Release 說明可用兩個小標題同時提供繁中與簡中版本，同步腳
 
 - **原始截圖含敏感資訊**（內網 IP、API Key 尾碼、帳號名稱），請勿提交或貼到公開頁面；`.gitignore` 已排除 `Screenshot_*.jpg`。
 - `assets/brand-icons/` 是 18 個品牌向量示意圖示，僅供官網展示使用，並非官方標誌；單色圖示（OpenAI / Cursor / Grok / Kimi / Trae）會透過 `.mono-icon` 在深色底自動反轉顯示。第三方商標與圖示歸原權利人所有。
-- APK 走 GitHub Releases，不進版本庫；GitHub Pages 只託管靜態官網。新版本若沒有提供 SHA-256，官網會隱藏下載按鈕，補上後再跑一次同步即可。
+- APK 走 GitHub Releases，不進版本庫；GitHub Pages 只託管靜態官網。新版本若沒有提供 SHA-256，官網仍會保留下載按鈕與 QR Code，但會隱藏校驗碼區塊並顯示提示文字；補上後再跑一次同步即可。
 - GitHub Pages 與 GitHub Releases 在中國大陸偶爾會較慢或間歇無法開啟；可先上線，之後再用 `MAGPIE_APK_URL` / `APK_URL` 指向物件儲存或自建鏡像，官網也可另行鏡像到 Cloudflare Pages 等靜態託管。
 - 若要在 Discord / Telegram / X 分享，確認 `og:image` 指向已部署的 `assets/og-cover.png` 絕對網址。
