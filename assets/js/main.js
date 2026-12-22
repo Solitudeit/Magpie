@@ -241,9 +241,20 @@
      手機模擬器：監聽模式
      ------------------------------------------------------------------ */
   var listenBtns = $$('.p-seg [data-listen]');
+  var gwListenMode = 'local';
+  var gwRunning = true;
+  var gwCard = $('#p-gw-card');
+  var gwDot = $('#p-gw-dot');
+  var gwToggle = $('#pGwToggle');
+  var gwToggleLabel = $('#pGwToggleLabel');
+  var gwListenHint = $('#p-gw-listen-hint');
 
-  function setListen(mode) {
-    var lan = mode === 'lan';
+  function gatewayLabel(name, fallback) {
+    return (gwToggle && gwToggle.getAttribute('data-' + name)) || fallback;
+  }
+
+  function renderGateway() {
+    var lan = gwListenMode === 'lan';
     var host = lan ? cfg.lanHost : cfg.localHost;
     var bracketEnd = host.lastIndexOf(']');
     var colon = host.lastIndexOf(':');
@@ -251,21 +262,49 @@
     var ip = hasPort ? host.slice(0, colon) : host;
     var port = hasPort ? host.slice(colon + 1) : '3425';
 
-    listenBtns.forEach(function (btn) {
-      var on = btn.getAttribute('data-listen') === mode;
-      btn.classList.toggle('on', on);
-      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
-
     var status = $('#p-gw-status');
     var addr = $('#p-gw-addr');
     var sub = $('#p-gw-sub');
     var url = $('#p-gw-url');
 
-    if (status) status.textContent = lan ? TEXT.listenLan : TEXT.listenLocal;
+    if (status) {
+      status.textContent = gwRunning
+        ? (lan ? TEXT.listenLan : TEXT.listenLocal)
+        : gatewayLabel('stopped-label', '已停止');
+    }
     if (addr) addr.textContent = lan ? ('0.0.0.0:' + port + ' · ' + ip) : ('127.0.0.1:' + port + ' · ' + TEXT.localOnly);
     if (sub) sub.textContent = lan ? (TEXT.gateway + ' · 0.0.0.0:' + port) : (TEXT.gateway + ' · 127.0.0.1:' + port);
     if (url) url.textContent = 'http://' + host + '/v1';
+    if (gwCard) gwCard.classList.toggle('is-stopped', !gwRunning);
+    if (gwDot) {
+      gwDot.classList.toggle('pulse', gwRunning);
+      gwDot.classList.toggle('is-off', !gwRunning);
+    }
+    if (gwToggleLabel) {
+      gwToggleLabel.textContent = gwRunning
+        ? gatewayLabel('stop-label', '停止')
+        : gatewayLabel('start-label', '啟動');
+    }
+    if (gwListenHint) {
+      gwListenHint.textContent = lan
+        ? (gwListenHint.getAttribute('data-lan-hint') || '')
+        : (gwListenHint.getAttribute('data-local-hint') || '');
+    }
+    $$('[data-endpoint]').forEach(function (el) {
+      el.textContent = el.getAttribute('data-endpoint') === 'gemini'
+        ? 'http://' + host + '/v1beta'
+        : 'http://' + host;
+    });
+  }
+
+  function setListen(mode) {
+    gwListenMode = mode === 'lan' ? 'lan' : 'local';
+    listenBtns.forEach(function (btn) {
+      var on = btn.getAttribute('data-listen') === gwListenMode;
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    renderGateway();
   }
 
   listenBtns.forEach(function (btn) {
@@ -273,6 +312,62 @@
       setListen(btn.getAttribute('data-listen'));
     });
   });
+
+  if (gwToggle) {
+    gwToggle.addEventListener('click', function () {
+      gwRunning = !gwRunning;
+      renderGateway();
+    });
+  }
+
+  var endpointsBtn = $('#pEndpointsBtn');
+  var endpointsList = $('#pEndpointsList');
+  if (endpointsBtn && endpointsList) {
+    endpointsBtn.addEventListener('click', function () {
+      var open = endpointsList.hasAttribute('hidden');
+      if (open) endpointsList.removeAttribute('hidden');
+      else endpointsList.setAttribute('hidden', '');
+      endpointsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+
+  $$('[data-phone-tab]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      showPhoneTab(btn.getAttribute('data-phone-tab'));
+    });
+  });
+
+  var gwUrlCopy = $('#pGwCopyUrl');
+  if (gwUrlCopy) {
+    gwUrlCopy.addEventListener('click', function () {
+      var urlEl = $('#p-gw-url');
+      if (urlEl) copyText(urlEl.textContent, gwUrlCopy, null);
+    });
+  }
+
+  var MOCK_KEY_FULL = 'sk-magpie-key-8f3a1c92e4b7d605';
+  var gwKeyCopy = $('#pGwCopyKey');
+  if (gwKeyCopy) {
+    gwKeyCopy.addEventListener('click', function () {
+      copyText(MOCK_KEY_FULL, gwKeyCopy, null);
+    });
+  }
+
+  var gwKeyEye = $('#pGwKeyEye');
+  var gwKeyText = $('#pGwKeyText');
+  if (gwKeyEye && gwKeyText) {
+    gwKeyEye.addEventListener('click', function () {
+      var show = gwKeyEye.getAttribute('aria-pressed') !== 'true';
+      gwKeyEye.setAttribute('aria-pressed', show ? 'true' : 'false');
+      var label = show ? gwKeyEye.getAttribute('data-hide-label') : gwKeyEye.getAttribute('data-show-label');
+      if (label) {
+        gwKeyEye.setAttribute('aria-label', label);
+        gwKeyEye.setAttribute('title', label);
+      }
+      gwKeyText.textContent = show ? MOCK_KEY_FULL : 'sk-magpie-key-...xxxxxx';
+    });
+  }
+
   setListen('local');
 
   /* ------------------------------------------------------------------
@@ -412,6 +507,41 @@
       codeLabel.textContent = client.label + ' · ' +
         (connectState.host === 'lan' ? TEXT.lanShare : TEXT.localLoop);
     }
+    $$('[data-connect-hint]').forEach(function (el) {
+      el.hidden = el.getAttribute('data-connect-hint') !== connectState.host;
+    });
+  }
+
+  var clientTabsEl = $('.client-tabs');
+  var clientTabsWrap = clientTabsEl ? clientTabsEl.closest('.client-tabs-wrap') : null;
+
+  function updateClientTabsFade() {
+    if (!clientTabsEl || !clientTabsWrap) return;
+    var overflow = clientTabsEl.scrollWidth > clientTabsEl.clientWidth + 1;
+    var atEnd = clientTabsEl.scrollLeft + clientTabsEl.clientWidth >= clientTabsEl.scrollWidth - 1;
+    clientTabsWrap.classList.toggle('has-overflow', overflow);
+    clientTabsWrap.classList.toggle('at-end', atEnd);
+  }
+
+  function revealClientTab(btn) {
+    if (!clientTabsEl || !btn) return;
+    var tabRect = btn.getBoundingClientRect();
+    var listRect = clientTabsEl.getBoundingClientRect();
+    if (tabRect.left < listRect.left) {
+      clientTabsEl.scrollLeft -= (listRect.left - tabRect.left) + 8;
+    } else if (tabRect.right > listRect.right) {
+      clientTabsEl.scrollLeft += (tabRect.right - listRect.right) + 8;
+    }
+    updateClientTabsFade();
+  }
+
+  if (clientTabsEl) {
+    clientTabsEl.addEventListener('scroll', updateClientTabsFade, { passive: true });
+    window.addEventListener('resize', updateClientTabsFade);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(updateClientTabsFade);
+    }
+    updateClientTabsFade();
   }
 
   $$('.client-tabs [data-client]').forEach(function (btn) {
@@ -423,6 +553,7 @@
         b.setAttribute('aria-selected', on ? 'true' : 'false');
       });
       renderCode();
+      revealClientTab(btn);
     });
   });
 
