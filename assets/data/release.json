@@ -1,10 +1,17 @@
 {
-  "version": "v0.7.8",
+  "version": "v0.7.9",
   "size": "~105 MB",
-  "apkUrl": "https://github.com/Solitudeit/Magpie/releases/download/v0.7.8/Magpie_v0.7.8-debug.apk",
-  "sha256": "ce565dacb2cae1a2bb6a8efdbd073d68efbfc122387c5e93d15c7f58ab866eb5",
-  "generatedAt": "2026-12-22T12:45:32.920Z",
+  "apkUrl": "https://github.com/Solitudeit/Magpie/releases/download/v0.7.9/Magpie_v0.7.9-debug.apk",
+  "sha256": "a2e42653a73ffce18f4e21ae4ad25be3848363175d7805b07a8d34c76ade0b01",
+  "generatedAt": "2026-12-22T13:21:28.416Z",
   "releases": [
+    {
+      "version": "v0.7.9",
+      "date": "2026-12-22",
+      "notes": "跨平台通用官方思考檔位補齊：核心修正非原廠託管／聚合／插件模型空檔位短路問題，並新增通用命名正規化與官方目錄最長子詞反查，讓任意平台拉取的模型盡可能自動繼承官方完整思考檔位 · 模型頁升級「思考檔位與官方規格」檢視與編輯器：列表直接顯示各模型思考檔位徽章，點擊即可勾選檔位、一鍵全選官方檔位、開關思考請求，並支援搜尋與智慧推薦「關聯官方模型規格（Same As）」一次補齊全部官方檔位與能力 · 徹底解決分頁切換過渡卡頓掉幀：主 5 個分頁改採懶加載常駐 Keep-Alive 容器（已開啟頁不重建、隱藏頁零 GPU 繪製），切換改走純 GPU graphicsLayer 輕快過渡並將背景刷新延後至動畫落定後執行，維持 debug 簽名即可直接覆蓋安裝並順暢高刷 · 授權聲明：Android 殼層採 MIT（預編譯 APK 分發）；內嵌核心 yetone/magpie v0.1.7006（MIT）；內建 Bun 1.4.2（MIT，靜態連結 JavaScriptCore／WebKit 採 LGPL-2.1）",
+      "notesSimplified": "跨平台通用官方思考档位补齐：核心修复非原厂托管/聚合/插件模型空档位短路问题，并新增通用命名归一化与官方目录最长子词反查，让任意平台拉取的模型尽可能自动继承官方完整思考档位 · 模型页升级“思考档位与官方规格”查看与编辑器：列表直接显示各模型思考档位徽章，点击即可勾选档位、一键全选官方档位、开关思考请求，并支持搜索与智能推荐“关联官方模型规格（Same As）”一次补齐全部官方档位与能力 · 彻底解决页面切换过渡卡顿掉帧：主 5 个标签页改采懒加载常驻 Keep-Alive 容器（已打开页面不重建、隐藏页零 GPU 绘制），切换改走纯 GPU graphicsLayer 轻快过渡并将后台刷新延后至动画落定后执行，保持 debug 签名即可直接覆盖安装并流畅高刷 · 授权声明：Android 壳层采用 MIT（预编译 APK 分发）；内嵌核心 yetone/magpie v0.1.7006（MIT）；内置 Bun 1.4.2（MIT，静态链接 JavaScriptCore/WebKit 采用 LGPL-2.1）",
+      "page": "https://github.com/Solitudeit/Magpie/releases/tag/v0.7.9"
+    },
     {
       "version": "v0.7.8",
       "date": "2026-12-22",
