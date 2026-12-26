@@ -1,10 +1,17 @@
 {
-  "version": "v0.7.9",
-  "size": "~105 MB",
-  "apkUrl": "https://github.com/Solitudeit/Magpie/releases/download/v0.7.9/Magpie_v0.7.9-debug.apk",
-  "sha256": "a2e42653a73ffce18f4e21ae4ad25be3848363175d7805b07a8d34c76ade0b01",
-  "generatedAt": "2026-12-26T10:17:28.479Z",
+  "version": "v0.8.0",
+  "size": "~120 MB",
+  "apkUrl": "https://github.com/Solitudeit/Magpie/releases/download/v0.8.0/Magpie_v0.8.0-debug.apk",
+  "sha256": "9a8017df5d774ab182dcd918130b750e649dbf8536b3aa4184416b674e62e467",
+  "generatedAt": "2026-12-26T13:05:51.832Z",
   "releases": [
+    {
+      "version": "v0.8.0",
+      "date": "2026-12-26",
+      "notes": "上游核心同步升級至 yetone/magpie v0.1.7753（快進 1,278 個提交），完整保留本機 CORS 與跨平台通用官方思考檔位補丁，並同步 1,032 行第三方授權清單 · 內建 FRPC 異地存取（獨立設定頁）：內嵌官方 fatedier/frp v0.72.1（含 Android DNS 解析適配），提供獨立啟停總開關、隨閘道自啟與切網重連、純 frpc.toml 編輯器、即時日誌、回環金鑰安全防護一鍵開啟，以及「所有檔案存取權限」按需授權與 HTTPS 憑證路徑偵測 · 修復活動頁與首頁時間視窗統計 Bug：將核心不識別的 24h 修正為滾動視窗 last:24h 並附帶本機時區，補齊「24 小時／7 天／30 天／全部」切換與「僅看失敗」日誌篩選，日誌詳情直接顯示思考檔位與推理 Token · 根治分頁切換瞬間煞停卡頓感：消除第 1 幀閃跳、將轉場動畫進度完全隔離於 GPU 繪製層（零逐幀重組），並將懸浮導航列改為純 GPU 滑動指示器；全 App 五大頁面加入原生下拉刷新與即時覆蓋提示 · 思考檔位升級：模型頁新增「一鍵批次按官方規格補齊思考檔位」與單模型「一鍵實測思考是否生效」，是否真觸發思考與推理 Token 一測即知 · 首頁「今日活動」改為獨立底部彈窗（含近 24 小時流量、波形圖、熱門模型與近期請求，不再跳走）；快速連通測試支援直接點選模型／路由組與選擇思考檔位 · 插件商店改為點擊先開「插件詳情」彈窗、確認點按鈕才安裝，並內建外語免拍照免費雙路翻譯（Bing／Edge + Google 免金鑰自動降級、本機快取與原文／譯文切換） · 授權聲明：Android 殼層採 MIT（預編譯 APK 分發）；內嵌核心 yetone/magpie v0.1.7753（MIT）；內建 Bun 1.4.2（MIT，靜態連結 JavaScriptCore／WebKit 採 LGPL-2.1）；內建 fatedier/frp frpc v0.72.1（Apache-2.0）",
+      "notesSimplified": "上游核心同步升级至 yetone/magpie v0.1.7753（快进 1,278 个提交），完整保留本地 CORS 与跨平台通用官方思考档位补丁，并同步 1,032 行第三方授权清单 · 内置 FRPC 异地访问（独立设置页）：内嵌官方 fatedier/frp v0.72.1（含 Android DNS 解析适配），提供独立启停总开关、随网关自启与切网重连、纯 frpc.toml 编辑器、实时日志、回环密钥安全防护一键开启，以及“所有文件访问权限”按需授权与 HTTPS 证书路径检测 · 修复活动页与首页时间窗口统计 Bug：将核心不识别的 24h 修正为滚动窗口 last:24h 并附带本地时区，补齐“24 小时 / 7 天 / 30 天 / 全部”切换与“仅看失败”日志筛选，日志详情直接展示思考档位与推理 Token · 根治页面切换瞬间刹停卡顿感：消除第 1 帧闪跳、将转场动画进度完全隔离于 GPU 绘制层（零逐帧重组），并将悬浮导航栏改为纯 GPU 滑动指示器；全 App 五大页面加入原生下拉刷新与即时覆盖提示 · 思考档位升级：模型页新增“一键批量按官方规格补齐思考档位”与单模型“一键实测思考是否生效”，是否真触发思考与推理 Token 一测即知 · 首页“今日活动”改为独立底部弹窗（含近 24 小时流量、波形图、热门模型与近期请求，不再硬跳活动页）；快速连通测试支持直接点选模型/路由组与选择思考档位 · 插件商店改为点击先开“插件详情”弹窗、确认点按钮才安装，并内置外语免拍照免费双路翻译（Bing/Edge + Google 免密钥自动降级、本地缓存与原文/译文切换） · 授权声明：Android 壳层采用 MIT（预编译 APK 分发）；内嵌核心 yetone/magpie v0.1.7753（MIT）；内置 Bun 1.4.2（MIT，静态链接 JavaScriptCore/WebKit 采用 LGPL-2.1）；内置 fatedier/frp frpc v0.72.1（Apache-2.0）",
+      "page": "https://github.com/Solitudeit/Magpie/releases/tag/v0.8.0"
+    },
     {
       "version": "v0.7.9",
       "date": "2026-12-22",
