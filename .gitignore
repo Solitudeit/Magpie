@@ -1,0 +1,17 @@
+.gradle/
+.kotlin/
+build/
+app/build/
+.cache/
+local.properties
+app/src/main/jniLibs/**/*.so
+app/src/main/assets/THIRD_PARTY_NOTICES
+app/src/main/assets/MAGPIE_CORE_VERSION
+app/src/main/assets/brand-icons/
+*.apk
+*.aab
+*.jks
+*.keystore
+.idea/
+*.iml
+.DS_Store

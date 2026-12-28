@@ -1,0 +1,125 @@
+Magpie for Android — License & Third-Party Attribution Notice
+=============================================================
+
+This APK packages five distinct layers of software. Each layer carries its
+own license terms and attribution notices below.
+
+------------------------------------------------------------------------
+1. Android Shell — Magpie for Android (GNU General Public License v3.0)
+------------------------------------------------------------------------
+
+Copyright (c) 2026 Solitude
+Source:  https://github.com/Solitudeit/Magpie
+Website: https://magpie.zlfrp.top/
+
+This Android application shell is free software: you can redistribute it
+and/or modify it under the terms of the GNU General Public License as
+published by the Free Software Foundation, version 3 of the License
+(GPL-3.0). Full license text is bundled in LICENSE-Magpie-Shell.txt and
+at the root of the source repository (LICENSE).
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
+Public License for more details.
+
+------------------------------------------------------------------------
+2. Upstream Core — yetone/magpie (MIT License)
+------------------------------------------------------------------------
+
+Binary:   lib/arm64-v8a/libmagpie.so
+Upstream: https://github.com/yetone/magpie
+License:  MIT License (https://github.com/yetone/magpie/blob/main/LICENSE)
+
+Copyright (c) yetone
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Additional embedded third-party notices for libmagpie.so (including moejs,
+Unicode CLDR, ICU/V8 derived code, Temml 0.14.1, and KaTeX fonts) are
+bundled verbatim in THIRD_PARTY_NOTICES.
+
+------------------------------------------------------------------------
+3. Bundled Plugin Runtime — Bun 1.4.2 & JavaScriptCore/WebKit (MIT + LGPL-2.1)
+------------------------------------------------------------------------
+
+Binary:   lib/arm64-v8a/libbun.so (official Bun v1.4.2 Android arm64 build)
+Upstream: https://github.com/oven-sh/bun (tag: bun-v1.4.2)
+WebKit:   https://github.com/oven-sh/webkit
+
+The only weak-copyleft component bundled in this APK is JavaScriptCore /
+WebKit statically linked inside libbun.so:
+
+- Bun itself is licensed under the MIT License.
+- JavaScriptCore and WebKit are licensed under the GNU Lesser General
+  Public License v2 / v2.1 (LGPL-2.1) and BSD licenses.
+
+In accordance with LGPL-2.1, users are permitted to obtain the matching
+WebKit/JavaScriptCore source, rebuild a modified libbun.so, and replace
+lib/arm64-v8a/libbun.so inside the APK:
+
+  1. Obtain Bun v1.4.2 source:
+     git clone --branch bun-v1.4.2 https://github.com/oven-sh/bun.git
+  2. Obtain Oven's WebKit/JavaScriptCore source:
+     git clone https://github.com/oven-sh/webkit.git vendor/WebKit
+  3. Sync and rebuild locally (see Bun's build documentation):
+     bun sync-webkit-source
+     bun run build:local
+  4. Replace lib/arm64-v8a/libbun.so in the APK and re-sign.
+
+------------------------------------------------------------------------
+4. Bundled Tunnel Client — fatedier/frp frpc v0.72.1 (Apache License 2.0)
+------------------------------------------------------------------------
+
+Binary:   lib/arm64-v8a/libfrpc.so (built from official fatedier/frp v0.72.1)
+Upstream: https://github.com/fatedier/frp (tag: v0.72.1)
+License:  Apache License 2.0 (https://github.com/fatedier/frp/blob/dev/LICENSE)
+
+Copyright 2016 fatedier, fatedier@gmail.com
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+
+Modification note: adds an Android-only build-tagged DNS resolver initializer
+(cmd/frpc/android_dns_init.go) so CGO_ENABLED=0 builds resolve server hostnames
+on Android devices without /etc/resolv.conf.
+
+------------------------------------------------------------------------
+5. UI Component & Design System — Mochi Compose / iOS (Apache License 2.0)
+------------------------------------------------------------------------
+
+- io.github.feice11:mochi-compose, mochi-ios, mochi-icons (Apache-2.0)
+  https://github.com/feice11/mochi-compose
+- io.github.kyant0:capsule (G2 continuous-corner shapes, Apache-2.0)
+- io.github.kyant0:backdrop (backdrop layer capture, Apache-2.0)
+- Lucide Icons artwork inside mochi-icons (ISC License, https://lucide.dev)
+- Jetpack / AndroidX, Compose, OkHttp, Coil, and Kotlinx libraries (Apache-2.0)
+- Brand icon assets in assets/brand-icons/ are sourced from upstream
+  yetone/magpie. All third-party AI brand names, logos, and trademarks
+  remain the property of their respective owners. This project is not
+  affiliated with or endorsed by any AI provider or upstream yetone/magpie.

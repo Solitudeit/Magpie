@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Magpie</string>
+    <string name="gateway_notification_channel_name">Magpie 网关服务</string>
+    <string name="gateway_notification_channel_description">显示 Magpie 本机与局域网 AI 模型路由网关运行状态</string>
+    <string name="gateway_notification_title">Magpie 网关运行中</string>
+    <string name="gateway_action_stop">停止服务</string>
+</resources>

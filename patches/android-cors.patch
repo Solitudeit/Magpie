@@ -1,0 +1,397 @@
+diff --git a/internal/gateway/cors.go b/internal/gateway/cors.go
+index 938ee3a2..723186f1 100644
+--- a/internal/gateway/cors.go
++++ b/internal/gateway/cors.go
+@@ -50,7 +50,7 @@ import (
+ func corsGuard(next http.Handler) http.Handler {
+ 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+ 		origin := r.Header.Get("Origin")
+-		app := appOrigin(origin)
++		app := appOrigin(origin) || (androidLocalCORS && local(r) && localLoopbackOrigin(origin))
+ 		if origin == "" || !app && !corsAllowed(origin) {
+ 			if foreignPage(r, origin) {
+ 				log.Printf("refused %s %s from the web page %s: not one listed in Settings", r.Method, r.URL.Path, origin)
+@@ -83,7 +83,7 @@ func corsGuard(next http.Handler) http.Handler {
+ 		h.Add("Access-Control-Expose-Headers", SessionHeader)
+ 		h.Add("Vary", "Origin")
+ 		if corsPreflight(r) {
+-			h.Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
++			h.Set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
+ 			if asked := corsHeaders(r.Header.Get("Access-Control-Request-Headers")); asked != "" {
+ 				h.Set("Access-Control-Allow-Headers", asked)
+ 			}
+@@ -91,7 +91,7 @@ func corsGuard(next http.Handler) http.Handler {
+ 			if r.Header.Get("Access-Control-Request-Private-Network") == "true" {
+ 				h.Set("Access-Control-Allow-Private-Network", "true")
+ 			}
+-			h.Set("Access-Control-Max-Age", "600")
++			h.Set("Access-Control-Max-Age", "86400")
+ 			w.WriteHeader(http.StatusNoContent)
+ 			return
+ 		}
+@@ -212,29 +212,49 @@ func hostPort(hp, scheme string) string {
+ 	return net.JoinHostPort(strings.Trim(hp, "[]"), port)
+ }
+ 
+-// appOrigins are the origins of desktop apps whose plugins call the
+-// gateway from the app's own window, under its CORS: Obsidian's
+-// (app://obsidian.md, the origin Copilot for Obsidian's docs give Ollama's
+-// OLLAMA_ORIGINS). No web page and no browser extension can send one, so
+-// a call that carries it is the app's, and is answered as the app's calls
+-// without an Origin are.
+-var appOrigins = []string{"app://obsidian.md"}
++// androidLocalCORS allows on-device WebView / browser clients running on
++// loopback (http(s)://localhost[:port], http(s)://127.0.0.1[:port], [::1])
++// to reach the loopback gateway out-of-the-box on Android while keeping
++// all foreign origins, Origin: null, and *.localhost subdomains refused.
++var androidLocalCORS = runtime.GOOS == "android"
++
++// localLoopbackOrigin reports whether origin is strictly a loopback http(s)
++// origin (localhost, 127.0.0.0/8, or ::1 — never a *.localhost subdomain).
++func localLoopbackOrigin(origin string) bool {
++	u, err := url.Parse(origin)
++	if err != nil || u.User != nil || (u.Path != "" && u.Path != "/") || u.RawQuery != "" || u.Fragment != "" {
++		return false
++	}
++	s := strings.ToLower(u.Scheme)
++	if s != "http" && s != "https" {
++		return false
++	}
++	host := strings.ToLower(u.Hostname())
++	if host == "localhost" {
++		return true
++	}
++	ip := net.ParseIP(host)
++	return ip != nil && ip.IsLoopback()
++}
++
++// appOrigins are the origins of native/WebView apps whose own windows call
++// the gateway under CORS: Obsidian, Capacitor (Chatbox), Ionic, and Tauri.
++// No public web page and no browser extension can send these schemes.
++var appOrigins = []string{
++	"app://obsidian.md",
++	"capacitor://localhost",
++	"ionic://localhost",
++	"tauri://localhost",
++}
+ 
+ // appOrigin: origin is one of appOrigins.
+ func appOrigin(origin string) bool {
+ 	return slices.Contains(appOrigins, strings.ToLower(strings.TrimRight(origin, "/")))
+ }
+ 
+-// corsAllowed: origin is one the user listed.
++// corsAllowed: origin is one the user listed (including loopback port wildcards).
+ func corsAllowed(origin string) bool {
+-	saved := settings.Shared().CORSOrigins
+-	if len(saved) == 0 {
+-		return false
+-	}
+-	// as saved from Settings, or as written into settings.json by hand
+-	list, _ := settings.CleanOrigins(saved)
+-	o, err := settings.CleanOrigins([]string{origin})
+-	return err == nil && len(o) == 1 && slices.Contains(list, o[0])
++	return settings.OriginMatches(settings.Shared().CORSOrigins, origin)
+ }
+ 
+ // corsPreflight: r is a browser's CORS preflight, an OPTIONS that
+diff --git a/internal/gateway/cors_test.go b/internal/gateway/cors_test.go
+index 05d34fd7..d1a39bc7 100644
+--- a/internal/gateway/cors_test.go
++++ b/internal/gateway/cors_test.go
+@@ -854,3 +854,129 @@ func TestCORSObsidian(t *testing.T) {
+ 		t.Error("a keyless call from the LAN reached the vendor")
+ 	}
+ }
++
++func TestAndroidLocalCORSZeroConfigAndSecurity(t *testing.T) {
++	fresh(t)
++	was := androidLocalCORS
++	androidLocalCORS = true
++	t.Cleanup(func() { androidLocalCORS = was })
++
++	var hits atomic.Int64
++	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
++		hits.Add(1)
++		w.Header().Set("Content-Type", "application/json")
++		io.WriteString(w, `{"choices":[{"message":{"role":"assistant","content":"ok"},"finish_reason":"stop"}],"usage":{"prompt_tokens":3,"completion_tokens":1}}`)
++	}))
++	defer up.Close()
++	if err := provider.Save(provider.Provider{ID: "plan", Name: "Plan", Key: "upstream-secret", Chat: up.URL + "/v1", Models: []string{"m1"}}); err != nil {
++		t.Fatal(err)
++	}
++	secret, err := access.Update("add-key", access.Change{Name: "Chatbox"})
++	if err != nil {
++		t.Fatal(err)
++	}
++	s := settings.Load()
++	s.LAN = true
++	s.CORSOrigins = []string{"https://web.chatboxai.app", "http://127.0.0.1:*"}
++	if err := settings.Save(s); err != nil {
++		t.Fatal(err)
++	}
++	srv := lanGuard(New().Handler())
++
++	do := func(remote, method, path, origin, key string, extra map[string]string) *httptest.ResponseRecorder {
++		t.Helper()
++		var body io.Reader
++		if method == "POST" {
++			body = strings.NewReader(chatReq)
++		}
++		r := httptest.NewRequest(method, path, body)
++		r.RemoteAddr = remote
++		r.Host = "127.0.0.1:3425"
++		if origin != "" {
++			r.Header.Set("Origin", origin)
++		}
++		if key != "" {
++			r.Header.Set("Authorization", "Bearer "+key)
++		}
++		for k, v := range extra {
++			r.Header.Set(k, v)
++		}
++		w := httptest.NewRecorder()
++		srv.ServeHTTP(w, r)
++		return w
++	}
++
++	pf := map[string]string{
++		"Access-Control-Request-Method":  "POST",
++		"Access-Control-Request-Headers": "content-type, x-api-key, anthropic-version",
++	}
++	const loop = "127.0.0.1:50123"
++	const lan = "192.168.1.9:50123"
++
++	// 1. Out-of-the-box local WebView / Chatbox origins on loopback (no manual whitelist or key required)
++	for _, o := range []string{
++		"http://127.0.0.1:8791",
++		"http://localhost",
++		"https://localhost",
++		"http://localhost:5173",
++		"http://[::1]:3000",
++		"capacitor://localhost",
++		"ionic://localhost",
++	} {
++		w := do(loop, "OPTIONS", "/v1/messages", o, "", pf)
++		if w.Code != http.StatusNoContent ||
++			w.Header().Get("Access-Control-Allow-Origin") != o ||
++			!strings.Contains(w.Header().Get("Access-Control-Allow-Methods"), "DELETE") ||
++			w.Header().Get("Access-Control-Allow-Headers") != "content-type, x-api-key, anthropic-version" ||
++			w.Header().Get("Access-Control-Max-Age") != "86400" ||
++			w.Header().Get("Vary") != "Origin" {
++			t.Fatalf("preflight %s: code=%d headers=%v", o, w.Code, w.Header())
++		}
++		// Normal POST succeeds and echoes exact Origin (never *)
++		w = do(loop, "POST", "/v1/chat/completions", o, "", map[string]string{"Content-Type": "application/json"})
++		if w.Code != http.StatusOK || w.Header().Get("Access-Control-Allow-Origin") != o || w.Header().Get("Vary") != "Origin" {
++			t.Fatalf("POST %s: code=%d headers=%v body=%s", o, w.Code, w.Header(), w.Body)
++		}
++		// Error responses (e.g. 404 unknown route) still include CORS headers
++		w = do(loop, "GET", "/v1/no-such-route", o, "", nil)
++		if w.Code != http.StatusNotFound || w.Header().Get("Access-Control-Allow-Origin") != o {
++			t.Fatalf("404 %s: code=%d headers=%v", o, w.Code, w.Header())
++		}
++	}
++
++	// 2. Security: external web pages, Origin: null, and *.localhost subdomains remain refused 403 without CORS headers
++	hitsBefore := hits.Load()
++	for _, bad := range []string{"https://evil.example", "http://192.168.1.9:3000", "null", "http://evil.localhost"} {
++		w := do(loop, "OPTIONS", "/v1/messages", bad, "", pf)
++		if w.Code != http.StatusForbidden || w.Header().Get("Access-Control-Allow-Origin") != "" {
++			t.Errorf("bad preflight %s: code=%d headers=%v", bad, w.Code, w.Header())
++		}
++		w = do(loop, "POST", "/v1/chat/completions", bad, "", map[string]string{"Content-Type": "text/plain"})
++		if w.Code != http.StatusForbidden || w.Header().Get("Access-Control-Allow-Origin") != "" {
++			t.Errorf("bad POST %s: code=%d headers=%v", bad, w.Code, w.Header())
++		}
++	}
++	if hits.Load() != hitsBefore {
++		t.Fatalf("blocked origins reached upstream %d times", hits.Load()-hitsBefore)
++	}
++
++	// 3. Explicitly whitelisted external site requires Gateway Key (401 without key, 200 with key)
++	if w := do(loop, "POST", "/v1/chat/completions", "https://web.chatboxai.app", "", nil); w.Code != http.StatusUnauthorized || w.Header().Get("Access-Control-Allow-Origin") != "https://web.chatboxai.app" {
++		t.Errorf("whitelisted site without key: %d %v", w.Code, w.Header())
++	}
++	if w := do(loop, "POST", "/v1/chat/completions", "https://web.chatboxai.app", secret, nil); w.Code != http.StatusOK || w.Header().Get("Access-Control-Allow-Origin") != "https://web.chatboxai.app" {
++		t.Errorf("whitelisted site with key: %d %v", w.Code, w.Header())
++	}
++
++	// 4. Remote LAN caller with http://127.0.0.1:9999 matches loopback wildcard in CORSOrigins,
++	// gets 204 on preflight, still requires Gateway Key on actual POST!
++	if w := do(lan, "OPTIONS", "/v1/messages", "http://127.0.0.1:9999", "", pf); w.Code != http.StatusNoContent || w.Header().Get("Access-Control-Allow-Origin") != "http://127.0.0.1:9999" {
++		t.Errorf("LAN preflight with loopback wildcard: %d %v", w.Code, w.Header())
++	}
++	if w := do(lan, "POST", "/v1/chat/completions", "http://127.0.0.1:9999", "", nil); w.Code != http.StatusUnauthorized {
++		t.Errorf("LAN keyless POST must be 401, got %d", w.Code)
++	}
++	if w := do(lan, "POST", "/v1/chat/completions", "http://127.0.0.1:9999", secret, nil); w.Code != http.StatusOK || w.Header().Get("Access-Control-Allow-Origin") != "http://127.0.0.1:9999" {
++		t.Errorf("LAN keyed POST with loopback wildcard: %d %v", w.Code, w.Header())
++	}
++}
+diff --git a/internal/gateway/localkey.go b/internal/gateway/localkey.go
+index db5725df..71d92138 100644
+--- a/internal/gateway/localkey.go
++++ b/internal/gateway/localkey.go
+@@ -286,6 +286,9 @@ func keylessHere(r *http.Request) bool {
+ 	if keyless(r) {
+ 		return true
+ 	}
++	if o := r.Header.Get("Origin"); corsPreflight(r) && (appOrigin(o) || (androidLocalCORS && localLoopbackOrigin(o))) {
++		return true
++	}
+ 	if r.Method == http.MethodGet || r.Method == http.MethodHead {
+ 		switch r.URL.Path {
+ 		case "/", "/v1", "/v1/":
+diff --git a/internal/settings/origins.go b/internal/settings/origins.go
+index 8e1a1acc..f1397649 100644
+--- a/internal/settings/origins.go
++++ b/internal/settings/origins.go
+@@ -36,6 +36,12 @@ func cleanOrigin(raw string) (string, error) {
+ 	if raw == "" {
+ 		return "", nil
+ 	}
++	if o, ok := localWebViewOrigin(raw); ok {
++		return o, nil
++	}
++	if o, ok := loopbackPortWildcard(raw); ok {
++		return o, nil
++	}
+ 	if strings.Contains(raw, "*") {
+ 		return "", fmt.Errorf("%q: name each origin; a wildcard would let every web page use magpie", raw)
+ 	}
+@@ -60,6 +66,65 @@ func cleanOrigin(raw string) (string, error) {
+ 	return u.Scheme + "://" + host, nil
+ }
+ 
++// localWebViewOrigins are mobile/desktop WebView app origins that only an
++// installed native app shell can send (never a public web page).
++var localWebViewOrigins = []string{
++	"capacitor://localhost",
++	"ionic://localhost",
++	"tauri://localhost",
++}
++
++func localWebViewOrigin(raw string) (string, bool) {
++	norm := strings.ToLower(strings.TrimSuffix(strings.TrimSpace(raw), "/"))
++	if slices.Contains(localWebViewOrigins, norm) {
++		return norm, true
++	}
++	return "", false
++}
++
++// loopbackPortWildcard accepts dynamic-port loopback origins only
++// (http(s)://localhost:*, http(s)://127.0.0.1:*, http(s)://[::1]:*).
++// Non-loopback wildcards remain rejected.
++func loopbackPortWildcard(raw string) (string, bool) {
++	norm := strings.ToLower(strings.TrimSuffix(strings.TrimSpace(raw), "/"))
++	switch norm {
++	case "http://localhost:*", "https://localhost:*",
++		"http://127.0.0.1:*", "https://127.0.0.1:*",
++		"http://[::1]:*", "https://[::1]:*":
++		return norm, true
++	default:
++		return "", false
++	}
++}
++
++// OriginMatches reports whether origin matches any entry in saved,
++// supporting exact origins as well as loopback dynamic-port entries
++// (e.g. http://127.0.0.1:* matching http://127.0.0.1:8791).
++func OriginMatches(saved []string, origin string) bool {
++	if len(saved) == 0 || strings.Contains(origin, "*") {
++		return false
++	}
++	list, _ := CleanOrigins(saved)
++	o, err := CleanOrigins([]string{origin})
++	if err != nil || len(o) != 1 {
++		return false
++	}
++	target := o[0]
++	if slices.Contains(list, target) {
++		return true
++	}
++	u, err := url.Parse(target)
++	if err != nil || (u.Scheme != "http" && u.Scheme != "https") {
++		return false
++	}
++	host := strings.ToLower(u.Hostname())
++	if strings.Contains(host, ":") {
++		host = "[" + host + "]"
++	}
++	wildcard := strings.ToLower(u.Scheme) + "://" + host + ":*"
++	return slices.Contains(list, wildcard)
++}
++
+ // extensionIDs is the host each browser's extension origin has, as it
+ // sends it in Origin for a fetch from the extension's own pages, popup or
+ // service worker (a content script's fetch carries the page's origin):
+diff --git a/internal/settings/origins_test.go b/internal/settings/origins_test.go
+index e928f7be..2935a532 100644
+--- a/internal/settings/origins_test.go
++++ b/internal/settings/origins_test.go
+@@ -68,3 +68,64 @@ func TestCleanExtensionOrigins(t *testing.T) {
+ 		}
+ 	}
+ }
++
++func TestAndroidWebViewAndLoopbackWildcardOrigins(t *testing.T) {
++	got, err := CleanOrigins([]string{
++		"CAPACITOR://LOCALHOST/",
++		"ionic://localhost",
++		"tauri://localhost/",
++		"http://127.0.0.1:*",
++		"HTTP://LOCALHOST:*/",
++		"https://[::1]:*",
++	})
++	if err != nil {
++		t.Fatal(err)
++	}
++	want := []string{
++		"capacitor://localhost",
++		"ionic://localhost",
++		"tauri://localhost",
++		"http://127.0.0.1:*",
++		"http://localhost:*",
++		"https://[::1]:*",
++	}
++	if strings.Join(got, " ") != strings.Join(want, " ") {
++		t.Fatalf("%v, want %v", got, want)
++	}
++	for _, bad := range []string{
++		"*",
++		"http://*:*",
++		"https://*.example.com",
++		"http://192.168.1.5:*",
++		"http://evil.localhost:*",
++		"capacitor://evil.example",
++	} {
++		if o, err := CleanOrigins([]string{bad}); err == nil {
++			t.Errorf("%q should be rejected, got %v", bad, o)
++		}
++	}
++
++	saved := []string{"http://127.0.0.1:*", "http://localhost:*", "capacitor://localhost"}
++	for _, okOrigin := range []string{
++		"http://127.0.0.1:8791",
++		"http://127.0.0.1",
++		"http://localhost:3000",
++		"http://localhost",
++		"capacitor://localhost",
++	} {
++		if !OriginMatches(saved, okOrigin) {
++			t.Errorf("expected OriginMatches(%v, %q) == true", saved, okOrigin)
++		}
++	}
++	for _, denyOrigin := range []string{
++		"https://127.0.0.1:8791",
++		"http://evil.localhost:8791",
++		"https://evil.example",
++		"http://127.0.0.1:*",
++		"null",
++	} {
++		if OriginMatches(saved, denyOrigin) {
++			t.Errorf("expected OriginMatches(%v, %q) == false", saved, denyOrigin)
++		}
++	}
++}

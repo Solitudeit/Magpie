@@ -1,0 +1,233 @@
+diff --git a/internal/catalog/catalog.go b/internal/catalog/catalog.go
+index 20a3f9b2..296b4cf8 100644
+--- a/internal/catalog/catalog.go
++++ b/internal/catalog/catalog.go
+@@ -2780,6 +2780,67 @@ func listedBy(providers []string, id string, providerOverrides bool) ([]string,
+ 	return nil, false
+ }
+ 
++// MatchKnownEfforts resolves official reasoning levels for an arbitrarily
++// wrapped or renamed model ID from any relay, aggregator, or plugin by
++// normalizing delimiters/namespaces and scanning token-bounded sub-spans
++// (longest match first) against the official maker catalogs.
++func MatchKnownEfforts(providers []string, raw string) ([]string, bool) {
++	b := strings.ToLower(strings.TrimSpace(bareID(raw)))
++	if b == "" {
++		return nil, false
++	}
++	if i := strings.IndexByte(b, '('); i > 0 {
++		b = strings.TrimSpace(b[:i])
++	}
++	if i := strings.IndexByte(b, '['); i > 0 {
++		b = strings.TrimSpace(b[:i])
++	}
++	if i := strings.IndexByte(b, ':'); i > 0 {
++		b = strings.TrimSpace(b[:i])
++	}
++	norm := strings.NewReplacer("_", "-", " ", "-").Replace(b)
++	for strings.Contains(norm, "--") {
++		norm = strings.ReplaceAll(norm, "--", "-")
++	}
++	norm = strings.Trim(norm, "-")
++	if norm == "" {
++		return nil, false
++	}
++	tryCandidate := func(cand string) ([]string, bool) {
++		if e, ok := ListedByBorrowed(providers, cand); ok && len(e) > 0 {
++			return e, true
++		}
++		if e := EffortsOf(cand); len(e) > 0 {
++			return e, true
++		}
++		if e, ok := KinEfforts(providers, cand); ok && len(e) > 0 {
++			return e, true
++		}
++		return nil, false
++	}
++	if e, ok := tryCandidate(norm); ok {
++		return e, true
++	}
++	tokens := strings.Split(norm, "-")
++	if len(tokens) < 2 {
++		return nil, false
++	}
++	// Try longest token-bounded sub-spans first so more specific models
++	// (e.g. "claude-opus-5-5") always beat shorter prefixes.
++	for span := len(tokens) - 1; span >= 2; span-- {
++		for start := 0; start+span <= len(tokens); start++ {
++			sub := strings.Join(tokens[start:start+span], "-")
++			if !strings.ContainsAny(sub, "0123456789") {
++				continue
++			}
++			if e, ok := tryCandidate(sub); ok {
++				return e, true
++			}
++		}
++	}
++	return nil, false
++}
++
+ // levelIndex is a provider's model keys by what listedBy looks them up
+ // by, each in key order: their id without a path or case (bare), and
+ // SameModel's spelling of it (same). listedBy, asked for every model's
+diff --git a/internal/gui/providers.go b/internal/gui/providers.go
+index c4498860..42f3aca6 100644
+--- a/internal/gui/providers.go
++++ b/internal/gui/providers.go
+@@ -2963,6 +2963,10 @@ func providerRoutes(mux *http.ServeMux, w Windows) {
+ 			// Efforts, for efforts: the reasoning levels it offers, none
+ 			// for all it has
+ 			Efforts []string `json:"efforts"`
++			// Reasonless, for reasonless: disable all reasoning levels for one model
++			Reasonless bool `json:"reasonless"`
++			// Same, for same: link one model to an official catalog model ID
++			Same string `json:"same"`
+ 			// Images, for images: whether the model takes images. Nil
+ 			// gives the vendor's answer back.
+ 			Images *bool `json:"images"`
+@@ -4106,6 +4110,17 @@ func providerRoutes(mux *http.ServeMux, w Windows) {
+ 				fail(rw, err)
+ 				return
+ 			}
++		case "reasonless":
++			if err := provider.SetModelReasonless(in.ID+"/"+req.Model, req.Reasonless); err != nil {
++				fail(rw, err)
++				return
++			}
++		case "same":
++			same := req.Same
++			if err := provider.SetModelPrefs(in.ID, map[string]provider.ModelPref{req.Model: {Same: &same}}); err != nil {
++				fail(rw, err)
++				return
++			}
+ 		case "images":
+ 			if err := provider.SetModelImage(in.ID+"/"+req.Model, req.Images); err != nil {
+ 				fail(rw, err)
+diff --git a/internal/provider/models.go b/internal/provider/models.go
+index 6eb1d500..3afe8e0b 100644
+--- a/internal/provider/models.go
++++ b/internal/provider/models.go
+@@ -2997,7 +2997,10 @@ func (p Provider) Levelless(model string) bool {
+ // model thinks and lists its family with levels (catalog's levels: a model
+ // just added, gpt-6.1-sol).
+ func effortsOf(m catalog.Model) []string {
+-	if len(m.Efforts) > 0 || m.Provider != "" {
++	if len(m.Efforts) > 0 {
++		return m.Efforts
++	}
++	if m.Provider != "" && slices.Contains(makerCatalogs(), m.Provider) {
+ 		return m.Efforts
+ 	}
+ 	return borrowedEfforts(m.ID)
+@@ -3063,6 +3066,9 @@ func borrowedEffortsNow(id string) []string {
+ 	if base := catalog.TrimDated(id); base != id && base != "" {
+ 		return borrowedEffortsNow(base)
+ 	}
++	if e, ok := catalog.MatchKnownEfforts(makerCatalogs(), id); ok && len(e) > 0 {
++		return e
++	}
+ 	return nil
+ }
+ 
+diff --git a/internal/provider/reasoning_universal_test.go b/internal/provider/reasoning_universal_test.go
+new file mode 100644
+index 00000000..96537931
+--- /dev/null
++++ b/internal/provider/reasoning_universal_test.go
+@@ -0,0 +1,96 @@
++package provider
++
++import (
++	"os"
++	"path/filepath"
++	"slices"
++	"testing"
++
++	"github.com/yetone/magpie/internal/catalog"
++)
++
++func TestUniversalOfficialReasoningEffortsFallback(t *testing.T) {
++	home := t.TempDir()
++	t.Setenv("HOME", home)
++	t.Setenv("USERPROFILE", home)
++	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, ".config"))
++	t.Setenv("XDG_CACHE_HOME", filepath.Join(home, ".cache"))
++
++	if err := os.MkdirAll(filepath.Dir(catalog.CachePath()), 0o755); err != nil {
++		t.Fatal(err)
++	}
++	sample := `{
++	  "anthropic": {
++	    "id": "anthropic",
++	    "models": {
++	      "claude-opus-5-5": {
++	        "id": "claude-opus-5-5",
++	        "reasoning": true,
++	        "reasoning_options": [{"type": "effort", "values": ["low", "medium", "high", "xhigh", "max"]}]
++	      }
++	    }
++	  },
++	  "openai": {
++	    "id": "openai",
++	    "models": {
++	      "gpt-6-astra": {
++	        "id": "gpt-6-astra",
++	        "reasoning": true,
++	        "reasoning_options": [{"type": "effort", "values": ["none", "low", "medium", "high", "xhigh", "max"]}]
++	      },
++	      "gpt-plain-4": {
++	        "id": "gpt-plain-4",
++	        "reasoning": false
++	      }
++	    }
++	  },
++	  "deepseek": {
++	    "id": "deepseek",
++	    "models": {
++	      "deepseek-v4-flash": {
++	        "id": "deepseek-v4-flash",
++	        "reasoning": true,
++	        "reasoning_options": [{"type": "effort", "values": ["low", "high", "max"]}]
++	      }
++	    }
++	  }
++	}`
++	if err := os.WriteFile(catalog.CachePath(), []byte(sample), 0o644); err != nil {
++		t.Fatal(err)
++	}
++	catalog.Reset()
++	t.Cleanup(catalog.Reset)
++
++	// 1. Non-maker provider listing empty Efforts still borrows official maker's full levels
++	got := effortsOf(catalog.Model{ID: "claude-opus-5-5", Provider: "custom-cloud-aggregator"})
++	wantClaude := []string{"low", "medium", "high", "xhigh", "max"}
++	if !slices.Equal(got, wantClaude) {
++		t.Fatalf("non-maker claude-opus-5-5 = %v, want %v", got, wantClaude)
++	}
++
++	// 2. Arbitrary relay prefixes, underscores, namespaces, and suffixes resolve official levels
++	cases := []struct {
++		id   string
++		want []string
++	}{
++		{"vip_claude_opus_5_5_pro", wantClaude},
++		{"pro/anthropic/Claude-Opus-5.5-vip", wantClaude},
++		{"channel-gpt_6_astra_fast", []string{"none", "low", "medium", "high", "xhigh", "max"}},
++		{"relay/deepseek-ai/DeepSeek-V4-Flash-free", []string{"low", "high", "max"}},
++		{"custom-gpt-6.1-astra-preview", []string{"none", "low", "medium", "high", "xhigh", "max"}},
++	}
++	for _, tc := range cases {
++		got := effortsOf(catalog.Model{ID: tc.id, Provider: "thirdparty"})
++		if !slices.Equal(got, tc.want) {
++			t.Errorf("effortsOf(%q) = %v, want %v", tc.id, got, tc.want)
++		}
++	}
++
++	// 3. Official maker's non-thinking model stays empty; unknown model stays empty
++	if got := effortsOf(catalog.Model{ID: "gpt-plain-4", Provider: "openai"}); len(got) != 0 {
++		t.Errorf("maker non-thinking model should stay empty, got %v", got)
++	}
++	if got := effortsOf(catalog.Model{ID: "totally-unknown-model-x", Provider: "thirdparty"}); len(got) != 0 {
++		t.Errorf("unknown model should stay empty, got %v", got)
++	}
++}
