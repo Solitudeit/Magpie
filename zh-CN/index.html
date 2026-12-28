@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Magpie for Android — 本机 AI 路由网关</title>
-  <meta name="description" content="Magpie for Android 是基于开源 Magpie 核心与 Bun 插件引擎的 Android 本机 AI 路由网关，提供多账号 OAuth 登录、单账号额度上限、首字超时切换与条件分流。请求由手机直接发往各平台官方接口。">
+  <meta name="description" content="把开源 Magpie 核心、Bun 插件环境和 frpc 打包进一个 Android App，手机本机或同 Wi-Fi 电脑都能共用同一个 AI 接口，凭证只留在手机里。">
   <meta name="theme-color" content="#0A0A0D">
   <meta name="color-scheme" content="dark light">
   <link rel="canonical" href="https://magpie.zlfrp.top/zh-CN/">
@@ -146,9 +146,9 @@
             <span class="hero-badge">Mochi iOS 26 液态玻璃</span>
           </div>
 
-          <h1 class="hero-title">在你的 Android 手机上<br>运行本机的<br>AI 路由网关</h1>
+          <h1 class="hero-title">在 Android 手机上<br>自己跑一个<br>本地 AI 网关</h1>
 
-          <p class="hero-lead">基于开源 Magpie 核心与 Bun 插件引擎，采用 Mochi iOS 26/27 液态玻璃原生界面，提供多账号 OAuth 登录、官方思考档位、内置 FRPC 异地访问与条件分流。请求由手机直接发往各平台官方接口，不经过第三方服务器。</p>
+          <p class="hero-lead">把开源的 Magpie 核心、Bun 插件环境和 frpc 一起打包进 Android App 里。登好各家 AI 账号后，手机本机、同 Wi-Fi 电脑甚至异地设备都能共用同一个接口，所有密钥只留在手机里，直接连官方接口。</p>
 
           <div class="hero-ctas">
             <a class="btn btn-primary btn-lg" data-apk-link href="https://github.com/Solitudeit/Magpie/releases/download/v0.9.1/Magpie_v0.9.1-debug.apk" download hidden>
@@ -839,57 +839,57 @@
     <section class="section section--tint" id="features">
       <div class="wrap">
         <div class="section-head reveal">
-          <span class="eyebrow">核心能力</span>
-          <h2>为长时间运行的 Agent 设计</h2>
-          <p class="section-lead">多账号调度、首字超时切换与条件分流，集中在同一个本机端点。</p>
+          <span class="eyebrow">日常功能</span>
+          <h2>平时写代码会用到的，基本都放进去了</h2>
+          <p class="section-lead">多账号怎么切、卡住怎么办、思考档位生没生效、出门在外怎么连，在手机里一次调好就行。</p>
         </div>
 
         <div class="bento">
           <article class="bento-card glass-surface bento-a reveal" id="routing">
             <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="16" r="3"/><path d="M11 8h3a2 2 0 0 1 2 2v3"/></svg></span>
             <div>
-              <h3>多账号分配与额度控制</h3>
-              <p>同平台可登录多个账号，并设置各账号的额度使用方式。</p>
+              <h3>一个平台登多个号，额度自己排</h3>
+              <p>同平台可以挂好几个账号，想先把主账号用完、平均分摊，还是留着备用都能直接选。</p>
             </div>
             <div class="strategy-block">
               <div class="chip-row" role="group" aria-label="分配模式">
-                <button type="button" class="chip on" data-strategy="primary" data-desc="主账号额度还有剩余时，请求优先发往主账号；用完后切换备用账号。">优先用主账号</button>
-                <button type="button" class="chip" data-strategy="fastest" data-desc="按各账号下次重置时间排序，优先使用最快恢复的额度。">最快重置</button>
-                <button type="button" class="chip" data-strategy="drain" data-desc="先把单个账号的额度用完，再切换下一个，减少来回切换。">用完再切</button>
-                <button type="button" class="chip" data-strategy="roundrobin" data-desc="按顺序轮流分配请求，让多个账号平均分摊。">轮询</button>
-                <button type="button" class="chip" data-strategy="balance" data-desc="比较各账号剩余额度，优先发往剩余最多的账号。">余额优先</button>
-                <button type="button" class="chip" data-strategy="weighted" data-desc="按自定义权重分配请求。">权重</button>
+                <button type="button" class="chip on" data-strategy="primary" data-desc="主账号还有额度时就先走主账号，用完再自动切到备用号。">优先用主账号</button>
+                <button type="button" class="chip" data-strategy="fastest" data-desc="看哪个号最快重置就先用哪个，避免快过期的额度浪费掉。">最快重置</button>
+                <button type="button" class="chip" data-strategy="drain" data-desc="盯着一个账号用到见底再换下一个，不用来回跳。">用完再切</button>
+                <button type="button" class="chip" data-strategy="roundrobin" data-desc="每次请求轮流走不同账号，把用量平均摊开。">轮询</button>
+                <button type="button" class="chip" data-strategy="balance" data-desc="哪个账号剩得最多就先发给哪个。">余额优先</button>
+                <button type="button" class="chip" data-strategy="weighted" data-desc="照自己填的比例分配，主力号多跑、副号少跑。">权重</button>
               </div>
-              <p class="strategy-note" id="strategyNote" aria-live="polite">主账号额度还有剩余时，请求优先发往主账号；用完后切换备用账号。</p>
+              <p class="strategy-note" id="strategyNote" aria-live="polite">主账号还有额度时就先走主账号，用完再自动切到备用号。</p>
             </div>
             <div class="tag-row" aria-label="可调参数">
-              <span class="tag">上限 80%</span>
+              <span class="tag">单号上限 80%</span>
               <span class="tag">并发 3</span>
               <span class="tag">权重 ×3</span>
-              <span class="tag">达到上限前复查</span>
-              <span class="tag">全部账号达到上限也不退避</span>
+              <span class="tag">触顶前复查</span>
+              <span class="tag">全号触顶不退避</span>
             </div>
           </article>
 
           <article class="bento-card glass-surface bento-b reveal">
             <span class="card-icon card-icon--amber" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg></span>
             <div>
-              <h3>首字超时秒切 &amp; 排队缓冲</h3>
-              <p>上游在设定时间内没有返回首字时切换备用模型；忙碌时先排队，不直接向 Agent 返回 429。</p>
+              <h3>上游卡住就自动换，不让 Agent 白等</h3>
+              <p>超过设定秒数还没吐出第一个字，就马上切给备用模型；遇到忙碌先排队缓冲，不会动不动抛 429 中断对话。</p>
             </div>
             <ol class="timeline">
               <li class="tl-item">
                 <i class="tl-dot" aria-hidden="true"></i>
                 <div>
-                  <b>上游 A · 无首字响应</b>
-                  <span>等待 <span class="mono">15.0s</span> 后触发熔断</span>
+                  <b>上游 A · 卡住没响应</b>
+                  <span>等满 <span class="mono">15.0s</span> 自动切断</span>
                 </div>
               </li>
               <li class="tl-item">
                 <i class="tl-dot sage" aria-hidden="true"></i>
                 <div>
-                  <b>上游 B · 接管请求</b>
-                  <span><span class="mono">1.2s</span> 返回首字，流式输出持续</span>
+                  <b>上游 B · 马上接手</b>
+                  <span><span class="mono">1.2s</span> 返回首字，流式不断线</span>
                 </div>
               </li>
             </ol>
@@ -908,21 +908,21 @@
           <article class="bento-card glass-surface bento-c reveal">
             <span class="card-icon card-icon--indigo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h6l2 3h8M4 12h4l2 3h10M4 18h8l2-3h6"/></svg></span>
             <div>
-              <h3>官方思考档位 &amp; 条件分流</h3>
-              <p>跨平台自动补齐官方思考档位并支持单模型实测；Agent 只需填 <code>group/daily</code> 即可自动分流。</p>
+              <h3>思考档位能直接实测，一个分组自动分流</h3>
+              <p>拉下来的模型自动补齐官方思考档位，点一下就能测有没有真出推理 Token；客户端只要填 <code>group/daily</code> 就行。</p>
             </div>
             <div class="effort-demo">
               <div class="mochi-seg effort-seg" role="group" aria-label="思考档位预览">
-                <button type="button" data-effort="off" aria-pressed="false" data-effort-desc="关闭思考链，极速响应日常对话与翻译任务。">off</button>
-                <button type="button" data-effort="low" aria-pressed="false" data-effort-desc="轻量推理预算，平衡首字延迟与常规代码补全。">low</button>
-                <button type="button" data-effort="medium" aria-pressed="false" data-effort-desc="标准深度推理，适合多文件修改与日常 Agent 任务。">med</button>
-                <button type="button" class="on" data-effort="high" aria-pressed="true" data-effort-desc="高思考深度：自动路由至旗舰推理模型并开启完整思考链。">high</button>
-                <button type="button" data-effort="max" aria-pressed="false" data-effort-desc="极限推理档位，专攻复杂架构排查与长程调试。">max</button>
+                <button type="button" data-effort="off" aria-pressed="false" data-effort-desc="不开思考，问小问题或翻译回得最快。">off</button>
+                <button type="button" data-effort="low" aria-pressed="false" data-effort-desc="轻度思考，简单补全和改小字够用，也不太拖慢速度。">low</button>
+                <button type="button" data-effort="medium" aria-pressed="false" data-effort-desc="平时写功能和改多文件比较顺手的默认档位。">med</button>
+                <button type="button" class="on" data-effort="high" aria-pressed="true" data-effort-desc="遇到复杂逻辑或排查问题时，自动走旗舰模型并开深思考。">high</button>
+                <button type="button" data-effort="max" aria-pressed="false" data-effort-desc="开到最高档位，真碰到难搞的 Bug 再上。">max</button>
               </div>
-              <div class="effort-status" id="effortStatus" aria-live="polite">高思考深度：自动路由至旗舰推理模型并开启完整思考链。</div>
+              <div class="effort-status" id="effortStatus" aria-live="polite">遇到复杂逻辑或排查问题时，自动走旗舰模型并开深思考。</div>
             </div>
             <ul class="rule-list">
-              <li class="rule"><span>含图片请求</span><i aria-hidden="true">→</i><code>gemini/pro</code></li>
+              <li class="rule"><span>带图片的请求</span><i aria-hidden="true">→</i><code>gemini/pro</code></li>
               <li class="rule"><span>上下文 ≥ 64K</span><i aria-hidden="true">→</i><code>长文本模型</code></li>
               <li class="rule"><span>高思考请求</span><i aria-hidden="true">→</i><code>旗舰推理模型</code></li>
             </ul>
@@ -931,24 +931,24 @@
           <article class="bento-card glass-surface bento-d reveal">
             <span class="card-icon card-icon--sage" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 10h8M8 14h5"/></svg></span>
             <div>
-              <h3>内置 FRPC 异地访问 · Bun 插件 · 本地 CORS</h3>
-              <p>免另装软件即可通过内嵌 <code>frpc v0.72.1</code> 异地安全访问手机网关；内置 Bun 1.4.2 运行时与本地安全 CORS，Chatbox / WebView 开箱即连。</p>
+              <h3>自带 frpc、Bun 插件和本地 CORS</h3>
+              <p>不用另外装 Termux 或自己起 frp，填好 <code>frpc.toml</code> 就能从外面连回手机网关；内置 Bun 1.4.2 跑社区插件，Chatbox 或本地网页也能直接连。</p>
             </div>
             <div class="mini-steps">
               <div class="mini-step">
                 <span class="step-num">FRPC</span>
-                <b>异地隧道内置</b>
-                <span>自填 frpc.toml、HTTPS 本地证书与一键回环密钥防护。</span>
+                <b>出门也能连</b>
+                <span>直接编辑 frpc.toml、读取本地 HTTPS 证书，顺手一键锁上回环密钥。</span>
               </div>
               <div class="mini-step">
                 <span class="step-num">BUN</span>
                 <b>80+ 社区插件</b>
-                <span>支持多账号隔离、剪贴板回调与免拍照外语双路翻译。</span>
+                <span>同平台多账号分开存、剪贴板自动读回调，外语插件也能一键翻译介绍。</span>
               </div>
               <div class="mini-step">
                 <span class="step-num">CORS</span>
-                <b>浏览器直连</b>
-                <span>原生应答本地预检与响应头，拦截外部网站未授权访问。</span>
+                <b>网页与 Chatbox 直连</b>
+                <span>本机请求正常放行，陌生外部网站依然挡在外面。</span>
               </div>
             </div>
             <div class="auth-badges" aria-label="登录方式">
@@ -968,8 +968,8 @@
       <div class="wrap">
         <div class="section-head reveal">
           <span class="eyebrow">快速接入</span>
-          <h2>接入本机或局域网的 Agent</h2>
-          <p class="section-lead">把 Magpie 接给本机或同一 Wi-Fi 下的开发工具。选好客户端与网络模式后，复制配置即可使用。</p>
+          <h2>接上你常用的工具</h2>
+          <p class="section-lead">不管是手机本机还是同一个 Wi-Fi 下的电脑，选好客户端复制配置贴进去就能跑。</p>
         </div>
 
         <div class="connect-card glass-surface reveal">
@@ -1020,9 +1020,9 @@
     <section class="section section--tint" id="security">
       <div class="wrap">
         <div class="section-head reveal">
-          <span class="eyebrow">本机优先</span>
-          <h2>凭证保存在手机本机</h2>
-          <p class="section-lead">请求由手机直接发往各平台官方接口，不经过第三方服务器。</p>
+          <span class="eyebrow">本地运行</span>
+          <h2>账号和密钥只留在手机里</h2>
+          <p class="section-lead">没有中转服务器，也不上传日志。手机直接往各家官方接口发请求，开局域网或 frpc 穿透时记得配独立的 Caller Key。</p>
         </div>
 
         <div class="arch glass-surface reveal">
@@ -1077,9 +1077,9 @@
     <section class="section" id="keepalive">
       <div class="wrap">
         <div class="section-head reveal">
-          <span class="eyebrow">常驻保活</span>
-          <h2>协助网关在 Android 上维持后台连接</h2>
-          <p class="section-lead">各家 ROM 的后台策略不同。App 内置下列保活机制，以下整理常见的系统设置。</p>
+          <span class="eyebrow">后台保活</span>
+          <h2>别让系统在后台把网关杀掉</h2>
+          <p class="section-lead">各家 Android 系统杀后台都很凶。App 里先加了四层守护，再顺手把下面几项电池设置打开，挂一整天会稳很多。</p>
         </div>
 
         <div class="keep-grid">
@@ -1151,9 +1151,9 @@
     <section class="section section--tint" id="download">
       <div class="wrap">
         <div class="section-head reveal">
-          <span class="eyebrow">下载中心</span>
-          <h2>获取最新版本</h2>
-          <p class="section-lead">APK 直接下载，附 SHA-256 校验码。无需注册账号。</p>
+          <span class="eyebrow">下载安装</span>
+          <h2>下最新 APK 直接装</h2>
+          <p class="section-lead">免登录直接下载，下面附了 SHA-256 校验码；想自己从头编译也可以直接看 GitHub 源码。</p>
         </div>
 
         <div class="download-card glass-surface reveal">
@@ -1263,82 +1263,82 @@
       <div class="wrap">
         <div class="section-head reveal">
           <span class="eyebrow">常见问题</span>
-          <h2>开始之前，你可能想问</h2>
+          <h2>几个常被问到的事</h2>
         </div>
 
         <div class="faq-list glass-surface reveal">
           <div class="faq-item">
             <button class="faq-q" type="button" aria-expanded="false">
-              <span>Magpie Android 和原版桌面端 Magpie 是什么关系？</span>
+              <span>这和电脑版原版 Magpie 是什么关系？</span>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
             </button>
-           <div class="faq-a"><div><p>Magpie for Android 以开源 <code>yetone/magpie</code> 核心为基础，实现 Android 应用，加入多账号管理、单账号额度上限、路由与本机界面。本 App 由独立开发者维护，并非上游官方发行版。</p></div></div>
+           <div class="faq-a"><div><p>核心用的是开源的 <code>yetone/magpie</code>，Android 壳层、多账号界面、frpc 集成和移动端适配是独立写的，不是上游官方出品。</p></div></div>
          </div>
           <div class="faq-item">
             <button class="faq-q" type="button" aria-expanded="false">
-              <span>这个 App 的授权与来源是什么？</span>
+              <span>开源协议怎么分的？代码在哪里？</span>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
             </button>
             <div class="faq-a"><div>
-              <p>本项目已全面开源，APK 包含五层兼容授权组件：Android 壳层（<code>com.magpie.android</code>）采用 GNU GPL-3.0，完整源代码与构建脚本托管于 <a data-repo-link href="https://github.com/Solitudeit/Magpie" target="_blank" rel="noopener">Solitudeit/Magpie</a>；上游核心 <code>yetone/magpie</code>（含本地 CORS 与官方思考档位补丁）采用 MIT License；内置 <code>fatedier/frp</code>（<code>frpc v0.72.1</code>）与 Mochi Compose / iOS / Icons 采用 Apache-2.0（Lucide 图标采用 ISC）；第三方组件清单见 APK 内 <code>assets/THIRD_PARTY_NOTICES</code>。</p>
-              <p>内建的 Bun 插件引擎（<code>libbun.so</code>，Bun 1.4.2）采用 MIT，静态链接 JavaScriptCore 与 WebKit（LGPL-2.1）。源码：<a href="https://github.com/oven-sh/bun" target="_blank" rel="noopener">oven-sh/bun</a>（tag <code>bun-v1.4.2</code>）、<a href="https://github.com/oven-sh/webkit" target="_blank" rel="noopener">oven-sh/webkit</a>。</p>
+              <p>Android 端已经全部开源，采用 GNU GPL-3.0，代码和构建脚本都在 <a data-repo-link href="https://github.com/Solitudeit/Magpie" target="_blank" rel="noopener">Solitudeit/Magpie</a>。打包进去的组件各自保持原协议：<code>yetone/magpie</code> 核心是 MIT，<code>frpc v0.72.1</code> 和 Mochi Compose UI 是 Apache-2.0（Lucide 图标是 ISC），完整清单在 APK 里的 <code>assets/THIRD_PARTY_NOTICES</code>。</p>
+              <p>内置的 Bun 1.4.2（<code>libbun.so</code>）本身是 MIT，里面静态链接的 JavaScriptCore / WebKit 是 LGPL-2.1，对应源码在 <a href="https://github.com/oven-sh/bun" target="_blank" rel="noopener">oven-sh/bun</a>（tag <code>bun-v1.4.2</code>）和 <a href="https://github.com/oven-sh/webkit" target="_blank" rel="noopener">oven-sh/webkit</a>。</p>
             </div></div>
           </div>
           <div class="faq-item">
             <button class="faq-q" type="button" aria-expanded="false">
-              <span>下载时出现“无法访问此页面”或连接被重置？</span>
+              <span>点下载打不开或者连接被重置怎么办？</span>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
             </button>
-            <div class="faq-a"><div><p>GitHub 发行版在部分地区可能无法直接下载。请改用首页或下载中心的“镜像加速”按钮；某个镜像没有反应就换另一个。镜像由第三方提供，下载后请核对 SHA-256 校验码，与官网显示一致再安装。</p></div></div>
+            <div class="faq-a"><div><p>GitHub Releases 在部分网络环境不太好直连，可以直接点首页或下载区底下的镜像站，一个慢就换下一个。下完记得核对一下上面的 SHA-256，确定没被改过再装。</p></div></div>
           </div>
           <div class="faq-item">
             <button class="faq-q" type="button" aria-expanded="false">
-              <span>为什么 APK 体积约 129 MB？</span>
+              <span>怎么一个 APK 会有 129 MB 这么大？</span>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
             </button>
-            <div class="faq-a"><div><p>安装包内置 arm64 Go 网关核心（<code>libmagpie.so</code>）、原生 Bun 插件引擎（<code>libbun.so</code>）、<code>frpc</code> 异地隧道客户端（<code>libfrpc.so</code>）与完整品牌图标，开箱即用，不需要额外安装 Termux 或外部运行环境。</p></div></div>
+            <div class="faq-a"><div><p>里面直接塞了 arm64 的 Go 网关核心（<code>libmagpie.so</code>）、原生 Bun 运行时（<code>libbun.so</code>）、<code>frpc</code> 客户端（<code>libfrpc.so</code>）和一整套品牌图标。体积是大了点，但装完就能直接用，省得再去折腾 Termux 或外部环境。</p></div></div>
           </div>
           <div class="faq-item">
             <button class="faq-q" type="button" aria-expanded="false">
-              <span>设为主账号后为什么有时还是会扣另一个账号的额度？</span>
+              <span>明明设了主账号，为什么还会扣到另一个号的额度？</span>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
             </button>
-            <div class="faq-a"><div><p>平台分配模式的默认值是“最快重置优先”。请到“平台” → 该平台 → “管理账号” → “分配模式”，切换为“优先用主账号”，并确认主账号已置顶。</p></div></div>
+            <div class="faq-a"><div><p>各平台默认走的是“最快重置优先”。进“平台” → 点该平台 → “管理账号” → 把分配模式切到“优先用主账号”，顺便确认主账号置顶了就行。</p></div></div>
           </div>
           <div class="faq-item">
             <button class="faq-q" type="button" aria-expanded="false">
-              <span>支持哪些 Agent 客户端？能否让同 Wi-Fi 的电脑连接？</span>
+              <span>哪些客户端能连？电脑跟手机在同一个 Wi-Fi 怎么用？</span>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
             </button>
-            <div class="faq-a"><div><p>一般支持 OpenAI / Anthropic 兼容端点的客户端都可以使用，例如 Claude Code、Codex CLI、OpenCode、Cherry Studio、ChatBox。开启“局域网共享”并设置 Caller Key 后，同一 Wi-Fi 下的电脑可通过手机 IP 连接。</p></div></div>
+            <div class="faq-a"><div><p>只要能填自定义 OpenAI 或 Anthropic Base URL 的基本都行，比如 Claude Code、Codex CLI、OpenCode、Cherry Studio、Chatbox。在 App 里切到“局域网”模式并配一组 Caller Key，电脑直接填手机局域网 IP 就能连；出门在外也能靠内置 frpc 连回去。</p></div></div>
           </div>
           <div class="faq-item">
             <button class="faq-q" type="button" aria-expanded="false">
-              <span>为什么某些平台签到会提示“需要图形验证码”？</span>
+              <span>有些平台签到弹“需要图形验证码”能解吗？</span>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
             </button>
-            <div class="faq-a"><div><p>遇到图形验证码时，需要前往该平台的官方页面手动完成验证；其余签到流程仍会正常执行。</p></div></div>
+            <div class="faq-a"><div><p>碰到图形验证码没办法帮你自动过，那一步还是得去对应平台的官方 App 或网页手动点一下；其他不需要验证码的平台会照常签到。</p></div></div>
           </div>
           <div class="faq-item">
             <button class="faq-q" type="button" aria-expanded="false">
-              <span>我的 OAuth Token 与 API Key 会被上传吗？</span>
+              <span>登录后的 Token 和 API Key 会传到别的地方吗？</span>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
             </button>
-            <div class="faq-a"><div><p>凭证与请求日志保存在手机本机的应用沙盒中。开启局域网共享时，需设置独立的 Caller Key，并可设置 IP 白名单与敏感词脱敏。</p></div></div>
+            <div class="faq-a"><div><p>不会，凭证和日志都在手机本地沙盒里，代码也开源了可以直接看。如果开了局域网共享或 frpc 穿透，建议一定要设独立的 Caller Key 并配好 IP 白名单。</p></div></div>
           </div>
           <div class="faq-item">
             <button class="faq-q" type="button" aria-expanded="false">
-              <span>使用本软件是否保证安全、稳定或不会触发账号风控？</span>
+              <span>用起来保证完全安全、不封号吗？</span>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
             </button>
-            <div class="faq-a"><div><p>不保证。Magpie for Android 按“现状”（AS-IS）提供；第三方平台的接口变动、系统后台限制、设备安全与平台风控政策，都不在本项目控制范围内。安装前请仔细阅读下载区的<a href="#disclaimer">使用须知与免责声明</a>，并自行评估风险。</p></div></div>
+            <div class="faq-a"><div><p>不保证。这套工具按“现状”免费开源，第三方平台的接口变动、限流或风控规则随时可能改，安装前先看一眼上面的<a href="#disclaimer">使用须知与免责声明</a>，自己评估完再决定要不要用。</p></div></div>
           </div>
           <div class="faq-item">
             <button class="faq-q" type="button" aria-expanded="false">
-              <span>App 和官网支持哪些语言？</span>
+              <span>App 和官网都有简体和繁体吗？</span>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
             </button>
-            <div class="faq-a"><div><p>新版 App 首次支持官方简体中文，同时提供繁体中文（台湾用语）界面。官网也提供<a href="../">繁体</a>与<a href="./">简体</a>两套独立页面，各自采用当地惯用词汇与标点，页首可随时切换。</p></div></div>
+            <div class="faq-a"><div><p>都有。App 里可以直接选简体、繁体或跟随系统；官网也分了<a href="../">繁体</a>和<a href="./">简体</a>两套页面，点右上角按钮随时切。</p></div></div>
           </div>
         </div>
       </div>
@@ -1354,8 +1354,8 @@
             <span class="brand-name">Magpie</span>
             <span class="brand-tag">Android</span>
           </a>
-          <p>本机优先的 Android AI 路由网关。</p>
-          <p class="footer-thanks">开源致谢 <a data-upstream-link href="https://github.com/yetone/magpie" target="_blank" rel="noopener">yetone/magpie</a></p>
+          <p>装在手机里的开源本地 AI 网关（GPL-3.0）。</p>
+          <p class="footer-thanks">感谢上游 <a data-upstream-link href="https://github.com/yetone/magpie" target="_blank" rel="noopener">yetone/magpie</a></p>
         </div>
         <div class="footer-col">
           <h4>产品</h4>
