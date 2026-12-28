@@ -193,37 +193,33 @@
         <!-- 交互式手机仿真器 -->
         <div class="hero-visual">
           <div class="hero-halo" aria-hidden="true"></div>
-          <div class="phone" aria-label="Magpie App 交互预览">
-            <span class="phone-key phone-key--action" aria-hidden="true"></span>
-            <span class="phone-key phone-key--volup" aria-hidden="true"></span>
-            <span class="phone-key phone-key--voldn" aria-hidden="true"></span>
+          <div class="phone" aria-label="Magpie for Android 真机界面预览">
+            <span class="phone-key phone-key--vol" aria-hidden="true"></span>
             <span class="phone-key phone-key--power" aria-hidden="true"></span>
 
             <div class="phone-screen">
+              <!-- Android Status Bar + Punch-Hole Camera -->
               <div class="p-status" aria-hidden="true">
-                <span>09:41</span>
-                <span class="p-island">
-                  <span class="p-island-dot" id="pIslandDot"></span>
-                  <span class="p-island-cam"></span>
-                </span>
+                <span>15:30</span>
+                <span class="p-punch"></span>
                 <span class="p-status-r">
-                  <svg viewBox="0 0 16 12" width="14" height="11"><path d="M1 11V8M5 11V5M9 11V3M13 11V1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                  <svg viewBox="0 0 18 14" width="13" height="11"><path d="M2 5.5a11 11 0 0 1 14 0M5 8.5a7 7 0 0 1 8 0M8.2 11.5h1.6"/></svg>
                   <span>5G</span>
                   <span class="p-batt">86</span>
                 </span>
               </div>
 
               <div class="phone-body">
-                <!-- Tab 1: Gateway -->
+                <!-- Tab 1: HomeScreen.kt -->
                 <section class="p-panel active" data-panel="gateway" role="tabpanel" id="ppanel-gateway" aria-labelledby="ptab-gateway">
                   <div class="p-head">
                     <div>
                       <div class="p-title">Magpie</div>
-                      <div class="p-sub" id="p-gw-sub">网关 · 127.0.0.1:3425</div>
+                      <div class="p-sub" id="p-gw-sub">本机网关 · 端口 3425</div>
                     </div>
-                    <div class="p-head-actions">
-                      <button type="button" class="p-round" data-phone-tab="models" aria-label="模型"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 8a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-8V3"/></svg></button>
-                      <button type="button" class="p-round" data-phone-tab="routes" aria-label="路由"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+                    <div class="p-bar-group">
+                      <button type="button" data-phone-tab="models" aria-label="快速连通测试" title="快速连通测试"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 8a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-8V3"/></svg></button>
+                      <button type="button" data-phone-tab="activity" aria-label="设置" title="设置"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21h-4v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3v-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.6V3h4v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.1v4H21a1.7 1.7 0 0 0-1.6 1z"/></svg></button>
                     </div>
                   </div>
 
@@ -254,22 +250,25 @@
                   <div class="p-stats3">
                     <button type="button" class="p-kpi" data-phone-tab="platforms">
                       <div class="p-label">在线平台</div>
-                      <div class="p-stat blue" id="pKpiPlat">5</div>
+                      <div class="p-stat" id="pKpiPlat">5</div>
+                      <div class="p-kpi-cap">账号管理</div>
                     </button>
                     <button type="button" class="p-kpi" data-phone-tab="models">
                       <div class="p-label">对话模型</div>
                       <div class="p-stat">34</div>
+                      <div class="p-kpi-cap">模型开关</div>
                     </button>
                     <button type="button" class="p-kpi" data-phone-tab="routes">
                       <div class="p-label">路由组</div>
                       <div class="p-stat">7</div>
+                      <div class="p-kpi-cap">智能调度</div>
                     </button>
                   </div>
 
                   <div class="p-card">
                     <div class="p-between">
                       <div class="p-strong">今日活动</div>
-                      <button type="button" class="p-link p-link-btn" data-phone-tab="activity">看详情 ›</button>
+                      <button type="button" class="p-link p-link-btn" data-phone-tab="activity">今日详情 ›</button>
                     </div>
                     <div class="p-stats3 p-stats-flat" style="margin-top:8px">
                       <div>
@@ -286,19 +285,17 @@
                       </div>
                     </div>
                     <div class="p-spark" aria-hidden="true">
-                      <svg viewBox="0 0 280 52" preserveAspectRatio="none">
+                      <svg viewBox="0 0 280 46" preserveAspectRatio="none">
                         <defs>
                           <linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stop-color="#0A84FF" stop-opacity="0.34"/>
-                            <stop offset="100%" stop-color="#0A84FF" stop-opacity="0"/>
+                            <stop offset="0%" stop-color="#4F85DD" stop-opacity="0.30"/>
+                            <stop offset="100%" stop-color="#4F85DD" stop-opacity="0"/>
                           </linearGradient>
                         </defs>
-                        <path d="M0 44 C26 42, 34 34, 56 32 C78 30, 86 18, 114 20 C140 22, 152 30, 178 16 C204 2, 224 10, 246 18 C260 22, 270 15, 280 12 L280 52 L0 52 Z" fill="url(#sparkFill)"/>
-                        <path d="M0 44 C26 42, 34 34, 56 32 C78 30, 86 18, 114 20 C140 22, 152 30, 178 16 C204 2, 224 10, 246 18 C260 22, 270 15, 280 12" fill="none" stroke="#0A84FF" stroke-width="2.4" stroke-linecap="round"/>
-                        <circle cx="204" cy="7.5" r="4" fill="#0A84FF"/>
-                        <circle cx="204" cy="7.5" r="8" fill="#0A84FF" fill-opacity="0.24"/>
+                        <path d="M0 39 C26 38, 36 30, 58 29 C80 28, 90 16, 118 18 C144 20, 154 27, 180 14 C204 3, 224 10, 248 16 C262 20, 271 14, 280 11 L280 46 L0 46 Z" fill="url(#sparkFill)"/>
+                        <path d="M0 39 C26 38, 36 30, 58 29 C80 28, 90 16, 118 18 C144 20, 154 27, 180 14 C204 3, 224 10, 248 16 C262 20, 271 14, 280 11" fill="none" stroke="#4F85DD" stroke-width="2" stroke-linecap="round"/>
                       </svg>
-                      <div class="p-spark-labels"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+                      <div class="p-spark-labels"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
                     </div>
                   </div>
 
@@ -324,7 +321,7 @@
                     <div class="p-sep"></div>
                     <div class="p-between">
                       <button type="button" class="p-link p-link-btn" id="pEndpointsBtn" aria-expanded="false" aria-controls="pEndpointsList"><span>Anthropic / Gemini 端点</span><span class="p-caret" aria-hidden="true">▾</span></button>
-                      <span class="p-chip sage">FRPC v0.72.1 就绪</span>
+                      <span class="p-hint">密钥仅存本机</span>
                     </div>
                     <div class="p-endpoints" id="pEndpointsList" hidden>
                       <div class="p-between">
@@ -339,89 +336,193 @@
                   </div>
                 </section>
 
-                <!-- Tab 2: Providers (Grouped iOS 26.5 List with Live Switches) -->
+                <!-- Tab 2: ProvidersScreen.kt (Exact 3-way top segmented control) -->
                 <section class="p-panel" data-panel="platforms" role="tabpanel" id="ppanel-platforms" aria-labelledby="ptab-platforms" aria-hidden="true">
-                  <div class="p-head">
-                    <div>
-                      <div class="p-title">平台</div>
-                      <div class="p-sub" id="pPlatSub" data-prefix="已启用 " data-suffix=" / 5 个平台">已启用 5 / 5 个平台</div>
-                    </div>
-                    <span class="p-chip blue">Bun 1.4.2</span>
+                  <div class="p-seg p-seg-full mochi-seg" role="group" aria-label="平台">
+                    <button type="button" class="on" data-plat-seg="connected" aria-pressed="true" id="pPlatSegConn">已接入 (5)</button>
+                    <button type="button" data-plat-seg="oauth" aria-pressed="false">OAuth 登录</button>
+                    <button type="button" data-plat-seg="apikey" aria-pressed="false">API Key</button>
                   </div>
 
-                  <div class="p-group">
-                    <div class="p-row">
-                      <div class="p-plat-main">
-                        <img class="p-app-icon" src="../assets/brand-icons/claude.svg" alt="" width="34" height="34">
-                        <div>
-                          <div class="p-strong">Claude</div>
-                          <div class="p-hint">OAuth · 2 账号 · 主号优先</div>
+                  <div data-plat-view="connected">
+                    <div class="p-section-title">已配置的平台与账号</div>
+
+                    <div class="p-card">
+                      <div class="p-between">
+                        <div class="p-plat-main">
+                          <img class="p-app-icon" src="../assets/brand-icons/claude.svg" alt="" width="32" height="32">
+                          <div>
+                            <div class="p-strong">Claude <span class="p-chip">OAuth · 2</span></div>
+                            <div class="p-hint">main, backup</div>
+                          </div>
                         </div>
+                        <button class="p-toggle on" data-plat-toggle type="button" role="switch" aria-checked="true" aria-label="Claude"></button>
                       </div>
-                      <button class="p-toggle on" data-plat-toggle type="button" role="switch" aria-checked="true" aria-label="Claude"></button>
+                      <div class="p-plat-foot"><span>管理账号（2/2 启用） · 优先用主账号</span><span>›</span></div>
                     </div>
-                    <div class="p-row">
-                      <div class="p-plat-main">
-                        <img class="p-app-icon mono-icon" src="../assets/brand-icons/openai.svg" alt="" width="34" height="34">
-                        <div>
-                          <div class="p-strong">OpenAI / Codex</div>
-                          <div class="p-hint">OAuth · 2 账号 · 自动轮换</div>
+
+                    <div class="p-card">
+                      <div class="p-between">
+                        <div class="p-plat-main">
+                          <img class="p-app-icon mono-icon" src="../assets/brand-icons/openai.svg" alt="" width="32" height="32">
+                          <div>
+                            <div class="p-strong">Codex / OpenAI <span class="p-chip">OAuth · 2</span></div>
+                            <div class="p-hint">team-a, team-b</div>
+                          </div>
                         </div>
+                        <button class="p-toggle on" data-plat-toggle type="button" role="switch" aria-checked="true" aria-label="OpenAI"></button>
                       </div>
-                      <button class="p-toggle on" data-plat-toggle type="button" role="switch" aria-checked="true" aria-label="OpenAI"></button>
+                      <div class="p-plat-foot"><span>管理账号（2/2 启用） · 最快重置</span><span>›</span></div>
                     </div>
-                    <div class="p-row">
-                      <div class="p-plat-main">
-                        <img class="p-app-icon" src="../assets/brand-icons/gemini.svg" alt="" width="34" height="34">
-                        <div>
-                          <div class="p-strong">Gemini</div>
-                          <div class="p-hint">OAuth · 1 账号 · 正常</div>
+
+                    <div class="p-card">
+                      <div class="p-between">
+                        <div class="p-plat-main">
+                          <img class="p-app-icon" src="../assets/brand-icons/gemini.svg" alt="" width="32" height="32">
+                          <div>
+                            <div class="p-strong">Gemini <span class="p-chip">OAuth · 1</span></div>
+                            <div class="p-hint">dev-account</div>
+                          </div>
                         </div>
+                        <button class="p-toggle on" data-plat-toggle type="button" role="switch" aria-checked="true" aria-label="Gemini"></button>
                       </div>
-                      <button class="p-toggle on" data-plat-toggle type="button" role="switch" aria-checked="true" aria-label="Gemini"></button>
+                      <div class="p-plat-foot"><span>管理账号（1/1 启用） · 正常</span><span>›</span></div>
                     </div>
-                    <div class="p-row">
-                      <div class="p-plat-main">
-                        <img class="p-app-icon" src="../assets/brand-icons/deepseek.svg" alt="" width="34" height="34">
-                        <div>
-                          <div class="p-strong">DeepSeek</div>
-                          <div class="p-hint">API Key · 官方直连</div>
+
+                    <div class="p-card">
+                      <div class="p-between">
+                        <div class="p-plat-main">
+                          <img class="p-app-icon" src="../assets/brand-icons/deepseek.svg" alt="" width="32" height="32">
+                          <div>
+                            <div class="p-strong">DeepSeek <span class="p-chip blue">API Key</span></div>
+                            <div class="p-hint">api.deepseek.com</div>
+                          </div>
                         </div>
+                        <button class="p-toggle on" data-plat-toggle type="button" role="switch" aria-checked="true" aria-label="DeepSeek"></button>
                       </div>
-                      <button class="p-toggle on" data-plat-toggle type="button" role="switch" aria-checked="true" aria-label="DeepSeek"></button>
                     </div>
-                    <div class="p-row">
-                      <div class="p-plat-main">
-                        <img class="p-app-icon mono-icon" src="../assets/brand-icons/kimi.svg" alt="" width="34" height="34">
-                        <div>
-                          <div class="p-strong">Kimi</div>
-                          <div class="p-hint">OAuth · 1 账号 · 正常</div>
+
+                    <div class="p-card">
+                      <div class="p-between">
+                        <div class="p-plat-main">
+                          <img class="p-app-icon mono-icon" src="../assets/brand-icons/kimi.svg" alt="" width="32" height="32">
+                          <div>
+                            <div class="p-strong">Kimi <span class="p-chip">OAuth · 1</span></div>
+                            <div class="p-hint">kimi-main</div>
+                          </div>
                         </div>
+                        <button class="p-toggle on" data-plat-toggle type="button" role="switch" aria-checked="true" aria-label="Kimi"></button>
                       </div>
-                      <button class="p-toggle on" data-plat-toggle type="button" role="switch" aria-checked="true" aria-label="Kimi"></button>
+                    </div>
+                  </div>
+
+                  <div data-plat-view="oauth" hidden>
+                    <div class="p-section-title">内置 OAuth 与 Bun 社区插件</div>
+                    <div class="p-group">
+                      <div class="p-row">
+                        <div class="p-plat-main">
+                          <img class="p-app-icon" src="../assets/brand-icons/copilot.svg" alt="" width="32" height="32">
+                          <div>
+                            <div class="p-strong">GitHub Copilot</div>
+                            <div class="p-hint">官方 OAuth 网页授权 · 支持多号隔离</div>
+                          </div>
+                        </div>
+                        <span class="p-btn primary">登录</span>
+                      </div>
+                      <div class="p-row">
+                        <div class="p-plat-main">
+                          <img class="p-app-icon mono-icon" src="../assets/brand-icons/cursor.svg" alt="" width="32" height="32">
+                          <div>
+                            <div class="p-strong">Cursor</div>
+                            <div class="p-hint">Bun 1.4.2 社区插件 · 点开先看详情与翻译</div>
+                          </div>
+                        </div>
+                        <span class="p-btn">查看详情</span>
+                      </div>
+                      <div class="p-row">
+                        <div class="p-plat-main">
+                          <img class="p-app-icon" src="../assets/brand-icons/qwen.svg" alt="" width="32" height="32">
+                          <div>
+                            <div class="p-strong">Qwen / 通義</div>
+                            <div class="p-hint">Bun 1.4.2 社区插件 · 点开先看详情与翻译</div>
+                          </div>
+                        </div>
+                        <span class="p-btn">查看详情</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div data-plat-view="apikey" hidden>
+                    <div class="p-section-title">官方 / 兼容 API Key 预设</div>
+                    <div class="p-group">
+                      <div class="p-row">
+                        <div class="p-plat-main">
+                          <img class="p-app-icon" src="../assets/brand-icons/deepseek.svg" alt="" width="32" height="32">
+                          <div>
+                            <div class="p-strong">DeepSeek</div>
+                            <div class="p-hint">填入 Key 即可直连，支持自定义端点</div>
+                          </div>
+                        </div>
+                        <span class="p-btn">配置 Key</span>
+                      </div>
+                      <div class="p-row">
+                        <div class="p-plat-main">
+                          <img class="p-app-icon" src="../assets/brand-icons/glm.svg" alt="" width="32" height="32">
+                          <div>
+                            <div class="p-strong">GLM / 智譜</div>
+                            <div class="p-hint">填入 Key 即可直连，支持自定义端点</div>
+                          </div>
+                        </div>
+                        <span class="p-btn">配置 Key</span>
+                      </div>
+                      <div class="p-row">
+                        <div class="p-plat-main">
+                          <img class="p-app-icon" src="../assets/brand-icons/mistral.svg" alt="" width="32" height="32">
+                          <div>
+                            <div class="p-strong">Mistral</div>
+                            <div class="p-hint">填入 Key 即可直连，支持自定义端点</div>
+                          </div>
+                        </div>
+                        <span class="p-btn">配置 Key</span>
+                      </div>
                     </div>
                   </div>
                 </section>
 
-                <!-- Tab 3: Models & Interactive Reasoning Effort Live Check -->
+                <!-- Tab 3: ModelsScreen.kt (Exact Segmented + MochiBarGroup + Search + Batch Reasoning) -->
                 <section class="p-panel" data-panel="models" role="tabpanel" id="ppanel-models" aria-labelledby="ptab-models" aria-hidden="true">
-                  <div class="p-head">
-                    <div>
-                      <div class="p-title">模型</div>
-                      <div class="p-sub">34 已启用 · 官方思考档位</div>
+                  <div class="p-top-bar">
+                    <div class="p-seg mochi-seg" role="group" aria-label="模型">
+                      <button type="button" class="on" aria-pressed="true">对话模型 (34)</button>
+                      <button type="button" aria-pressed="false">停用规则 (12)</button>
+                    </div>
+                    <div class="p-bar-group" aria-hidden="true">
+                      <button type="button" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg></button>
+                      <button type="button" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
                     </div>
                   </div>
 
+                  <div class="p-search" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg>
+                    <span>搜索模型 ID 或平台</span>
+                  </div>
+
                   <div class="p-chips" aria-hidden="true">
-                    <span class="on">全部 (34)</span>
-                    <span>支持思考 (18)</span>
-                    <span>可实测</span>
+                    <span class="on">全部 (5)</span>
+                    <span>Claude (12)</span>
+                    <span>OpenAI (9)</span>
+                    <span>Gemini (8)</span>
+                  </div>
+
+                  <div class="p-meta-bar">
+                    <span>已启用 34 / 68 · 已停用 34</span>
+                    <button type="button" class="p-link p-link-btn" id="pBatchReasonBtn" data-done-label="已补齐官方档位">一键补齐思考 (4)</button>
                   </div>
 
                   <div class="p-group">
                     <div class="p-row">
                       <div class="p-plat-main">
-                        <img class="p-app-icon" src="../assets/brand-icons/claude.svg" alt="" width="34" height="34">
+                        <img class="p-app-icon" src="../assets/brand-icons/claude.svg" alt="" width="32" height="32">
                         <div>
                           <div class="p-strong">claude-opus-4-6</div>
                           <div class="p-effort-row">
@@ -436,7 +537,7 @@
                     </div>
                     <div class="p-row">
                       <div class="p-plat-main">
-                        <img class="p-app-icon mono-icon" src="../assets/brand-icons/openai.svg" alt="" width="34" height="34">
+                        <img class="p-app-icon mono-icon" src="../assets/brand-icons/openai.svg" alt="" width="32" height="32">
                         <div>
                           <div class="p-strong">gpt-5.4-codex</div>
                           <div class="p-effort-row">
@@ -451,7 +552,7 @@
                     </div>
                     <div class="p-row">
                       <div class="p-plat-main">
-                        <img class="p-app-icon" src="../assets/brand-icons/gemini.svg" alt="" width="34" height="34">
+                        <img class="p-app-icon" src="../assets/brand-icons/gemini.svg" alt="" width="32" height="32">
                         <div>
                           <div class="p-strong">gemini-2.5-pro</div>
                           <div class="p-effort-row">
@@ -463,27 +564,26 @@
                       </div>
                       <button type="button" class="p-btn primary" data-effort-test="298 tok" data-testing="实测中…" data-toast="思考档位实测通过">实测</button>
                     </div>
-                    <div class="p-row">
-                      <div class="p-plat-main">
-                        <img class="p-app-icon" src="../assets/brand-icons/deepseek.svg" alt="" width="34" height="34">
-                        <div>
-                          <div class="p-strong">deepseek-r1</div>
-                          <div class="p-effort-row">
-                            <span class="p-chip blue">high</span>
-                          </div>
-                        </div>
-                      </div>
-                      <button type="button" class="p-btn primary" data-effort-test="364 tok" data-testing="实测中…" data-toast="思考档位实测通过">实测</button>
-                    </div>
                   </div>
                 </section>
 
-                <!-- Tab 4: Routing & Failover -->
+                <!-- Tab 4: RoutingScreen.kt (Exact ProminentGlass + Text Action Row + Auto-Discover + Failover) -->
                 <section class="p-panel" data-panel="routes" role="tabpanel" id="ppanel-routes" aria-labelledby="ptab-routes" aria-hidden="true">
-                  <div class="p-head">
-                    <div>
-                      <div class="p-title">路由</div>
-                      <div class="p-sub">7 个路由组 · 首字 15s 秒切</div>
+                  <div class="p-between" style="margin-bottom:10px">
+                    <span class="p-btn primary"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>新增路由组</span>
+                    <span class="p-btn text-only">✦ 自动建立路由组</span>
+                  </div>
+
+                  <div class="p-card">
+                    <div class="p-between">
+                      <div class="p-plat-main">
+                        <span class="p-route-icon teal" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h11a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h11"/></svg></span>
+                        <div>
+                          <div class="p-strong">自动发现路由组</div>
+                          <div class="p-hint">多个平台提供同名模型时自动聚合；关闭后仅保留自建路由组</div>
+                        </div>
+                      </div>
+                      <button class="p-toggle on" type="button" role="switch" aria-checked="true" aria-label="自动发现路由组"></button>
                     </div>
                   </div>
 
@@ -491,8 +591,8 @@
                     <div class="p-plat-main">
                       <span class="p-route-icon amber" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg></span>
                       <div>
-                        <div class="p-strong">防卡顿秒切 · 开启</div>
-                        <div class="p-hint">首字超时自动切换 · 忙碌排队不抛 429</div>
+                        <div class="p-strong">防卡顿秒切与全局调度默认</div>
+                        <div class="p-hint">首字超时 15 秒 · 忙碌排队 1 分钟 · 条件分流 开启</div>
                       </div>
                     </div>
                   </div>
@@ -503,12 +603,12 @@
                         <span class="p-route-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
                         <div>
                           <div class="p-strong">日常主力 <span class="p-chip blue">条件分流</span></div>
-                          <div class="p-hint">图片 / 长文 / 高思考自动路由</div>
+                          <div class="p-hint">group/daily · 3 个成员模型</div>
                         </div>
                       </div>
                       <button class="p-toggle on" type="button" role="switch" aria-checked="true" aria-label="group/daily"></button>
                     </div>
-                    <div class="p-mono p-route-id">group/daily → claude / codex / gemini</div>
+                    <div class="p-mono p-route-id">claude/opus · codex/gpt-5.4 · gemini/2.5-pro</div>
                   </div>
 
                   <div class="p-card">
@@ -517,60 +617,54 @@
                         <span class="p-route-icon sage" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13 6l-2 12"/></svg></span>
                         <div>
                           <div class="p-strong">代码专用 <span class="p-chip sage">主号优先</span></div>
-                          <div class="p-hint">高思考深度 · 稳定低延迟</div>
+                          <div class="p-hint">group/coding · 2 个成员模型</div>
                         </div>
                       </div>
                       <button class="p-toggle on" type="button" role="switch" aria-checked="true" aria-label="group/coding"></button>
                     </div>
-                    <div class="p-mono p-route-id">group/coding → claude-opus-4-6#main</div>
-                  </div>
-
-                  <div class="p-card">
-                    <div class="p-between">
-                      <div class="p-plat-main">
-                        <span class="p-route-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="M21 15l-5-4-7 6"/></svg></span>
-                        <div>
-                          <div class="p-strong">视觉理解 <span class="p-chip">顺序容灾</span></div>
-                          <div class="p-hint">多模态识图 · 自动备用切换</div>
-                        </div>
-                      </div>
-                      <button class="p-toggle on" type="button" role="switch" aria-checked="true" aria-label="group/vision"></button>
-                    </div>
-                    <div class="p-mono p-route-id">group/vision → gemini-2.5-pro</div>
+                    <div class="p-mono p-route-id">claude/claude-opus-4-6#main</div>
                   </div>
                 </section>
 
-                <!-- Tab 5: Activity & Interactive Quota Rings -->
+                <!-- Tab 5: ActivityScreen.kt (Exact 4-way Period Bar + Refresh + Daily Check-in + Quota Rings) -->
                 <section class="p-panel" data-panel="activity" role="tabpanel" id="ppanel-activity" aria-labelledby="ptab-activity" aria-hidden="true">
-                  <div class="p-head">
-                    <div>
-                      <div class="p-title">活动</div>
-                      <div class="p-sub">用量统计与账号额度</div>
+                  <div class="p-top-bar">
+                    <div class="p-seg mochi-seg" role="group" aria-label="活动">
+                      <button type="button" class="on" data-act-range="24h" data-req="4,185" data-tok="26.2M" data-req-label="近 24 小时请求" data-tok-label="近 24 小时 Token" aria-pressed="true">24 小时</button>
+                      <button type="button" data-act-range="7d" data-req="24.8K" data-tok="168M" data-req-label="近 7 天请求" data-tok-label="近 7 天 Token" aria-pressed="false">7 天</button>
+                      <button type="button" data-act-range="30d" data-req="98.4K" data-tok="642M" data-req-label="近 30 天请求" data-tok-label="近 30 天 Token" aria-pressed="false">30 天</button>
+                      <button type="button" data-act-range="all" data-req="215K" data-tok="1.42B" data-req-label="累计全部请求" data-tok-label="累计全部 Token" aria-pressed="false">全部</button>
                     </div>
-                  </div>
-
-                  <div class="p-seg p-seg-full mochi-seg" role="group" aria-label="活动">
-                    <button type="button" class="on" data-act-range="24h" data-req="4,185" data-tok="26.2M" aria-pressed="true">24 小时</button>
-                    <button type="button" data-act-range="7d" data-req="24.8K" data-tok="168M" aria-pressed="false">7 天</button>
-                    <button type="button" data-act-range="30d" data-req="98.4K" data-tok="642M" aria-pressed="false">30 天</button>
+                    <span class="p-icon-btn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></span>
                   </div>
 
                   <div class="p-stats2">
                     <div class="p-card">
-                      <div class="p-label">总请求数</div>
+                      <div class="p-label" id="pActReqLabel">近 24 小时请求</div>
                       <div class="p-stat" id="pActReq">4,185</div>
                     </div>
                     <div class="p-card">
-                      <div class="p-label">总 Token</div>
+                      <div class="p-label" id="pActTokLabel">近 24 小时 Token</div>
                       <div class="p-stat blue" id="pActTok">26.2M</div>
                     </div>
                   </div>
 
+                  <div class="p-card p-between">
+                    <div class="p-plat-main">
+                      <span class="p-route-icon amber" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M4 13h16M12 9V6M8 6h8"/></svg></span>
+                      <div>
+                        <div class="p-strong">每日签到领取积分</div>
+                        <div class="p-hint">今日已签 4 / 5 个平台</div>
+                      </div>
+                    </div>
+                    <button type="button" class="p-btn primary" id="pCheckinBtn" data-done="今日已签完">一键签到</button>
+                  </div>
+
                   <div class="p-between p-quota-head">
-                    <div class="p-strong">账号额度</div>
-                    <div class="p-seg mochi-seg" role="group" aria-label="账号额度">
-                      <button type="button" class="on" data-quota="used" aria-pressed="true">已用</button>
-                      <button type="button" data-quota="left" aria-pressed="false">剩余</button>
+                    <div class="p-strong">账号额度状态</div>
+                    <div class="p-seg mochi-seg" role="group" aria-label="账号额度状态">
+                      <button type="button" class="on" data-quota="left" aria-pressed="true">剩余</button>
+                      <button type="button" data-quota="used" aria-pressed="false">已用</button>
                     </div>
                   </div>
 
@@ -585,13 +679,13 @@
                         <div class="p-ring dual" data-used-a="42" data-used-b="64">
                           <svg viewBox="0 0 44 44" aria-hidden="true">
                             <circle class="ring-track" cx="22" cy="22" r="18"></circle>
-                            <circle class="ring-fill blue" cx="22" cy="22" r="18" pathLength="100" data-ring="a" style="stroke-dasharray:42 100"></circle>
+                            <circle class="ring-fill blue" cx="22" cy="22" r="18" pathLength="100" data-ring="a" style="stroke-dasharray:58 100"></circle>
                             <circle class="ring-track" cx="22" cy="22" r="12"></circle>
-                            <circle class="ring-fill amber" cx="22" cy="22" r="12" pathLength="100" data-ring="b" style="stroke-dasharray:64 100"></circle>
+                            <circle class="ring-fill amber" cx="22" cy="22" r="12" pathLength="100" data-ring="b" style="stroke-dasharray:36 100"></circle>
                           </svg>
                           <div class="p-ring-legend">
-                            <span><b data-ring-num="a">42%</b>5 小时</span>
-                            <span><b data-ring-num="b">64%</b>每周</span>
+                            <span><b data-ring-num="a">58%</b>5 小时</span>
+                            <span><b data-ring-num="b">36%</b>每周</span>
                           </div>
                         </div>
                       </div>
@@ -600,13 +694,13 @@
                         <div class="p-ring dual" data-used-a="18" data-used-b="35">
                           <svg viewBox="0 0 44 44" aria-hidden="true">
                             <circle class="ring-track" cx="22" cy="22" r="18"></circle>
-                            <circle class="ring-fill sage" cx="22" cy="22" r="18" pathLength="100" data-ring="a" style="stroke-dasharray:18 100"></circle>
+                            <circle class="ring-fill sage" cx="22" cy="22" r="18" pathLength="100" data-ring="a" style="stroke-dasharray:82 100"></circle>
                             <circle class="ring-track" cx="22" cy="22" r="12"></circle>
-                            <circle class="ring-fill amber" cx="22" cy="22" r="12" pathLength="100" data-ring="b" style="stroke-dasharray:35 100"></circle>
+                            <circle class="ring-fill amber" cx="22" cy="22" r="12" pathLength="100" data-ring="b" style="stroke-dasharray:65 100"></circle>
                           </svg>
                           <div class="p-ring-legend">
-                            <span><b data-ring-num="a">18%</b>5 小时</span>
-                            <span><b data-ring-num="b">35%</b>每周</span>
+                            <span><b data-ring-num="a">82%</b>5 小时</span>
+                            <span><b data-ring-num="b">65%</b>每周</span>
                           </div>
                         </div>
                       </div>
@@ -615,7 +709,8 @@
                 </section>
               </div>
 
-              <nav class="p-nav" aria-label="App 分页预览" role="tablist">
+              <!-- Real MochiTabBar (from MagpieNavHost.kt) -->
+              <nav class="p-nav" aria-label="Magpie 底部导航预览" role="tablist">
                 <button type="button" class="on" role="tab" id="ptab-gateway" data-tab="gateway" aria-selected="true" aria-controls="ppanel-gateway">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>
                   <span>网关</span>

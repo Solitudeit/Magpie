@@ -505,9 +505,9 @@
     if (gwDot) {
       gwDot.classList.toggle('pulse', gwRunning);
       gwDot.classList.toggle('is-off', !gwRunning);
+      gwDot.classList.toggle('lan', gwRunning && lan);
+      gwDot.classList.toggle('sage', gwRunning && !lan);
     }
-    var islandDot = $('#pIslandDot');
-    if (islandDot) islandDot.classList.toggle('is-off', !gwRunning);
     if (gwToggleLabel) {
       gwToggleLabel.textContent = gwRunning
         ? gatewayLabel('stop-label', '停止')
@@ -599,18 +599,18 @@
   setListen('local');
 
   /* ------------------------------------------------------------------
-     手機模擬器：開關（同步更新線上平台數）
+     手機模擬器：開關 + 平台三分頁 + 批次補齊 + 實測 + 一鍵簽到 + 4 檔活動切換
      ------------------------------------------------------------------ */
   var platToggles = $$('[data-plat-toggle]');
-  var platSubEl = $('#pPlatSub');
+  var platSegConnEl = $('#pPlatSegConn');
   var kpiPlatEl = $('#pKpiPlat');
 
   function updateActivePlatformCount() {
     if (!platToggles.length) return;
     var count = platToggles.filter(function (el) { return el.classList.contains('on'); }).length;
     if (kpiPlatEl) kpiPlatEl.textContent = String(count);
-    if (platSubEl) {
-      platSubEl.textContent = (platSubEl.getAttribute('data-prefix') || '') + count + (platSubEl.getAttribute('data-suffix') || '');
+    if (platSegConnEl) {
+      platSegConnEl.textContent = platSegConnEl.textContent.replace(/\(\d+\)/, '(' + count + ')');
     }
   }
 
@@ -622,7 +622,31 @@
     });
   });
 
-  /* 手機模擬器：模型思考檔位一鍵實測 */
+  var platSegBtns = $$('[data-plat-seg]');
+  var platViews = $$('[data-plat-view]');
+  platSegBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var name = btn.getAttribute('data-plat-seg');
+      platSegBtns.forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      platViews.forEach(function (v) {
+        v.hidden = v.getAttribute('data-plat-view') !== name;
+      });
+    });
+  });
+
+  var batchReasonBtn = $('#pBatchReasonBtn');
+  if (batchReasonBtn) {
+    batchReasonBtn.addEventListener('click', function () {
+      var done = batchReasonBtn.getAttribute('data-done-label') || '已補齊官方檔位';
+      batchReasonBtn.textContent = '✓ ' + done;
+      showMochiToast(done);
+    });
+  }
+
   $$('[data-effort-test]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       if (btn.getAttribute('data-busy') === '1') return;
@@ -638,14 +662,26 @@
         btn.textContent = '✓ ' + tok;
         btn.removeAttribute('data-busy');
         if (toastMsg) showMochiToast(toastMsg + ' · ' + tok);
-      }, 480);
+      }, 450);
     });
   });
 
-  /* 手機模擬器：活動時間範圍切換（24h / 7 天 / 30 天） */
+  var checkinBtn = $('#pCheckinBtn');
+  if (checkinBtn) {
+    checkinBtn.addEventListener('click', function () {
+      var done = checkinBtn.getAttribute('data-done') || '今日已簽完';
+      checkinBtn.classList.remove('primary');
+      checkinBtn.classList.add('is-ok');
+      checkinBtn.textContent = '✓ ' + done;
+      showMochiToast(done);
+    });
+  }
+
   var actRangeBtns = $$('[data-act-range]');
   var actReqEl = $('#pActReq');
   var actTokEl = $('#pActTok');
+  var actReqLabelEl = $('#pActReqLabel');
+  var actTokLabelEl = $('#pActTokLabel');
   actRangeBtns.forEach(function (btn) {
     btn.addEventListener('click', function () {
       actRangeBtns.forEach(function (b) {
@@ -655,6 +691,8 @@
       });
       if (actReqEl) actReqEl.textContent = btn.getAttribute('data-req') || '4,185';
       if (actTokEl) actTokEl.textContent = btn.getAttribute('data-tok') || '26.2M';
+      if (actReqLabelEl && btn.getAttribute('data-req-label')) actReqLabelEl.textContent = btn.getAttribute('data-req-label');
+      if (actTokLabelEl && btn.getAttribute('data-tok-label')) actTokLabelEl.textContent = btn.getAttribute('data-tok-label');
     });
   });
 
@@ -692,7 +730,7 @@
       setQuotaMode(btn.getAttribute('data-quota'));
     });
   });
-  setQuotaMode('used');
+  setQuotaMode('left');
 
   /* ------------------------------------------------------------------
      Bento：分配模式切換

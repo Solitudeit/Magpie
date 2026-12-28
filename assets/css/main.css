@@ -889,7 +889,7 @@ body.scrolled .navbar { border-color: var(--border-active); }
 .mochi-lab-dock .mochi-switch.on:active::after { transform: translateX(12px); }
 
 /* ==========================================================================
-   Sculpted Titanium Mochi iOS 26.5 Phone 2.0 (Live Theme & Glass Sync)
+   Android Flagship Punch-Hole Phone — 1:1 Magpie v0.9.1 Mochi Compose UI
    ========================================================================== */
 
 .phone {
@@ -897,60 +897,56 @@ body.scrolled .navbar { border-color: var(--border-active); }
   z-index: 2;
   width: 356px;
   flex: none;
-  padding: 11px;
-  border-radius: 56px;
-  background: linear-gradient(148deg, #343740 0%, #191B20 48%, #282B33 100%);
-  border: 1px solid rgba(255, 255, 255, .13);
+  padding: 9px;
+  border-radius: 44px;
+  background: linear-gradient(155deg, #2D3038 0%, #17191E 54%, #252830 100%);
+  border: 1px solid rgba(255, 255, 255, .11);
   box-shadow:
-    0 34px 80px rgba(0, 0, 0, .48),
-    0 8px 24px rgba(10, 132, 255, .12);
+    0 32px 76px rgba(0, 0, 0, .46),
+    0 8px 22px rgba(10, 132, 255, .10);
 }
 [data-theme="light"] .phone {
-  background: linear-gradient(148deg, #434752 0%, #242730 52%, #353944 100%);
+  background: linear-gradient(155deg, #3D414C 0%, #23262F 54%, #313540 100%);
   box-shadow:
-    0 30px 70px rgba(15, 23, 42, .22),
-    0 8px 24px rgba(0, 122, 255, .10);
+    0 28px 66px rgba(15, 23, 42, .20),
+    0 8px 22px rgba(0, 122, 255, .09);
 }
 
-/* Physical sculpted hardware side keys */
+/* Android flagship right-side volume rocker + power button */
 .phone-key {
   position: absolute;
+  right: -3px;
   width: 3px;
-  border-radius: 3px;
-  background: linear-gradient(180deg, #4A4E5A, #262932);
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(180deg, #4B505E, #282B34);
   pointer-events: none;
 }
-.phone-key--action { left: -3px; top: 118px; height: 26px; }
-.phone-key--volup { left: -3px; top: 162px; height: 48px; }
-.phone-key--voldn { left: -3px; top: 222px; height: 48px; }
-.phone-key--power { right: -3px; top: 184px; height: 72px; }
+.phone-key--vol { top: 136px; height: 86px; }
+.phone-key--power { top: 244px; height: 46px; }
 
-/* Adaptive iOS 26.5 screen palette (syncs with site Light / Dark / OLED / Glass) */
+/* Adaptive screen palette matching Theme.kt (IosPalette Light / Dark / OLED / Glass) */
 .phone-screen {
   --p-bg: #0D0E12;
-  --p-card: #1A1B21;
+  --p-card: #1C1C1E;
   --p-card-soft: rgba(255, 255, 255, 0.055);
   --p-border: rgba(255, 255, 255, 0.075);
   --p-sep: rgba(255, 255, 255, 0.075);
   --p-ink: #F5F5F7;
   --p-sub: rgba(235, 235, 245, 0.62);
-  --p-muted: rgba(235, 235, 245, 0.42);
+  --p-muted: rgba(235, 235, 245, 0.44);
   --p-ctrl: rgba(120, 120, 128, 0.24);
-  --p-nav-bg: rgba(28, 29, 36, 0.72);
+  --p-nav-bg: rgba(28, 28, 34, 0.76);
   --p-nav-lens: rgba(255, 255, 255, 0.14);
   --p-ring-track: rgba(255, 255, 255, 0.11);
 
   position: relative;
   display: flex;
   flex-direction: column;
-  height: 696px;
+  height: 700px;
   overflow: hidden;
-  border-radius: 46px;
-  background:
-    radial-gradient(260px 210px at 88% 4%, rgba(10, 132, 255, 0.16), transparent 70%),
-    radial-gradient(240px 200px at 10% 90%, rgba(48, 209, 88, 0.11), transparent 72%),
-    var(--p-bg);
-  border: 1px solid rgba(255, 255, 255, .06);
+  border-radius: 36px;
+  background: var(--p-bg);
+  border: 1px solid rgba(255, 255, 255, .05);
   color: var(--p-ink);
   font-family: var(--font-sans);
   transition: background-color .28s ease, color .22s ease;
@@ -958,8 +954,8 @@ body.scrolled .navbar { border-color: var(--border-active); }
 
 [data-theme="dark"][data-oled="on"] .phone-screen {
   --p-bg: #000000;
-  --p-card: #151518;
-  --p-nav-bg: rgba(18, 18, 22, 0.78);
+  --p-card: #161618;
+  --p-nav-bg: rgba(18, 18, 22, 0.80);
 }
 
 [data-theme="light"] .phone-screen {
@@ -967,78 +963,55 @@ body.scrolled .navbar { border-color: var(--border-active); }
   --p-card: #FFFFFF;
   --p-card-soft: rgba(15, 23, 42, 0.04);
   --p-border: rgba(15, 23, 42, 0.065);
-  --p-sep: rgba(15, 23, 42, 0.07);
+  --p-sep: rgba(15, 23, 42, 0.075);
   --p-ink: #111217;
   --p-sub: rgba(44, 44, 52, 0.68);
-  --p-muted: rgba(60, 60, 67, 0.46);
+  --p-muted: rgba(60, 60, 67, 0.48);
   --p-ctrl: rgba(120, 120, 128, 0.13);
-  --p-nav-bg: rgba(255, 255, 255, 0.78);
+  --p-nav-bg: rgba(255, 255, 255, 0.82);
   --p-nav-lens: rgba(0, 122, 255, 0.12);
   --p-ring-track: rgba(15, 23, 42, 0.09);
-  background:
-    radial-gradient(240px 180px at 88% 4%, rgba(0, 122, 255, 0.10), transparent 70%),
-    var(--p-bg);
 }
 
-[data-glass="off"] .phone-screen .p-nav {
+[data-glass="off"] .phone-screen .p-nav,
+[data-glass="off"] .phone-screen .p-bar-group {
   background: var(--p-card);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
 
-/* Status Bar + Dynamic Island */
+/* Android Status Bar + Centered Punch-Hole Camera */
 .p-status {
   position: relative;
   flex: none;
-  height: 44px;
-  padding: 14px 24px 0;
+  height: 36px;
+  padding: 10px 20px 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   color: var(--p-ink);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 11.5px;
+  font-weight: 600;
   line-height: 1;
 }
-.p-island {
+.p-punch {
   position: absolute;
   left: 50%;
-  top: 10px;
-  width: 96px;
-  height: 25px;
-  padding: 0 9px;
+  top: 11px;
+  width: 13px;
+  height: 13px;
   transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-radius: 999px;
-  background: #060608;
-}
-.p-island-dot {
-  width: 7px;
-  height: 7px;
   border-radius: 50%;
-  background: #30D158;
-  box-shadow: 0 0 8px rgba(48, 209, 88, 0.85);
-  transition: background-color .22s ease, box-shadow .22s ease;
+  background: radial-gradient(circle at 38% 36%, #243352 0%, #090A0D 62%, #000000 100%);
+  border: 1.5px solid #050507;
 }
-.p-island-dot.is-off {
-  background: #636366;
-  box-shadow: none;
-}
-.p-island-cam {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 38% 38%, #283A5E 0%, #0D111A 65%, #050608 100%);
-  border: 1px solid rgba(255, 255, 255, .07);
-}
-.p-status-r { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; }
+.p-status-r { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; }
+.p-status-r svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .p-batt {
   position: relative;
-  padding: 1.5px 5px;
+  padding: 1px 4.5px;
   border: 1.2px solid currentColor;
-  border-radius: 5px;
+  border-radius: 4px;
   font-size: 8.5px;
   font-weight: 700;
   line-height: 1.15;
@@ -1050,7 +1023,7 @@ body.scrolled .navbar { border-color: var(--border-active); }
   right: -3px;
   top: 50%;
   width: 2px;
-  height: 5px;
+  height: 4.5px;
   transform: translateY(-50%);
   border-radius: 0 2px 2px 0;
   background: currentColor;
@@ -1062,11 +1035,11 @@ body.scrolled .navbar { border-color: var(--border-active); }
   position: absolute;
   inset: 0;
   overflow-y: auto;
-  padding: 8px 15px 98px;
+  padding: 6px 14px 96px;
   opacity: 0;
   visibility: hidden;
-  transform: translateY(10px) scale(.988);
-  transition: opacity .24s var(--spring), transform .28s var(--spring), visibility .24s;
+  transform: translateY(8px);
+  transition: opacity .22s var(--spring), transform .24s var(--spring), visibility .22s;
   scrollbar-width: none;
 }
 .p-panel::-webkit-scrollbar { display: none; }
@@ -1076,8 +1049,8 @@ body.scrolled .navbar { border-color: var(--border-active); }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 4px 2px 12px;
+  gap: 8px;
+  padding: 2px 2px 10px;
 }
 .p-title {
   font-size: 25px;
@@ -1087,7 +1060,7 @@ body.scrolled .navbar { border-color: var(--border-active); }
   color: var(--p-ink);
 }
 .p-sub {
-  margin-top: 3px;
+  margin-top: 2px;
   color: var(--p-sub);
   font-size: 11px;
   font-weight: 500;
@@ -1095,43 +1068,53 @@ body.scrolled .navbar { border-color: var(--border-active); }
 }
 .p-head-actions { display: flex; gap: 6px; flex: none; }
 
-.p-round {
-  width: 34px;
-  height: 34px;
-  flex: none;
-  display: grid;
-  place-items: center;
+/* Exact MochiBarGroup pill (used in HomeScreen & ModelsScreen) */
+.p-bar-group {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  gap: 2px;
   border-radius: 999px;
   background: var(--p-card);
   border: 1px solid var(--p-border);
-  color: var(--p-ink);
-  transition: transform .16s var(--spring), background-color .16s ease;
+  flex: none;
 }
-.p-round:active { transform: scale(.92); }
-.p-round svg,
+.p-bar-group button {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--p-ink);
+  transition: background-color .16s ease, transform .14s var(--spring);
+}
+.p-bar-group button:hover { background: var(--p-ctrl); }
+.p-bar-group button:active { transform: scale(.9); }
+.p-bar-group svg,
 .p-btn svg,
 .p-icon-btn svg,
 .p-nav svg,
-.p-route-icon svg {
+.p-route-icon svg,
+.p-search svg {
   fill: none;
   stroke: currentColor;
   stroke-width: 1.85;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.p-round svg { width: 15px; height: 15px; }
+.p-bar-group svg { width: 15.5px; height: 15.5px; }
 
-/* Spacious Mochi iOS 26.5 Cards */
+/* Real AppleGroupedCard surfaces */
 .p-card {
   margin-bottom: 10px;
   padding: 13px 14px;
-  border-radius: 22px;
+  border-radius: 20px;
   background: var(--p-card);
   border: 1px solid var(--p-border);
 }
 .p-group {
   margin-bottom: 10px;
-  border-radius: 22px;
+  border-radius: 20px;
   background: var(--p-card);
   border: 1px solid var(--p-border);
   overflow: hidden;
@@ -1141,16 +1124,11 @@ body.scrolled .navbar { border-color: var(--border-active); }
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 12px 14px;
+  padding: 11px 13px;
 }
 .p-row + .p-row { border-top: 1px solid var(--p-sep); }
 
-.p-between {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
+.p-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .p-kv {
   display: flex;
   align-items: center;
@@ -1161,19 +1139,19 @@ body.scrolled .navbar { border-color: var(--border-active); }
   color: var(--p-ink);
 }
 .p-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; display: inline-block; }
-.p-dot.sage { background: #30D158; box-shadow: 0 0 8px rgba(48, 209, 88, 0.72); }
-.p-dot.pulse { animation: pulse 2.4s ease-in-out infinite; }
-.p-dot.is-off { background: #8E8E93; box-shadow: none; animation: none; }
+.p-dot.sage { background: #82998A; }
+.p-dot.lan { background: #4F85DD; }
+.p-dot.pulse { animation: pulse 2.6s ease-in-out infinite; }
+.p-dot.is-off { background: #8E8E93; animation: none; }
 
 .p-mono {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 10.5px;
   line-height: 1.4;
-  letter-spacing: -.01em;
   color: var(--p-ink);
   word-break: break-all;
 }
-.p-sub.p-mono { font-size: 10.5px; color: var(--p-sub); margin-top: 4px; }
+.p-sub.p-mono { font-size: 10.5px; color: var(--p-sub); margin-top: 3px; }
 
 .p-btn {
   display: inline-flex;
@@ -1190,22 +1168,15 @@ body.scrolled .navbar { border-color: var(--border-active); }
   line-height: 1;
   white-space: nowrap;
   cursor: pointer;
-  transition: transform .16s var(--spring), background-color .16s ease, color .16s ease;
+  transition: transform .15s var(--spring), background-color .16s ease, color .16s ease;
 }
 .p-btn svg { width: 12px; height: 12px; }
-.p-btn.primary {
-  background: var(--signal-blue);
-  border-color: transparent;
-  color: #FFFFFF;
-}
-.p-btn.is-ok {
-  background: var(--signal-sage-bg);
-  border-color: transparent;
-  color: var(--signal-sage-text);
-}
+.p-btn.primary { background: var(--signal-blue); border-color: transparent; color: #FFFFFF; }
+.p-btn.text-only { background: transparent; border-color: transparent; color: var(--signal-blue); padding: 7px 6px; }
+.p-btn.is-ok { background: var(--signal-sage-bg); border-color: transparent; color: var(--signal-sage-text); }
 button.p-btn:active { transform: scale(.93); }
 
-.p-sep { height: 1px; margin: 11px 0; background: var(--p-sep); }
+.p-sep { height: 1px; margin: 10px 0; background: var(--p-sep); }
 .p-strong { font-size: 13px; font-weight: 700; line-height: 1.3; color: var(--p-ink); }
 .p-label { color: var(--p-muted); font-size: 10px; font-weight: 600; line-height: 1.25; }
 .p-hint { margin-top: 2px; color: var(--p-sub); font-size: 10.5px; line-height: 1.38; }
@@ -1222,7 +1193,7 @@ button.p-btn:active { transform: scale(.93); }
 .p-link-btn .p-caret { display: inline-block; transition: transform .18s var(--spring); }
 .p-link-btn[aria-expanded="true"] .p-caret { transform: rotate(180deg); }
 
-/* Phone Sliding Segmented Control */
+/* AppleSegmentedControl inside phone */
 .p-seg {
   position: relative;
   display: inline-flex;
@@ -1243,7 +1214,7 @@ button.p-btn:active { transform: scale(.93); }
 .p-seg > button {
   position: relative;
   z-index: 1;
-  padding: 5px 11px;
+  padding: 5px 10px;
   border-radius: 999px;
   color: var(--p-sub);
   font-size: 10.5px;
@@ -1254,43 +1225,64 @@ button.p-btn:active { transform: scale(.93); }
 }
 .p-seg > button.on { color: var(--p-ink); }
 .p-seg-full { display: flex; width: 100%; margin-bottom: 10px; }
-.p-seg-full > button { flex: 1; padding: 7px 6px; text-align: center; }
+.p-seg-full > button { flex: 1; padding: 7px 4px; text-align: center; }
 
-/* Clickable 3-Tile KPI Strip */
+.p-top-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.p-top-bar .p-seg { flex: 1; display: flex; margin-bottom: 0; }
+.p-top-bar .p-seg > button { flex: 1; padding: 7px 4px; text-align: center; }
+
+/* AppleSearchBar inside phone */
+.p-search {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  margin-bottom: 10px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--p-ctrl);
+  color: var(--p-muted);
+  font-size: 11.5px;
+}
+.p-search svg { width: 14px; height: 14px; flex: none; }
+
+/* ArsenalMetricTile × 3 (exact HomeScreen.kt layout: label + big number + caption) */
 .p-stats3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
 .p-kpi {
   text-align: left;
-  padding: 11px 12px;
-  border-radius: 19px;
+  padding: 10px 11px;
+  border-radius: 18px;
   background: var(--p-card);
   border: 1px solid var(--p-border);
-  transition: transform .16s var(--spring), border-color .16s ease;
+  transition: transform .15s var(--spring), border-color .15s ease;
 }
 .p-kpi:hover { border-color: var(--border-active); }
 .p-kpi:active { transform: scale(.96); }
+.p-kpi-cap { margin-top: 2px; color: var(--p-muted); font-size: 9.5px; }
+
 .p-stats2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
 .p-stats2 > .p-card { margin-bottom: 0; }
 .p-stat {
-  margin: 4px 0 1px;
-  font-size: 21px;
+  margin: 3px 0 1px;
+  font-size: 20px;
   font-weight: 800;
   line-height: 1.12;
   letter-spacing: -.03em;
   color: var(--p-ink);
   font-variant-numeric: tabular-nums;
 }
-.p-stat.amber { color: var(--signal-amber); }
+.p-stat.amber { color: #C8A03C; }
 .p-stat.blue { color: var(--signal-blue); }
 .p-stats-flat { margin-bottom: 0; gap: 8px; }
-.p-stats-flat .p-stat { font-size: 19px; }
+.p-stats-flat .p-stat { font-size: 18px; }
 
-/* Smooth SVG Area Sparkline inside Activity Card */
+/* Smooth SVG waveform inside TodayTrafficPulseCard */
 .p-spark { margin-top: 10px; }
-.p-spark svg { width: 100%; height: 48px; display: block; overflow: visible; }
+.p-spark svg { width: 100%; height: 42px; display: block; overflow: visible; }
 .p-spark-labels {
   display: flex;
   justify-content: space-between;
-  margin-top: 4px;
+  margin-top: 3px;
   color: var(--p-muted);
   font-size: 9px;
   font-family: var(--font-mono);
@@ -1316,8 +1308,8 @@ button.p-btn:active { transform: scale(.93); }
 .p-endpoints {
   display: grid;
   gap: 6px;
-  margin-top: 10px;
-  padding-top: 10px;
+  margin-top: 9px;
+  padding-top: 9px;
   border-top: 1px dashed var(--p-sep);
 }
 .p-endpoints[hidden] { display: none; }
@@ -1325,11 +1317,11 @@ button.p-btn:active { transform: scale(.93); }
 .p-card.is-stopped .p-mono { opacity: .5; }
 
 .p-app-icon {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   padding: 5px;
   flex: none;
-  border-radius: 11px;
+  border-radius: 10px;
   background: var(--p-card-soft);
   border: 1px solid var(--p-border);
   display: block;
@@ -1340,13 +1332,13 @@ button.p-btn:active { transform: scale(.93); }
 .p-chip {
   display: inline-flex;
   align-items: center;
-  padding: 2.5px 7px;
+  padding: 2px 7px;
   border-radius: 999px;
   background: var(--p-ctrl);
   color: var(--p-sub);
   font-size: 9.5px;
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.25;
   white-space: nowrap;
 }
 .p-chip.blue { background: var(--signal-blue-bg); color: var(--signal-blue); }
@@ -1354,9 +1346,28 @@ button.p-btn:active { transform: scale(.93); }
 .p-chip.amber { background: var(--signal-amber-bg); color: var(--signal-amber); }
 
 .p-plat-main { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.p-section-title { margin: 10px 4px 7px; color: var(--p-muted); font-size: 11px; font-weight: 700; letter-spacing: .02em; }
+.p-plat-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid var(--p-sep);
+  color: var(--p-muted);
+  font-size: 10px;
+}
+.p-section-title { margin: 8px 4px 6px; color: var(--p-muted); font-size: 10.5px; font-weight: 700; }
+.p-meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 0 2px 8px;
+  font-size: 10px;
+  color: var(--p-sub);
+}
 
-/* Phone Jelly Switch */
+/* MochiSwitch inside Android app */
 .p-toggle {
   position: relative;
   width: 40px;
@@ -1384,7 +1395,7 @@ button.p-btn:active { transform: scale(.93); }
 .p-toggle:not(.on)::after { transform: translateX(0); }
 .p-toggle:not(.on):active::after { width: 24px; transform: translateX(0); }
 
-.p-chips { display: flex; gap: 6px; margin-bottom: 10px; overflow-x: auto; scrollbar-width: none; }
+.p-chips { display: flex; gap: 6px; margin-bottom: 8px; overflow-x: auto; scrollbar-width: none; }
 .p-chips::-webkit-scrollbar { display: none; }
 .p-chips > span {
   flex: none;
@@ -1399,19 +1410,20 @@ button.p-btn:active { transform: scale(.93); }
 }
 .p-chips > .on { background: var(--signal-blue-bg); color: var(--signal-blue); border-color: transparent; }
 
-.p-effort-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.p-effort-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
 .p-route-icon {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   flex: none;
   display: grid;
   place-items: center;
-  border-radius: 11px;
+  border-radius: 10px;
   background: var(--signal-blue-bg);
   color: var(--signal-blue);
 }
-.p-route-icon svg { width: 16px; height: 16px; }
+.p-route-icon svg { width: 15px; height: 15px; }
 .p-route-icon.amber { color: var(--signal-amber); background: var(--signal-amber-bg); }
+.p-route-icon.teal { color: var(--signal-teal); background: var(--signal-teal-bg); }
 .p-route-icon.sage { color: var(--signal-sage-text); background: var(--signal-sage-bg); }
 
 .p-route-id {
@@ -1422,8 +1434,8 @@ button.p-btn:active { transform: scale(.93); }
   font-size: 10px;
 }
 
-/* Concentric Apple Activity Rings */
-.p-quota-head { margin: 12px 4px 8px; align-items: center; }
+/* Activity Quota Rings */
+.p-quota-head { margin: 10px 4px 8px; align-items: center; }
 .p-quota-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
 .p-quota-account {
   padding: 10px 8px;
@@ -1431,8 +1443,8 @@ button.p-btn:active { transform: scale(.93); }
   background: var(--p-card-soft);
   text-align: center;
 }
-.p-ring { position: relative; width: 78px; margin: 6px auto 4px; }
-.p-ring svg { width: 78px; height: 78px; display: block; }
+.p-ring { position: relative; width: 76px; margin: 5px auto 3px; }
+.p-ring svg { width: 76px; height: 76px; display: block; }
 .ring-track { fill: none; stroke: var(--p-ring-track); stroke-width: 4; }
 .ring-fill {
   fill: none;
@@ -1447,14 +1459,14 @@ button.p-btn:active { transform: scale(.93); }
 .ring-fill.sage { stroke: var(--signal-sage); }
 .p-ring-legend { display: flex; justify-content: center; gap: 10px; margin-top: 4px; }
 .p-ring-legend span { display: flex; flex-direction: column; align-items: center; color: var(--p-muted); font-size: 9px; line-height: 1.25; }
-.p-ring-legend b { color: var(--p-ink); font-size: 11px; font-weight: 700; }
+.p-ring-legend b { color: var(--p-ink); font-size: 10.5px; font-weight: 700; }
 
-/* Signature Floating Liquid Glass MochiTabBar + Home Indicator */
+/* Floating MochiTabBar (from MagpieNavHost.kt) + Android Gesture Pill */
 .p-nav {
   position: absolute;
   left: 12px;
   right: 12px;
-  bottom: 18px;
+  bottom: 16px;
   z-index: 6;
   height: 58px;
   padding: 5px;
@@ -1465,7 +1477,7 @@ button.p-btn:active { transform: scale(.93); }
   backdrop-filter: blur(26px) saturate(210%);
   -webkit-backdrop-filter: blur(26px) saturate(210%);
   border: 1px solid var(--p-border);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, .28);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .26);
 }
 .p-nav-lens {
   position: absolute;
@@ -1493,7 +1505,7 @@ button.p-btn:active { transform: scale(.93); }
   font-size: 9.5px;
   font-weight: 600;
   line-height: 1;
-  transition: color .2s ease, transform .18s var(--spring);
+  transition: color .2s ease, transform .16s var(--spring);
 }
 .p-nav button:active { transform: scale(.92); }
 .p-nav svg { width: 17px; height: 17px; }
@@ -1502,13 +1514,13 @@ button.p-btn:active { transform: scale(.93); }
 .p-home-bar {
   position: absolute;
   left: 50%;
-  bottom: 6px;
-  width: 116px;
-  height: 4px;
+  bottom: 5px;
+  width: 92px;
+  height: 3.5px;
   transform: translateX(-50%);
   border-radius: 999px;
   background: var(--p-ink);
-  opacity: .26;
+  opacity: .24;
   pointer-events: none;
   z-index: 7;
 }
