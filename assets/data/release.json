@@ -3,62 +3,62 @@
   "size": "~129 MB",
   "apkUrl": "https://github.com/Solitudeit/Magpie/releases/download/v0.9.1/Magpie_v0.9.1-debug.apk",
   "sha256": "3d5459e065c630065d9e1b853eb711dfbb3f189c21d07d22e95261e92867e15c",
-  "generatedAt": "2026-12-28T07:55:00.000Z",
+  "generatedAt": "2026-12-28T08:05:00.000Z",
   "releases": [
     {
       "version": "v0.9.1",
       "date": "2026-12-28",
-      "notes": "首次完整開源（GPL-3.0）：公開 Android 端原始碼、上游補丁（patches/*.patch）、建置腳本與 CI 工作流至 github.com/Solitudeit/Magpie，官網同步遷移至 gh-pages 分支 · 修復 v0.9.0 啟動閃退及頁面異常位移問題：定位並解決 MochiBackdrop 遞迴取樣引發的 RenderNode 崩潰；全面接入 Mochi 原生元件，並補充單元回歸測試 · 最佳化下拉刷新停駐體驗：調整觸發門檻（64dp）、修正 56dp 停駐空間顯示與放手後的刷新等待回饋 · 內建更新檢查備援通道同步指向 gh-pages 分支 · 授權聲明：Android 殼層採 GNU GPL-3.0；內嵌核心 yetone/magpie v0.1.7753（MIT）、Bun 1.4.2 含 JavaScriptCore／WebKit（MIT + LGPL-2.1）、fatedier/frp frpc v0.72.1（Apache-2.0）、Mochi Compose（Apache-2.0 / Lucide ISC）",
-      "notesSimplified": "首次完整开源（GPL-3.0）：公开 Android 端源代码、上游补丁（patches/*.patch）、构建脚本与 CI 工作流至 github.com/Solitudeit/Magpie，官网同步迁移至 gh-pages 分支 · 修复 v0.9.0 启动闪退及页面异常位移问题：定位并解决 MochiBackdrop 递归采样引发的 RenderNode 崩溃；全面接入 Mochi 原生组件，并补充单元回归测试 · 优化下拉刷新停驻体验：调整触发阈值（64dp）、修复 56dp 停驻空间显示与松手后的刷新等待反馈 · 内置更新检查备用通道同步指向 gh-pages 分支 · 授权声明：Android 壳层采用 GNU GPL-3.0；内嵌核心 yetone/magpie v0.1.7753（MIT）、Bun 1.4.2 含 JavaScriptCore/WebKit（MIT + LGPL-2.1）、fatedier/frp frpc v0.72.1（Apache-2.0）、Mochi Compose（Apache-2.0 / Lucide ISC）",
+      "notes": "首次完整開源（GPL-3.0）：公開 Android 端原始碼與建置腳本，官網同步遷移至 gh-pages 分支 · 修復 v0.9.0 啟動閃退與頁面異常位移問題，補齊各頁面互動元件細節 · 最佳化下拉刷新體驗：放手後保留刷新等待回饋，完成後平滑收起 · 更新檢查備援通道同步指向 gh-pages 分支",
+      "notesSimplified": "首次完整开源（GPL-3.0）：公开 Android 端源代码与构建脚本，官网同步迁移至 gh-pages 分支 · 修复 v0.9.0 启动闪退与页面异常位移问题，补齐各页面交互组件细节 · 优化下拉刷新体验：松手后保留刷新等待反馈，完成后平滑收起 · 更新检查备用通道同步指向 gh-pages 分支",
       "page": "https://github.com/Solitudeit/Magpie/releases/tag/v0.9.1"
     },
     {
       "version": "v0.9.0",
       "date": "2026-12-28",
-      "notes": "接入 Mochi Compose 0.8.1 元件庫：升級工具鏈至 compileSdk 36、AGP 8.9.1、Kotlin 2.3.21 與 Compose BOM 2026.02.00，套用系統語意色板 · 液態玻璃底部標籤欄（MochiTabBar + MochiBackdrop）：即時折射下方捲動內容，保留 Keep-Alive 切頁流暢度 · 全 App 卡片升級連續曲率圓角、開關升級彈性 MochiSwitch，並啟用越界回彈與邊到邊渲染 · 「設定 → 外觀與介面」新增「液態玻璃材質」與「純黑深色背景（OLED）」即時開關 · 授權聲明：新增 Apache-2.0（Mochi Compose、Capsule、Backdrop）",
-      "notesSimplified": "接入 Mochi Compose 0.8.1 组件库：升级工具链至 compileSdk 36、AGP 8.9.1、Kotlin 2.3.21 与 Compose BOM 2026.02.00，应用系统语义色板 · 液态玻璃底部标签栏（MochiTabBar + MochiBackdrop）：实时折射下方滚动内容，保留 Keep-Alive 切页流畅度 · 全 App 卡片升级连续曲率圆角、开关升级弹性 MochiSwitch，并启用越界回弹与边到边渲染 · “设置 → 外观与界面”新增“液态玻璃材质”与“纯黑深色背景（OLED）”实时开关 · 授权声明：新增 Apache-2.0（Mochi Compose、Capsule、Backdrop）",
+      "notes": "介面全面翻新：換用液態玻璃底部導覽列、連續曲率圓角卡片、果凍彈性開關與越界回彈手勢，保留順暢切頁體驗 · 「設定 → 外觀與介面」新增「液態玻璃材質」與「純黑深色背景（OLED）」即時開關，底欄支援標準／精簡樣式切換",
+      "notesSimplified": "界面全面翻新：换用液态玻璃底部导航栏、连续曲率圆角卡片、果冻弹性开关与越界回弹手势，保留流畅切页体验 · “设置 → 外观与界面”新增“液态玻璃材质”与“纯黑深色背景（OLED）”实时开关，底栏支持标准 / 精简样式切换",
       "page": ""
     },
     {
       "version": "v0.8.0",
       "date": "2026-12-26",
-      "notes": "上游核心同步升級至 yetone/magpie v0.1.7753，保留本機 CORS 與跨平台官方思考檔位補丁 · 內建 FRPC 異地存取：內嵌 fatedier/frp v0.72.1（含 Android DNS 適配），提供獨立啟停開關、frpc.toml 編輯器、即時日誌、回環金鑰保護與 HTTPS 憑證路徑偵測 · 修復活動頁時間視窗統計問題，補齊 24 小時／7 天／30 天／全部切換與僅看失敗篩選 · 最佳化分頁切換轉場流暢度，為五大主頁加入下拉刷新 · 模型頁新增批次按官方規格補齊思考檔位與單模型實測 · 插件商店改為點擊先開詳情彈窗，並內建外語免費雙路翻譯",
-      "notesSimplified": "上游核心同步升级至 yetone/magpie v0.1.7753，保留本地 CORS 与跨平台官方思考档位补丁 · 内置 FRPC 异地访问：内嵌 fatedier/frp v0.72.1（含 Android DNS 适配），提供独立启停开关、frpc.toml 编辑器、实时日志、回环密钥保护与 HTTPS 证书路径检测 · 修复活动页时间窗口统计问题，补齐 24 小时 / 7 天 / 30 天 / 全部切换与仅看失败筛选 · 优化分页切换转场流畅度，为五大主页加入下拉刷新 · 模型页新增批量按官方规格补齐思考档位与单模型实测 · 插件商店改为点击先开详情弹窗，并内置外语免费双路翻译",
+      "notes": "上游核心同步升級至 v0.1.7753 · 內建 FRPC 異地存取：提供獨立啟停開關、frpc.toml 編輯器、即時日誌、回環金鑰保護與 HTTPS 憑證路徑偵測 · 修復活動頁時間視窗統計問題，補齊 24 小時／7 天／30 天／全部切換與僅看失敗篩選 · 最佳化分頁切換流暢度，五大主頁加入下拉刷新 · 模型頁新增批次補齊官方思考檔位與單模型實測 · 插件商店改為點擊先看詳情，內建外語免費翻譯",
+      "notesSimplified": "上游核心同步升级至 v0.1.7753 · 内置 FRPC 异地访问：提供独立启停开关、frpc.toml 编辑器、实时日志、回环密钥保护与 HTTPS 证书路径检测 · 修复活动页时间窗口统计问题，补齐 24 小时 / 7 天 / 30 天 / 全部切换与仅看失败筛选 · 优化分页切换流畅度，五大主页加入下拉刷新 · 模型页新增批量补齐官方思考档位与单模型实测 · 插件商店改为点击先看详情，内置外语免费翻译",
       "page": ""
     },
     {
       "version": "v0.7.9",
       "date": "2026-12-22",
-      "notes": "跨平台通用官方思考檔位補齊：修正非原廠託管／聚合模型空檔位短路問題，自動匹配官方完整思考檔位 · 模型頁升級思考檔位檢視與編輯器，支援關聯官方模型規格（Same As） · 主 5 個分頁改採懶加載常駐 Keep-Alive 容器與純 GPU 轉場",
-      "notesSimplified": "跨平台通用官方思考档位补齐：修复非原厂托管/聚合模型空档位短路问题，自动匹配官方完整思考档位 · 模型页升级思考档位查看与编辑器，支持关联官方模型规格（Same As） · 主 5 个标签页改采懒加载常驻 Keep-Alive 容器与纯 GPU 转场",
+      "notes": "跨平台自動補齊官方思考檔位，模型頁升級思考檔位編輯器並支援關聯官方模型規格 · 重構主分頁切換機制，解決切頁卡頓與掉幀",
+      "notesSimplified": "跨平台自动补齐官方思考档位，模型页升级思考档位编辑器并支持关联官方模型规格 · 重构主标签页切换机制，解决切页卡顿与掉帧",
       "page": ""
     },
     {
       "version": "v0.7.8",
       "date": "2026-12-22",
-      "notes": "啟動與省電最佳化：消除冷啟動多頁併發請求，看門狗依亮屏 25 秒／息屏 90 秒動態調頻 · 修復核心退出回呼競態與 Android 14+ 前景服務啟動穩定性 · 安全強化：修復 OAuth 本機回調網址檢查、備份路徑穿越防護，Android 13+ 複製金鑰自動標記敏感剪貼簿遮罩",
-      "notesSimplified": "启动与省电优化：消除冷启动多页面并发请求，看门狗按亮屏 25 秒 / 息屏 90 秒动态调频 · 修复核心退出回调竞态与 Android 14+ 前台服务启动稳定性 · 安全增强：修复 OAuth 本机回调地址校验、备份路径穿越防护，Android 13+ 复制密钥自动标记敏感剪贴板遮罩",
+      "notes": "啟動與省電最佳化：減少冷啟動併發請求，看門狗依亮屏 25 秒／息屏 90 秒動態調頻 · 修復核心異常退出與 Android 14+ 前景服務啟動穩定性 · 安全強化：修復 OAuth 本機回調檢查、備份路徑防護，複製金鑰自動標記敏感剪貼簿遮罩",
+      "notesSimplified": "启动与省电优化：减少冷启动并发请求，看门狗按亮屏 25 秒 / 息屏 90 秒动态调频 · 修复核心异常退出与 Android 14+ 前台服务启动稳定性 · 安全增强：修复 OAuth 本机回调校验、备份路径防护，复制密钥自动标记敏感剪贴板遮罩",
       "page": ""
     },
     {
       "version": "v0.7.7",
       "date": "2026-12-21",
-      "notes": "修復本機閘道 CORS 預檢與跨來源標頭：Chatbox Android、WebView、Electron 與本機瀏覽器工具開箱即用 · 支援 OPTIONS 204 預檢與錯誤回應標頭，並保留安全防護（絕不回傳萬用字元 *、阻擋任意外部網站與 Origin: null、外部白名單與區網存取仍強制驗證 API Key） · 設定頁新增跨來源網頁白名單（CORS Origins），支援回環動態埠（如 http://127.0.0.1:*）",
-      "notesSimplified": "修复本机网关 CORS 预检与跨源响应头：Chatbox Android、WebView、Electron 与本机浏览器工具开箱即用 · 支持 OPTIONS 204 预检与错误响应头，并保留安全防护（绝不返回通配符 *、拦截任意外部网站与 Origin: null、外部白名单与局域网访问仍强制校验 API Key） · 设置页新增跨源网页白名单（CORS Origins），支持回环动态端口（如 http://127.0.0.1:*）",
+      "notes": "修復本機閘道 CORS 預檢與跨來源標頭，Chatbox、WebView 與本機瀏覽器工具開箱即用 · 嚴格保留安全防護（絕不回傳萬用字元 *、阻擋任意外部網站與 Origin: null） · 設定頁新增跨來源網頁白名單，支援回環動態埠（如 http://127.0.0.1:*）",
+      "notesSimplified": "修复本机网关 CORS 预检与跨源响应头，Chatbox、WebView 与本机浏览器工具开箱即用 · 严格保留安全防护（绝不返回通配符 *、拦截任意外部网站与 Origin: null） · 设置页新增跨源网页白名单，支持回环动态端口（如 http://127.0.0.1:*）",
       "page": ""
     },
     {
       "version": "v0.7.6",
       "date": "2026-12-21",
-      "notes": "上游核心快進至 v0.1.7006，同步最新 THIRD_PARTY_NOTICES（含 Temml 0.14.1 與 KaTeX 字型） · 閘道啟動時自動關閉核心背景自更新輪詢，統一由 Android 端接管 · 內建三層授權聲明與三頁籤授權檢視器",
-      "notesSimplified": "上游核心快进至 v0.1.7006，同步最新 THIRD_PARTY_NOTICES（含 Temml 0.14.1 与 KaTeX 字体） · 网关启动时自动关闭核心后台自更新轮询，统一由 Android 端接管 · 内置三层授权声明与三标签页授权查看器",
+      "notes": "上游核心升級至 v0.1.7006，關閉核心背景自更新並統一由 Android 端接管 · 新增三頁籤開源授權與第三方聲明檢視頁",
+      "notesSimplified": "上游核心升级至 v0.1.7006，关闭核心后台自更新并统一由 Android 端接管 · 新增三标签页开源授权与第三方声明查看页",
       "page": ""
     },
     {
       "version": "v0.7.5",
       "date": "2026-12-20",
-      "notes": "新增官網靜態清單更新檢查（支援備援通道與 24 小時啟動靜默檢查） · 支援繁／簡雙語更新日誌、一鍵複製 SHA-256 與瀏覽器跳轉下載",
-      "notesSimplified": "新增官网静态清单更新检查（支持备用通道与 24 小时启动静默检查） · 支持繁/简双语更新日志、一键复制 SHA-256 与浏览器跳转下载",
+      "notes": "新增官網靜態清單更新檢查（支援備援通道與 24 小時啟動靜默檢查），支援雙語更新日誌與一鍵複製 SHA-256",
+      "notesSimplified": "新增官网静态清单更新检查（支持备用通道与 24 小时启动静默检查），支持双语更新日志与一键复制 SHA-256",
       "page": ""
     },
     {
@@ -71,8 +71,8 @@
     {
       "version": "v0.7.3",
       "date": "2026-12-20",
-      "notes": "全量上游 Schema 校準、原子 provider/route 切換、可選登入步驟一鍵跳過（支援訊飛 Loomy 等簡訊登入）、Mistral 金鑰落盤修復",
-      "notesSimplified": "全量上游 Schema 校准、原子 provider/route 切换、可选登录步骤一键跳过（支持讯飞 Loomy 等短信登录）、Mistral 密钥落盘修复",
+      "notes": "校準上游介面格式，支援可選登入步驟一鍵跳過（如訊飛 Loomy 簡訊登入）並修復 Mistral 金鑰儲存",
+      "notesSimplified": "校准上游接口格式，支持可选登录步骤一键跳过（如讯飞 Loomy 短信登录）并修复 Mistral 密钥保存",
       "page": ""
     },
     {
@@ -85,7 +85,7 @@
     {
       "version": "v0.7.0",
       "date": "",
-      "notes": "多帳號單號額度上限／併發限流／權重、全域防卡頓首字秒切、10 種調度策略與條件自動分流規則",
+      "notes": "多帳號單帳號額度上限／併發限流／權重、全域防卡頓首字秒切、10 種調度策略與條件自動分流規則",
       "notesSimplified": "多账号单账号额度上限 / 并发限流 / 权重、全局防卡顿首字秒切、10 种调度策略与条件自动分流规则",
       "page": ""
     },
