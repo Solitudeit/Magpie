@@ -1,0 +1,208 @@
+/* ==========================================================================
+   tokens.css — Mochi Compose / iOS 26.5 & 27 Liquid Glass Design Tokens
+   Supports: Dark (Layered & OLED Pure Black), Light, and Liquid Glass On/Off
+   ========================================================================== */
+
+:root,
+[data-theme="dark"] {
+  /* iOS 26.5 Layered Dark Surfaces */
+  --bg-paper: #0B0B0F;
+  --bg-tint: rgba(20, 20, 26, 0.56);
+  --bg-card: rgba(28, 28, 34, 0.62);
+  --bg-card-solid: #1C1C1E;
+  --bg-ctrl: rgba(120, 120, 128, 0.22);
+  --bg-ctrl-solid: #2C2C2E;
+  --bg-lift: rgba(255, 255, 255, 0.14);
+  --bg-nav: rgba(22, 22, 28, 0.56);
+
+  /* Optical Liquid Glass Material */
+  --glass-blur: 28px;
+  --glass-blur-sm: 18px;
+  --glass-sat: 195%;
+  --glass-bg: rgba(34, 34, 42, 0.50);
+  --glass-bg-strong: rgba(26, 26, 33, 0.72);
+  --glass-bg-hover: rgba(46, 46, 56, 0.68);
+  --glass-rim-grad: linear-gradient(
+    138deg,
+    rgba(255, 255, 255, 0.36) 0%,
+    rgba(255, 255, 255, 0.09) 34%,
+    rgba(255, 255, 255, 0.03) 64%,
+    rgba(255, 255, 255, 0.20) 100%
+  );
+  --glass-rim-strong: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.50) 0%,
+    rgba(255, 255, 255, 0.12) 38%,
+    rgba(255, 255, 255, 0.04) 65%,
+    rgba(255, 255, 255, 0.28) 100%
+  );
+  --glass-shadow: 0 18px 48px rgba(0, 0, 0, 0.44), 0 2px 8px rgba(0, 0, 0, 0.24);
+  --glass-shadow-sm: 0 10px 28px rgba(0, 0, 0, 0.34);
+  --glass-inner-glow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+  --spotlight-color: rgba(120, 185, 255, 0.13);
+
+  /* Ambient Mesh Orbs (Optical Refraction Backdrop) */
+  --orb-1: rgba(10, 132, 255, 0.30);
+  --orb-2: rgba(94, 92, 230, 0.25);
+  --orb-3: rgba(48, 209, 88, 0.16);
+  --orb-4: rgba(100, 210, 255, 0.18);
+
+  /* Borders & Hairlines */
+  --border-hairline: rgba(255, 255, 255, 0.13);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-active: rgba(255, 255, 255, 0.28);
+  --border-separator: rgba(255, 255, 255, 0.14);
+
+  /* iOS 26.5 Typography Ink */
+  --text-primary: #F5F5F7;
+  --text-secondary: rgba(235, 235, 245, 0.70);
+  --text-tertiary: rgba(235, 235, 245, 0.44);
+  --hero-grad: linear-gradient(180deg, #FFFFFF 0%, #D9E6FF 58%, #9BC4FF 100%);
+
+  /* iOS 26.5 Semantic System Palette */
+  --signal-blue: #0A84FF;
+  --signal-blue-soft: #409CFF;
+  --signal-blue-bg: rgba(10, 132, 255, 0.18);
+  --signal-indigo: #5E5CE6;
+  --signal-indigo-bg: rgba(94, 92, 230, 0.20);
+  --signal-sage: #30D158;
+  --signal-sage-text: #4EE374;
+  --signal-sage-bg: rgba(48, 209, 88, 0.16);
+  --signal-amber: #FF9F0A;
+  --signal-amber-bg: rgba(255, 159, 10, 0.18);
+  --signal-red: #FF453A;
+  --signal-red-text: #FF6961;
+  --signal-red-bg: rgba(255, 69, 58, 0.18);
+  --signal-teal: #64D2FF;
+  --signal-teal-bg: rgba(100, 210, 255, 0.16);
+
+  /* CTA & Controls */
+  --cta-bg: linear-gradient(180deg, #2B97FF 0%, #0A84FF 52%, #006CE0 100%);
+  --cta-fg: #FFFFFF;
+  --cta-shadow: 0 12px 30px rgba(10, 132, 255, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.44), inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+  --seg-thumb: rgba(255, 255, 255, 0.16);
+  --seg-thumb-border: rgba(255, 255, 255, 0.22);
+  --seg-thumb-shadow: 0 4px 14px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+
+  --scrim: rgba(0, 0, 0, 0.62);
+  --code-bg: rgba(12, 12, 16, 0.78);
+  --selection: rgba(10, 132, 255, 0.36);
+
+  /* Mochi Spring Curves */
+  --spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring-pill: cubic-bezier(0.32, 1.18, 0.48, 1);
+  --spring-jelly: cubic-bezier(0.34, 1.42, 0.62, 1);
+
+  color-scheme: dark;
+}
+
+/* OLED Pure Black Mode (matches App Settings → OLED switch) */
+[data-theme="dark"][data-oled="on"] {
+  --bg-paper: #000000;
+  --bg-tint: rgba(10, 10, 12, 0.72);
+  --bg-card: rgba(22, 22, 24, 0.68);
+  --bg-card-solid: #141416;
+  --bg-nav: rgba(14, 14, 16, 0.64);
+  --code-bg: rgba(6, 6, 8, 0.88);
+  --orb-1: rgba(10, 132, 255, 0.20);
+  --orb-2: rgba(94, 92, 230, 0.17);
+  --orb-3: rgba(48, 209, 88, 0.11);
+  --orb-4: rgba(100, 210, 255, 0.12);
+}
+
+/* Light Mode — iOS 26.5 Pearl & Crystal Liquid Glass */
+[data-theme="light"] {
+  --bg-paper: #EEF1F7;
+  --bg-tint: rgba(232, 236, 244, 0.64);
+  --bg-card: rgba(255, 255, 255, 0.72);
+  --bg-card-solid: #FFFFFF;
+  --bg-ctrl: rgba(118, 118, 128, 0.12);
+  --bg-ctrl-solid: #E5E5EA;
+  --bg-lift: rgba(255, 255, 255, 0.94);
+  --bg-nav: rgba(255, 255, 255, 0.66);
+
+  --glass-blur: 28px;
+  --glass-blur-sm: 18px;
+  --glass-sat: 195%;
+  --glass-bg: rgba(255, 255, 255, 0.62);
+  --glass-bg-strong: rgba(255, 255, 255, 0.82);
+  --glass-bg-hover: rgba(255, 255, 255, 0.88);
+  --glass-rim-grad: linear-gradient(
+    138deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(255, 255, 255, 0.42) 38%,
+    rgba(15, 23, 42, 0.05) 68%,
+    rgba(255, 255, 255, 0.82) 100%
+  );
+  --glass-rim-strong: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 1) 0%,
+    rgba(255, 255, 255, 0.55) 40%,
+    rgba(15, 23, 42, 0.08) 70%,
+    rgba(255, 255, 255, 0.92) 100%
+  );
+  --glass-shadow: 0 14px 40px rgba(15, 23, 42, 0.08), 0 2px 8px rgba(15, 23, 42, 0.04);
+  --glass-shadow-sm: 0 8px 22px rgba(15, 23, 42, 0.07);
+  --glass-inner-glow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(15, 23, 42, 0.04);
+  --spotlight-color: rgba(0, 122, 255, 0.09);
+
+  --orb-1: rgba(0, 122, 255, 0.20);
+  --orb-2: rgba(94, 92, 230, 0.16);
+  --orb-3: rgba(52, 199, 89, 0.14);
+  --orb-4: rgba(90, 200, 250, 0.18);
+
+  --border-hairline: rgba(15, 23, 42, 0.09);
+  --border-subtle: rgba(15, 23, 42, 0.06);
+  --border-active: rgba(15, 23, 42, 0.18);
+  --border-separator: rgba(60, 60, 67, 0.16);
+
+  --text-primary: #111217;
+  --text-secondary: rgba(44, 44, 52, 0.76);
+  --text-tertiary: rgba(60, 60, 67, 0.50);
+  --hero-grad: linear-gradient(180deg, #0D1017 0%, #1C2742 64%, #0062CC 100%);
+
+  --signal-blue: #007AFF;
+  --signal-blue-soft: #0066D6;
+  --signal-blue-bg: rgba(0, 122, 255, 0.11);
+  --signal-indigo: #5856D6;
+  --signal-indigo-bg: rgba(88, 86, 214, 0.12);
+  --signal-sage: #34C759;
+  --signal-sage-text: #168536;
+  --signal-sage-bg: rgba(52, 199, 89, 0.13);
+  --signal-amber: #FF9500;
+  --signal-amber-bg: rgba(255, 149, 0, 0.13);
+  --signal-red: #FF3B30;
+  --signal-red-text: #C71F16;
+  --signal-red-bg: rgba(255, 59, 48, 0.12);
+  --signal-teal: #0099CC;
+  --signal-teal-bg: rgba(0, 153, 204, 0.12);
+
+  --cta-bg: linear-gradient(180deg, #1E8FFF 0%, #007AFF 54%, #0063D1 100%);
+  --cta-fg: #FFFFFF;
+  --cta-shadow: 0 12px 28px rgba(0, 122, 255, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.44);
+  --seg-thumb: #FFFFFF;
+  --seg-thumb-border: rgba(15, 23, 42, 0.06);
+  --seg-thumb-shadow: 0 3px 10px rgba(15, 23, 42, 0.10), 0 1px 2px rgba(15, 23, 42, 0.06);
+
+  --scrim: rgba(15, 18, 28, 0.34);
+  --code-bg: rgba(244, 246, 251, 0.88);
+  --selection: rgba(0, 122, 255, 0.20);
+
+  --spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring-pill: cubic-bezier(0.32, 1.18, 0.48, 1);
+  --spring-jelly: cubic-bezier(0.34, 1.42, 0.62, 1);
+
+  color-scheme: light;
+}
+
+/* Solid Material Fallback (matches App Settings → Liquid Glass OFF) */
+[data-glass="off"] {
+  --glass-blur: 0px;
+  --glass-blur-sm: 0px;
+  --glass-sat: 100%;
+  --bg-card: var(--bg-card-solid);
+  --bg-nav: var(--bg-card-solid);
+  --glass-bg: var(--bg-card-solid);
+  --glass-bg-strong: var(--bg-card-solid);
+  --bg-ctrl: var(--bg-ctrl-solid);
+}

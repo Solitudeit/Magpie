@@ -1,0 +1,9 @@
+# Downloaded APKs from sync-release.mjs --download
+releases/
+*.apk
+
+# Local tooling
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
