@@ -2306,6 +2306,7 @@ button.p-btn:active { transform: scale(.93); }
 .release-point { display: flex; gap: 9px; }
 .release-point::before { content: ""; flex: none; width: 5px; height: 5px; margin-top: 8.5px; border-radius: 50%; background: var(--signal-blue); opacity: .75; }
 .release-item code { padding: 1px 6px; border-radius: 6px; background: var(--bg-ctrl); border: 1px solid var(--border-subtle); font-size: .9em; }
+.release-archive-note { margin: 12px 4px 0; color: var(--text-tertiary); font-size: 12px; line-height: 1.5; }
 
 .disclaimer-card { margin-top: 32px; padding: 26px 30px; border-radius: 28px; scroll-margin-top: 96px; }
 .disclaimer-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }

@@ -3,97 +3,97 @@
   "size": "~129 MB",
   "apkUrl": "https://github.com/Solitudeit/Magpie/releases/download/v0.9.1/Magpie_v0.9.1-debug.apk",
   "sha256": "3d5459e065c630065d9e1b853eb711dfbb3f189c21d07d22e95261e92867e15c",
-  "generatedAt": "2026-12-28T06:43:15.410Z",
+  "generatedAt": "2026-12-28T07:55:00.000Z",
   "releases": [
     {
       "version": "v0.9.1",
       "date": "2026-12-28",
-      "notes": "全面開源首發（GPL-3.0）：完整公開 Android 端原始碼、上游補丁（patches/.patch）、建置腳本與 CI 工作流至本倉庫；官網同步遷移至 gh-pages 分支並升級 Mochi iOS 26/27 液態玻璃視覺 · 徹底修復 v0.9.0 啟動閃退與頁面神祕彈動：修正 MochiBackdrop 遞迴取樣導致的 RenderNode 崩潰、全面接入 Mochi iOS 原生元件庫（MochiBarGroup／MochiSwitch／MochiModalSheet／MochiLucideIcon）並新增自動防呆單元測試 · 升級原生下拉停駐刷新體驗：優化下拉觸發門檻（64dp）、修正 56dp 停駐空間顯示與手指放開後的實質等待回饋，確保刷新完成後平滑彈回 · 內建更新檢查備援通道同步更新至 gh-pages 分支 · 授權聲明：Android 殼層正式採 GNU GPL-3.0 全面開源；內嵌核心 yetone/magpie v0.1.7753（MIT）、Bun 1.4.2 含 JavaScriptCore／WebKit（MIT + LGPL-2.1）、fatedier/frp frpc v0.72.1（Apache-2.0）、Mochi Compose／iOS／Icons（Apache-2.0 / Lucide ISC）",
-      "notesSimplified": "全面开源首发（GPL-3.0）：完整公开 Android 端源代码、上游补丁（patches/.patch）、构建脚本与 CI 工作流至本仓库；官网同步迁移至 gh-pages 分支并升级 Mochi iOS 26/27 液态玻璃视觉 · 彻底修复 v0.9.0 启动闪退与页面神秘弹动：修复 MochiBackdrop 递归采样导致的 RenderNode 崩溃、全面接入 Mochi iOS 原生组件库（MochiBarGroup / MochiSwitch / MochiModalSheet / MochiLucideIcon）并新增自动防呆单元测试 · 升级原生下拉停驻刷新体验：优化下拉触发阈值（64dp）、修复 56dp 停驻空间显示与松手后的实质等待反馈，确保刷新完成后平滑弹回 · 内置更新检查备用通道同步更新至 gh-pages 分支 · 授权声明：Android 壳层正式采用 GNU GPL-3.0 全面开源；内嵌核心 yetone/magpie v0.1.7753（MIT）、Bun 1.4.2 含 JavaScriptCore/WebKit（MIT + LGPL-2.1）、fatedier/frp frpc v0.72.1（Apache-2.0）、Mochi Compose / iOS / Icons（Apache-2.0 / Lucide ISC）",
+      "notes": "首次完整開源（GPL-3.0）：公開 Android 端原始碼、上游補丁（patches/*.patch）、建置腳本與 CI 工作流至 github.com/Solitudeit/Magpie，官網同步遷移至 gh-pages 分支 · 修復 v0.9.0 啟動閃退及頁面異常位移問題：定位並解決 MochiBackdrop 遞迴取樣引發的 RenderNode 崩潰；全面接入 Mochi 原生元件，並補充單元回歸測試 · 最佳化下拉刷新停駐體驗：調整觸發門檻（64dp）、修正 56dp 停駐空間顯示與放手後的刷新等待回饋 · 內建更新檢查備援通道同步指向 gh-pages 分支 · 授權聲明：Android 殼層採 GNU GPL-3.0；內嵌核心 yetone/magpie v0.1.7753（MIT）、Bun 1.4.2 含 JavaScriptCore／WebKit（MIT + LGPL-2.1）、fatedier/frp frpc v0.72.1（Apache-2.0）、Mochi Compose（Apache-2.0 / Lucide ISC）",
+      "notesSimplified": "首次完整开源（GPL-3.0）：公开 Android 端源代码、上游补丁（patches/*.patch）、构建脚本与 CI 工作流至 github.com/Solitudeit/Magpie，官网同步迁移至 gh-pages 分支 · 修复 v0.9.0 启动闪退及页面异常位移问题：定位并解决 MochiBackdrop 递归采样引发的 RenderNode 崩溃；全面接入 Mochi 原生组件，并补充单元回归测试 · 优化下拉刷新停驻体验：调整触发阈值（64dp）、修复 56dp 停驻空间显示与松手后的刷新等待反馈 · 内置更新检查备用通道同步指向 gh-pages 分支 · 授权声明：Android 壳层采用 GNU GPL-3.0；内嵌核心 yetone/magpie v0.1.7753（MIT）、Bun 1.4.2 含 JavaScriptCore/WebKit（MIT + LGPL-2.1）、fatedier/frp frpc v0.72.1（Apache-2.0）、Mochi Compose（Apache-2.0 / Lucide ISC）",
       "page": "https://github.com/Solitudeit/Magpie/releases/tag/v0.9.1"
     },
     {
       "version": "v0.9.0",
       "date": "2026-12-28",
-      "notes": "全面接入 Mochi Compose／Mochi iOS 0.8.1：升級工具鏈至 compileSdk 36、AGP 8.9.1、Kotlin 2.3.21 與 Compose BOM 2026.02.00，全域套用真實 iOS 26.5 系統語意色板（IosPalette） · 液態玻璃底部標籤欄（MochiTabBar + MochiBackdrop）：即時折射下方捲動卡片與內容，按壓／滑動具備色散透鏡氣泡與觸感回饋，並完整保留零逐幀重組 Keep-Alive 切頁流暢度 · G2 連續曲率圓角與原生手感：全 App 卡片升級 ContinuousRoundedRectangle、開關升級 MochiSwitch（果凍彈性＋中點滑動觸感）、首頁頂欄按鈕換用 MochiIconButton，並全域啟用 iOS 越界回彈（ProvideMochiOverscroll）與邊到邊渲染 · 「設定 → 外觀與介面」新增兩項即時開關：可隨時切換「iOS 液態玻璃材質」（關閉即切回純實色）與「純黑深色背景（OLED）」（純黑 000000／分層深灰自由切換）；底部標籤欄亦可切換「標準標籤／精簡膠囊」 · 授權聲明：新增 Apache-2.0（mochi-compose／mochi-ios／mochi-icons、Capsule、Backdrop）；既有層維持 MIT（殼層／yetone/magpie v0.1.7753）、LGPL-2.1（Bun 1.4.2 內 JSC/WebKit）、Apache-2.0（fatedier/frp frpc v0.72.1）",
-      "notesSimplified": "全面接入 Mochi Compose / Mochi iOS 0.8.1：升级工具链至 compileSdk 36、AGP 8.9.1、Kotlin 2.3.21 与 Compose BOM 2026.02.00，全局套用真实 iOS 26.5 系统语义色板（IosPalette） · 液态玻璃底部标签栏（MochiTabBar + MochiBackdrop）：实时折射下方滚动卡片与内容，按压/滑动具备色散透镜气泡与触感反馈，并完整保留零逐帧重组 Keep-Alive 切页流畅度 · G2 连续曲率圆角与原生手感：全 App 卡片升级 ContinuousRoundedRectangle、开关升级 MochiSwitch（果冻弹性 + 中点滑动触感）、首页顶栏按钮换用 MochiIconButton，并全局启用 iOS 越界回弹（ProvideMochiOverscroll）与边到边渲染 · “设置 → 外观与界面”新增两项实时开关：可随时切换“iOS 液态玻璃材质”（关闭即切回纯实色）与“纯黑深色背景（OLED）”（纯黑 000000 / 分层深灰自由切换）；底部标签栏亦可切换“标准标签 / 精简胶囊” · 授权声明：新增 Apache-2.0（mochi-compose / mochi-ios / mochi-icons、Capsule、Backdrop）；既有层维持 MIT（壳层 / yetone/magpie v0.1.7753）、LGPL-2.1（Bun 1.4.2 内 JSC/WebKit）、Apache-2.0（fatedier/frp frpc v0.72.1）",
-      "page": "https://github.com/Solitudeit/Magpie/releases/tag/v0.9.0"
+      "notes": "接入 Mochi Compose 0.8.1 元件庫：升級工具鏈至 compileSdk 36、AGP 8.9.1、Kotlin 2.3.21 與 Compose BOM 2026.02.00，套用系統語意色板 · 液態玻璃底部標籤欄（MochiTabBar + MochiBackdrop）：即時折射下方捲動內容，保留 Keep-Alive 切頁流暢度 · 全 App 卡片升級連續曲率圓角、開關升級彈性 MochiSwitch，並啟用越界回彈與邊到邊渲染 · 「設定 → 外觀與介面」新增「液態玻璃材質」與「純黑深色背景（OLED）」即時開關 · 授權聲明：新增 Apache-2.0（Mochi Compose、Capsule、Backdrop）",
+      "notesSimplified": "接入 Mochi Compose 0.8.1 组件库：升级工具链至 compileSdk 36、AGP 8.9.1、Kotlin 2.3.21 与 Compose BOM 2026.02.00，应用系统语义色板 · 液态玻璃底部标签栏（MochiTabBar + MochiBackdrop）：实时折射下方滚动内容，保留 Keep-Alive 切页流畅度 · 全 App 卡片升级连续曲率圆角、开关升级弹性 MochiSwitch，并启用越界回弹与边到边渲染 · “设置 → 外观与界面”新增“液态玻璃材质”与“纯黑深色背景（OLED）”实时开关 · 授权声明：新增 Apache-2.0（Mochi Compose、Capsule、Backdrop）",
+      "page": ""
     },
     {
       "version": "v0.8.0",
       "date": "2026-12-26",
-      "notes": "上游核心同步升級至 yetone/magpie v0.1.7753（快進 1,278 個提交），完整保留本機 CORS 與跨平台通用官方思考檔位補丁，並同步 1,032 行第三方授權清單 · 內建 FRPC 異地存取（獨立設定頁）：內嵌官方 fatedier/frp v0.72.1（含 Android DNS 解析適配），提供獨立啟停總開關、隨閘道自啟與切網重連、純 frpc.toml 編輯器、即時日誌、回環金鑰安全防護一鍵開啟，以及「所有檔案存取權限」按需授權與 HTTPS 憑證路徑偵測 · 修復活動頁與首頁時間視窗統計 Bug：將核心不識別的 24h 修正為滾動視窗 last:24h 並附帶本機時區，補齊「24 小時／7 天／30 天／全部」切換與「僅看失敗」日誌篩選，日誌詳情直接顯示思考檔位與推理 Token · 根治分頁切換瞬間煞停卡頓感：消除第 1 幀閃跳、將轉場動畫進度完全隔離於 GPU 繪製層（零逐幀重組），並將懸浮導航列改為純 GPU 滑動指示器；全 App 五大頁面加入原生下拉刷新與即時覆蓋提示 · 思考檔位升級：模型頁新增「一鍵批次按官方規格補齊思考檔位」與單模型「一鍵實測思考是否生效」，是否真觸發思考與推理 Token 一測即知 · 首頁「今日活動」改為獨立底部彈窗（含近 24 小時流量、波形圖、熱門模型與近期請求，不再跳走）；快速連通測試支援直接點選模型／路由組與選擇思考檔位 · 插件商店改為點擊先開「插件詳情」彈窗、確認點按鈕才安裝，並內建外語免拍照免費雙路翻譯（Bing／Edge + Google 免金鑰自動降級、本機快取與原文／譯文切換） · 授權聲明：Android 殼層採 MIT（預編譯 APK 分發）；內嵌核心 yetone/magpie v0.1.7753（MIT）；內建 Bun 1.4.2（MIT，靜態連結 JavaScriptCore／WebKit 採 LGPL-2.1）；內建 fatedier/frp frpc v0.72.1（Apache-2.0）",
-      "notesSimplified": "上游核心同步升级至 yetone/magpie v0.1.7753（快进 1,278 个提交），完整保留本地 CORS 与跨平台通用官方思考档位补丁，并同步 1,032 行第三方授权清单 · 内置 FRPC 异地访问（独立设置页）：内嵌官方 fatedier/frp v0.72.1（含 Android DNS 解析适配），提供独立启停总开关、随网关自启与切网重连、纯 frpc.toml 编辑器、实时日志、回环密钥安全防护一键开启，以及“所有文件访问权限”按需授权与 HTTPS 证书路径检测 · 修复活动页与首页时间窗口统计 Bug：将核心不识别的 24h 修正为滚动窗口 last:24h 并附带本地时区，补齐“24 小时 / 7 天 / 30 天 / 全部”切换与“仅看失败”日志筛选，日志详情直接展示思考档位与推理 Token · 根治页面切换瞬间刹停卡顿感：消除第 1 帧闪跳、将转场动画进度完全隔离于 GPU 绘制层（零逐帧重组），并将悬浮导航栏改为纯 GPU 滑动指示器；全 App 五大页面加入原生下拉刷新与即时覆盖提示 · 思考档位升级：模型页新增“一键批量按官方规格补齐思考档位”与单模型“一键实测思考是否生效”，是否真触发思考与推理 Token 一测即知 · 首页“今日活动”改为独立底部弹窗（含近 24 小时流量、波形图、热门模型与近期请求，不再硬跳活动页）；快速连通测试支持直接点选模型/路由组与选择思考档位 · 插件商店改为点击先开“插件详情”弹窗、确认点按钮才安装，并内置外语免拍照免费双路翻译（Bing/Edge + Google 免密钥自动降级、本地缓存与原文/译文切换） · 授权声明：Android 壳层采用 MIT（预编译 APK 分发）；内嵌核心 yetone/magpie v0.1.7753（MIT）；内置 Bun 1.4.2（MIT，静态链接 JavaScriptCore/WebKit 采用 LGPL-2.1）；内置 fatedier/frp frpc v0.72.1（Apache-2.0）",
-      "page": "https://github.com/Solitudeit/Magpie/releases/tag/v0.8.0"
+      "notes": "上游核心同步升級至 yetone/magpie v0.1.7753，保留本機 CORS 與跨平台官方思考檔位補丁 · 內建 FRPC 異地存取：內嵌 fatedier/frp v0.72.1（含 Android DNS 適配），提供獨立啟停開關、frpc.toml 編輯器、即時日誌、回環金鑰保護與 HTTPS 憑證路徑偵測 · 修復活動頁時間視窗統計問題，補齊 24 小時／7 天／30 天／全部切換與僅看失敗篩選 · 最佳化分頁切換轉場流暢度，為五大主頁加入下拉刷新 · 模型頁新增批次按官方規格補齊思考檔位與單模型實測 · 插件商店改為點擊先開詳情彈窗，並內建外語免費雙路翻譯",
+      "notesSimplified": "上游核心同步升级至 yetone/magpie v0.1.7753，保留本地 CORS 与跨平台官方思考档位补丁 · 内置 FRPC 异地访问：内嵌 fatedier/frp v0.72.1（含 Android DNS 适配），提供独立启停开关、frpc.toml 编辑器、实时日志、回环密钥保护与 HTTPS 证书路径检测 · 修复活动页时间窗口统计问题，补齐 24 小时 / 7 天 / 30 天 / 全部切换与仅看失败筛选 · 优化分页切换转场流畅度，为五大主页加入下拉刷新 · 模型页新增批量按官方规格补齐思考档位与单模型实测 · 插件商店改为点击先开详情弹窗，并内置外语免费双路翻译",
+      "page": ""
     },
     {
       "version": "v0.7.9",
       "date": "2026-12-22",
-      "notes": "跨平台通用官方思考檔位補齊：核心修正非原廠託管／聚合／插件模型空檔位短路問題，並新增通用命名正規化與官方目錄最長子詞反查，讓任意平台拉取的模型盡可能自動繼承官方完整思考檔位 · 模型頁升級「思考檔位與官方規格」檢視與編輯器：列表直接顯示各模型思考檔位徽章，點擊即可勾選檔位、一鍵全選官方檔位、開關思考請求，並支援搜尋與智慧推薦「關聯官方模型規格（Same As）」一次補齊全部官方檔位與能力 · 徹底解決分頁切換過渡卡頓掉幀：主 5 個分頁改採懶加載常駐 Keep-Alive 容器（已開啟頁不重建、隱藏頁零 GPU 繪製），切換改走純 GPU graphicsLayer 輕快過渡並將背景刷新延後至動畫落定後執行，維持 debug 簽名即可直接覆蓋安裝並順暢高刷 · 授權聲明：Android 殼層採 MIT（預編譯 APK 分發）；內嵌核心 yetone/magpie v0.1.7006（MIT）；內建 Bun 1.4.2（MIT，靜態連結 JavaScriptCore／WebKit 採 LGPL-2.1）",
-      "notesSimplified": "跨平台通用官方思考档位补齐：核心修复非原厂托管/聚合/插件模型空档位短路问题，并新增通用命名归一化与官方目录最长子词反查，让任意平台拉取的模型尽可能自动继承官方完整思考档位 · 模型页升级“思考档位与官方规格”查看与编辑器：列表直接显示各模型思考档位徽章，点击即可勾选档位、一键全选官方档位、开关思考请求，并支持搜索与智能推荐“关联官方模型规格（Same As）”一次补齐全部官方档位与能力 · 彻底解决页面切换过渡卡顿掉帧：主 5 个标签页改采懒加载常驻 Keep-Alive 容器（已打开页面不重建、隐藏页零 GPU 绘制），切换改走纯 GPU graphicsLayer 轻快过渡并将后台刷新延后至动画落定后执行，保持 debug 签名即可直接覆盖安装并流畅高刷 · 授权声明：Android 壳层采用 MIT（预编译 APK 分发）；内嵌核心 yetone/magpie v0.1.7006（MIT）；内置 Bun 1.4.2（MIT，静态链接 JavaScriptCore/WebKit 采用 LGPL-2.1）",
-      "page": "https://github.com/Solitudeit/Magpie/releases/tag/v0.7.9"
+      "notes": "跨平台通用官方思考檔位補齊：修正非原廠託管／聚合模型空檔位短路問題，自動匹配官方完整思考檔位 · 模型頁升級思考檔位檢視與編輯器，支援關聯官方模型規格（Same As） · 主 5 個分頁改採懶加載常駐 Keep-Alive 容器與純 GPU 轉場",
+      "notesSimplified": "跨平台通用官方思考档位补齐：修复非原厂托管/聚合模型空档位短路问题，自动匹配官方完整思考档位 · 模型页升级思考档位查看与编辑器，支持关联官方模型规格（Same As） · 主 5 个标签页改采懒加载常驻 Keep-Alive 容器与纯 GPU 转场",
+      "page": ""
     },
     {
       "version": "v0.7.8",
       "date": "2026-12-22",
-      "notes": "啟動與省電深度最佳化：消除冷啟動多頁併發請求風暴，首頁與設定頁改為併行載入；背景看門狗改走輕量 GET /v1 並依亮屏 25 秒／息屏 90 秒動態調頻；前景通知去重避免反覆喚醒 · 核心監控與併發穩定性修復：修正進程退出回呼競態、協程取消同步中止底層網路連線並統一重拋 CancellationException；強化 Android 14+ 前景服務安全啟動與網路監聽註冊隔離 · 安全強化：修復 OAuth 本機回調網址偽造檢查（支援 IPv6 [::1] 與查詢參數）、備份路徑穿越防護，Android 13+ 複製金鑰與驗證碼自動標記敏感剪貼簿遮罩 · 圖示與動效升級：新增 .ico 內嵌 PNG 解碼器、修正純黑 SVG 深色反白與活動頁／路由建議品牌圖示顯示；升級 Apple 臨界阻尼彈簧分頁轉場、深色模式對比度與按鈕觸控熱區 · 授權聲明：Android 殼層採 MIT（預編譯 APK 分發）；內嵌核心 yetone/magpie v0.1.7006（MIT）；內建 Bun 1.4.2（MIT，靜態連結 JavaScriptCore／WebKit 採 LGPL-2.1）",
-      "notesSimplified": "启动与省电深度优化：消除冷启动多页面并发请求风暴，首页与设置页改为并行加载；后台看门狗改走轻量 GET /v1 并按亮屏 25 秒/息屏 90 秒动态调频；前台通知去重避免反复唤醒 · 核心监控与并发稳定性修复：修复进程退出回调竞态、协程取消同步中止底层网络连接并统一重抛 CancellationException；增强 Android 14+ 前台服务安全启动与网络监听注册隔离 · 安全增强：修复 OAuth 本地回调地址伪造校验（支持 IPv6 [::1] 与查询参数）、备份路径穿越防护，Android 13+ 复制密钥与验证码自动标记敏感剪贴板遮罩 · 图标与动效升级：新增 .ico 内嵌 PNG 解码器、修复纯黑 SVG 深色反白与活动页/路由建议品牌图标显示；升级 Apple 临界阻尼弹簧页面转场、深色模式对比度与按钮触控热区 · 授权声明：Android 壳层采用 MIT（预编译 APK 分发）；内嵌核心 yetone/magpie v0.1.7006（MIT）；内置 Bun 1.4.2（MIT，静态链接 JavaScriptCore/WebKit 采用 LGPL-2.1）",
-      "page": "https://github.com/Solitudeit/Magpie/releases/tag/v0.7.8"
+      "notes": "啟動與省電最佳化：消除冷啟動多頁併發請求，看門狗依亮屏 25 秒／息屏 90 秒動態調頻 · 修復核心退出回呼競態與 Android 14+ 前景服務啟動穩定性 · 安全強化：修復 OAuth 本機回調網址檢查、備份路徑穿越防護，Android 13+ 複製金鑰自動標記敏感剪貼簿遮罩",
+      "notesSimplified": "启动与省电优化：消除冷启动多页面并发请求，看门狗按亮屏 25 秒 / 息屏 90 秒动态调频 · 修复核心退出回调竞态与 Android 14+ 前台服务启动稳定性 · 安全增强：修复 OAuth 本机回调地址校验、备份路径穿越防护，Android 13+ 复制密钥自动标记敏感剪贴板遮罩",
+      "page": ""
     },
     {
       "version": "v0.7.7",
       "date": "2026-12-21",
-      "notes": "修復本機閘道 CORS 預檢與跨來源標頭：Chatbox Android、WebView、Electron 與本機瀏覽器工具（localhost、127.0.0.1、capacitor://localhost、ionic://localhost）開箱即用，無需手動設定 · 全面支援 OPTIONS 204 預檢（GET / POST / PUT / PATCH / DELETE / OPTIONS）與錯誤回應標頭，並嚴格保留安全防護（絕不回傳萬用字元 、阻擋任意外部網站與 Origin: null、外部白名單與區網存取仍強制驗證閘道 API Key） · 設定頁「進階閘道設定」新增跨來源網頁白名單（CORS Origins）管理，支援外部網頁、瀏覽器擴充與回環動態埠（如 http://127.0.0.1:） · 首頁閘道端點卡補齊第三方客戶端防踩坑提示（保留 http:// 與 provider/model 格式說明），並同步優化簡體用詞（「位址」→「地址」） · 授權聲明：Android 殼層採 MIT（預編譯 APK 分發）；內嵌核心 yetone/magpie v0.1.7006（MIT）；內建 Bun 1.4.2（MIT，靜態連結 JavaScriptCore／WebKit 採 LGPL-2.1）",
-      "notesSimplified": "修复本地网关 CORS 预检与跨源响应头：Chatbox Android、WebView、Electron 与本机浏览器工具（localhost、127.0.0.1、capacitor://localhost、ionic://localhost）开箱即用，无需手动配置 · 全面支持 OPTIONS 204 预检（GET / POST / PUT / PATCH / DELETE / OPTIONS）与错误响应头，并严格保留安全防护（绝不返回通配符 、拦截任意外部网站与 Origin: null、外部白名单与局域网访问仍强制校验网关 API Key） · 设置页“高级网关设置”新增跨源网页白名单（CORS Origins）管理，支持外部网页、浏览器扩展与回环动态端口（如 http://127.0.0.1:） · 首页网关端点卡片补齐第三方客户端防踩坑提示（保留 http:// 与 provider/model 格式说明），并同步优化简体用词（“位址”→“地址”） · 授权声明：Android 壳层采用 MIT（预编译 APK 分发）；内嵌核心 yetone/magpie v0.1.7006（MIT）；内置 Bun 1.4.2（MIT，静态链接 JavaScriptCore/WebKit 采用 LGPL-2.1）",
-      "page": "https://github.com/Solitudeit/Magpie/releases/tag/v0.7.7"
+      "notes": "修復本機閘道 CORS 預檢與跨來源標頭：Chatbox Android、WebView、Electron 與本機瀏覽器工具開箱即用 · 支援 OPTIONS 204 預檢與錯誤回應標頭，並保留安全防護（絕不回傳萬用字元 *、阻擋任意外部網站與 Origin: null、外部白名單與區網存取仍強制驗證 API Key） · 設定頁新增跨來源網頁白名單（CORS Origins），支援回環動態埠（如 http://127.0.0.1:*）",
+      "notesSimplified": "修复本机网关 CORS 预检与跨源响应头：Chatbox Android、WebView、Electron 与本机浏览器工具开箱即用 · 支持 OPTIONS 204 预检与错误响应头，并保留安全防护（绝不返回通配符 *、拦截任意外部网站与 Origin: null、外部白名单与局域网访问仍强制校验 API Key） · 设置页新增跨源网页白名单（CORS Origins），支持回环动态端口（如 http://127.0.0.1:*）",
+      "page": ""
     },
     {
       "version": "v0.7.6",
       "date": "2026-12-21",
-      "notes": "上游核心快進至 v0.1.7006（同步最新 THIRDPARTYNOTICES，含 Temml 0.14.1 與 KaTeX 字型，並納入長對話解析與回應快取記憶體上限最佳化） · 閘道啟動時自動關閉核心背景自更新輪詢，統一由 Android 端更新檢查接管 · 安裝包內建三層授權聲明（NOTICE.txt、殼層 LICENSE-Magpie-Shell.txt、核心 THIRDPARTYNOTICES），設定頁升級為三頁籤授權檢視器 · 授權聲明：Android 殼層採 MIT（預編譯 APK 分發）；內嵌核心 yetone/magpie（MIT）；內建 Bun 1.4.2（MIT，靜態連結 JavaScriptCore／WebKit 採 LGPL-2.1）",
-      "notesSimplified": "上游核心快进至 v0.1.7006（同步最新 THIRDPARTYNOTICES，含 Temml 0.14.1 与 KaTeX 字体，并纳入长对话解析与响应缓存内存上限优化） · 网关启动时自动关闭核心后台自更新轮询，统一由 Android 端更新检查接管 · 安装包内置三层授权声明（NOTICE.txt、壳层 LICENSE-Magpie-Shell.txt、核心 THIRDPARTYNOTICES），设置页升级为三标签页授权查看器 · 授权声明：Android 壳层采用 MIT（预编译 APK 分发）；内嵌核心 yetone/magpie（MIT）；内置 Bun 1.4.2（MIT，静态链接 JavaScriptCore/WebKit 采用 LGPL-2.1）",
-      "page": "https://github.com/Solitudeit/Magpie/releases/tag/v0.7.6"
+      "notes": "上游核心快進至 v0.1.7006，同步最新 THIRD_PARTY_NOTICES（含 Temml 0.14.1 與 KaTeX 字型） · 閘道啟動時自動關閉核心背景自更新輪詢，統一由 Android 端接管 · 內建三層授權聲明與三頁籤授權檢視器",
+      "notesSimplified": "上游核心快进至 v0.1.7006，同步最新 THIRD_PARTY_NOTICES（含 Temml 0.14.1 与 KaTeX 字体） · 网关启动时自动关闭核心后台自更新轮询，统一由 Android 端接管 · 内置三层授权声明与三标签页授权查看器",
+      "page": ""
     },
     {
       "version": "v0.7.5",
       "date": "2026-12-20",
-      "notes": "新增官網靜態清單更新檢查（支援備援通道與 24 小時啟動靜默檢查） · 支援繁／簡雙語更新日誌、一鍵複製 SHA-256 與瀏覽器跳轉下載 · 設定頁新增「檢查更新」與「啟動時自動檢查更新」開關",
-      "notesSimplified": "新增官网静态清单更新检查（支持备用通道与 24 小时启动静默检查） · 支持繁/简双语更新日志、一键复制 SHA-256 与浏览器跳转下载 · 设置页新增“检查更新”与“启动时自动检查更新”开关",
-      "page": "https://github.com/Solitudeit/Magpie/releases/tag/v0.7.5"
+      "notes": "新增官網靜態清單更新檢查（支援備援通道與 24 小時啟動靜默檢查） · 支援繁／簡雙語更新日誌、一鍵複製 SHA-256 與瀏覽器跳轉下載",
+      "notesSimplified": "新增官网静态清单更新检查（支持备用通道与 24 小时启动静默检查） · 支持繁/简双语更新日志、一键复制 SHA-256 与浏览器跳转下载",
+      "page": ""
     },
     {
       "version": "v0.7.4",
       "date": "2026-12-20",
-      "notes": "首次支援官方簡體中文介面：新增「繁體中文 / 簡體中文 / 跟隨系統」顯示語言設定。 · 內建 384 組詞彙與 597 個字元／標點轉換，簡體模式使用大陸慣用詞彙與標點。 · 補齊 2 處漏翻的介面字串。 · 核心版本 v0.1.6068（與 v0.7.3 相同）。",
-      "notesSimplified": "首次支持官方简体中文界面：新增“繁体中文 / 简体中文 / 跟随系统”显示语言设置。 · 内置 384 组词汇与 597 个字符/标点转换，简体模式使用大陆惯用词汇与标点。 · 补齐 2 处漏翻的界面文案。 · 核心版本 v0.1.6068（与 v0.7.3 相同）。",
-      "page": "https://github.com/Solitudeit/Magpie/releases/tag/v0.7.4"
+      "notes": "首次支援官方簡體中文介面：新增「繁體中文 / 簡體中文 / 跟隨系統」顯示語言設定與大陸慣用詞彙轉換",
+      "notesSimplified": "首次支持官方简体中文界面：新增“繁体中文 / 简体中文 / 跟随系统”显示语言设置与大陆惯用词汇转换",
+      "page": ""
     },
     {
       "version": "v0.7.3",
       "date": "2026-12-20",
-      "notes": "全量上游 Schema 校準、原子 provider/route 切換、可選登入步驟一鍵跳過（完整支援訊飛 Loomy 等簡訊登入）、Mistral 金鑰落盤修復。",
-      "notesSimplified": "全量上游 Schema 校准、原子 provider/route 切换、可选登录步骤一键跳过（完整支持讯飞 Loomy 等短信登录）、Mistral 密钥落盘修复。",
-      "page": "https://github.com/Solitudeit/Magpie/releases/tag/v0.7.3"
+      "notes": "全量上游 Schema 校準、原子 provider/route 切換、可選登入步驟一鍵跳過（支援訊飛 Loomy 等簡訊登入）、Mistral 金鑰落盤修復",
+      "notesSimplified": "全量上游 Schema 校准、原子 provider/route 切换、可选登录步骤一键跳过（支持讯飞 Loomy 等短信登录）、Mistral 密钥落盘修复",
+      "page": ""
     },
     {
       "version": "v0.7.2",
       "date": "",
-      "notes": "平台級多帳號分配模式切換（支援嚴格優先消耗主號額度）與主號置頂同步。",
-      "notesSimplified": "平台级多账号分配模式切换（支持严格优先消耗主账号额度）与主账号置顶同步。",
+      "notes": "平台級多帳號分配模式切換（支援嚴格優先消耗主帳號額度）與主帳號置頂同步",
+      "notesSimplified": "平台级多账号分配模式切换（支持严格优先消耗主账号额度）与主账号置顶同步",
       "page": ""
     },
     {
       "version": "v0.7.0",
       "date": "",
-      "notes": "多帳號單號額度上限／併發限流／權重、全域防卡頓首字秒切、10 種調度策略與條件自動分流規則。",
-      "notesSimplified": "多账号单账号额度上限/并发限流/权重、全局防卡顿首字秒切、10 种调度策略与条件自动分流规则。",
+      "notes": "多帳號單號額度上限／併發限流／權重、全域防卡頓首字秒切、10 種調度策略與條件自動分流規則",
+      "notesSimplified": "多账号单账号额度上限 / 并发限流 / 权重、全局防卡顿首字秒切、10 种调度策略与条件自动分流规则",
       "page": ""
     },
     {
       "version": "v0.6.7",
       "date": "",
-      "notes": "MATERIAL STUDY · 001 × iOS 26 霧面幾何視覺全面升級。",
-      "notesSimplified": "MATERIAL STUDY · 001 × iOS 26 磨砂几何视觉全面升级。",
+      "notes": "視覺改版：全新霧面幾何卡片與原生風格材質",
+      "notesSimplified": "视觉改版：全新磨砂几何卡片与原生风格材质",
       "page": ""
     }
   ]

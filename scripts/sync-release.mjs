@@ -76,7 +76,9 @@ function formatSize(bytes) {
 function stripMarkdown(text) {
   return String(text || '')
     .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-    .replace(/[`*_>#]/g, '')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/__([^_]+)__/g, '$1')
+    .replace(/[`>#]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
 }
