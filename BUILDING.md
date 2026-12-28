@@ -1,63 +1,60 @@
-# Building Magpie for Android from Source
+# Building from Source
 
-This guide explains how to reproduce a complete Magpie for Android build on Linux or macOS, including the Go gateway core (`libmagpie.so`), Bun plugin runtime (`libbun.so`), `frpc` tunnel client (`libfrpc.so`), and Android APK.
+How to build Magpie for Android from scratch on Linux or macOS, including the three native binaries (`libmagpie.so`, `libbun.so`, `libfrpc.so`) and the APK.
 
-## 1. Prerequisites
+## 1. Toolchain
 
-- **JDK**: 17 (Temurin / OpenJDK 17)
-- **Go**: >= 1.26 (required by the pinned upstream core)
-- **Android SDK**: `compileSdk = 36`, `build-tools;36.0.0`, `platform-tools`
-- **CLI Tools**: `git`, `curl`, `unzip`, `sha256sum`
+You need:
 
-You can verify (or bootstrap) the required toolchain using the helper script:
+- JDK 17 (Temurin / OpenJDK 17)
+- Go 1.26 or newer
+- Android SDK with `platforms;android-36`, `build-tools;36.0.0`, and `platform-tools`
+- `git`, `curl`, `unzip`, `sha256sum`
+
+Run the check script first:
 
 ```bash
 chmod +x gradlew scripts/*.sh
 ./scripts/setup-toolchain.sh
 ```
 
-> If `ANDROID_HOME` / `ANDROID_SDK_ROOT` is not set in your environment, create `local.properties` (ignored by Git) in the repository root:
-> ```properties
-> sdk.dir=/path/to/your/android-sdk
-> ```
+If `ANDROID_HOME` is not set in your shell, point Gradle at your SDK via `local.properties` in the repo root (git-ignored):
 
-## 2. Build Upstream Core & Fetch Bun Runtime
+```properties
+sdk.dir=/path/to/your/android-sdk
+```
 
-`scripts/build-core.sh` fetches the pinned upstream `yetone/magpie` commit, applies `patches/*.patch` (local CORS support and cross-platform official reasoning efforts), cross-compiles `android/arm64` to `app/src/main/jniLibs/arm64-v8a/libmagpie.so`, syncs `THIRD_PARTY_NOTICES` and brand icons, and downloads & SHA-256 verifies the official Bun 1.4.2 Android arm64 binary as `libbun.so`:
+## 2. Build the Go core & fetch Bun
+
+`scripts/build-core.sh` checks out the pinned `yetone/magpie` commit, applies `patches/*.patch`, cross-compiles `android/arm64` into `app/src/main/jniLibs/arm64-v8a/libmagpie.so`, copies `THIRD_PARTY_NOTICES` and provider icons, and downloads + SHA-256 checks the official Bun 1.4.2 Android arm64 build as `libbun.so`.
 
 ```bash
 ./scripts/build-core.sh
 ```
 
-To also build the `x86_64` ABI for emulators:
+Need an `x86_64` emulator build too?
 
 ```bash
 INCLUDE_X86_64=1 ./scripts/build-core.sh
 ```
 
-## 3. Build Bundled `frpc`
+## 3. Build `frpc`
 
-`scripts/build-frpc.sh` fetches the pinned `fatedier/frp` release (`v0.72.1`), injects an Android-only pure-Go DNS resolver initializer (`cmd/frpc/android_dns_init.go`), and outputs `app/src/main/jniLibs/arm64-v8a/libfrpc.so`:
+`scripts/build-frpc.sh` checks out `fatedier/frp` `v0.72.1`, adds an Android-only pure-Go DNS resolver hook (`cmd/frpc/android_dns_init.go`, since Android has no `/etc/resolv.conf`), and builds `app/src/main/jniLibs/arm64-v8a/libfrpc.so`.
 
 ```bash
 ./scripts/build-frpc.sh
 ```
 
-## 4. Run Tests & Assemble APK
+## 4. Test & package the APK
 
 ```bash
-# Run all JVM unit tests
 ./gradlew :app:testDebugUnitTest
-
-# Assemble Debug APK (outputs app/build/outputs/apk/debug/Magpie_v*-debug.apk)
 ./gradlew :app:assembleDebug
-
-# Optional: Assemble Release APK (configure signing in Gradle first)
-./gradlew :app:assembleRelease
 ```
 
-APK filenames automatically match `versionName` (e.g., `Magpie_v0.9.1-debug.apk`), and the packaging task cleans older APK files in the same output directory.
+The APK lands at `app/build/outputs/apk/debug/Magpie_v<version>-debug.apk`. The packaging task deletes older APKs in that folder automatically. For a signed release APK, configure your own signing block in `app/build.gradle.kts` and run `./gradlew :app:assembleRelease`.
 
-## 5. Why Native `.so` Binaries Are Not Committed to Git
+## Why `.so` files aren't in Git
 
-`libmagpie.so`, `libbun.so`, and `libfrpc.so` total over 220 MB (with a single binary exceeding GitHub's 100 MB file size limit). All native binaries are reproducibly built or verified by `scripts/build-core.sh` and `scripts/build-frpc.sh` using pinned commits/tags and SHA-256 checksums.
+`libmagpie.so`, `libbun.so`, and `libfrpc.so` add up to over 220 MB (with a single file over GitHub's 100 MB limit). Both build scripts pin exact commits/tags and verify checksums so anyone can reproduce the same binaries locally.

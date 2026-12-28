@@ -4,85 +4,79 @@
 [![Android](https://img.shields.io/badge/Android-8.0%2B%20(arm64--v8a)-3DDC84.svg)](https://magpie.zlfrp.top/)
 [![Website](https://img.shields.io/badge/Website-magpie.zlfrp.top-007AFF.svg)](https://magpie.zlfrp.top/)
 
-A local-first AI model aggregation and smart routing gateway for Android, built on top of the open-source [yetone/magpie](https://github.com/yetone/magpie) Go core and the native Bun plugin runtime.
+Magpie for Android wraps the open-source [yetone/magpie](https://github.com/yetone/magpie) Go gateway into a native Android app. Turn a daily or spare Android phone into a local AI gateway on `127.0.0.1:3425`, share it over Wi-Fi, or reach it remotely through the built-in `frpc` client.
 
-> **Official Website & Downloads**: [magpie.zlfrp.top](https://magpie.zlfrp.top/) (繁體中文) · [magpie.zlfrp.top/zh-CN/](https://magpie.zlfrp.top/zh-CN/) (简体中文)
-
----
-
-## Key Features
-
-- **Unified Local AI Gateway**: Exposes OpenAI (`/v1`), Anthropic, and Gemini (`/v1beta`) compatible endpoints on `127.0.0.1:3425` or LAN, with built-in safe local CORS support for clients such as Claude Code, Codex CLI, OpenCode, Cherry Studio, and Chatbox.
-- **Multi-Provider & Multi-Account Management**: Bundles a native arm64 Bun runtime (`libbun.so`) for 80+ community plugins, supporting browser OAuth, Device Code, SMS verification, Cookie, and Setup Token sign-in. Isolates multiple accounts per provider with 10 scheduling strategies (primary-first, earliest reset, drain-first, round-robin, balance-first, weighted, etc.).
-- **Official Reasoning Efforts & Conditional Routing**: Cross-platform reasoning-effort normalization and one-tap live verification per model, paired with TTFT failover, busy-queue buffering, and rule-based routing for vision, long-context, summary, and high-reasoning requests.
-- **Built-in FRPC Remote Access**: Embeds `fatedier/frp` (`frpc v0.72.1`) with an Android pure-Go DNS resolver adapter, dedicated enable/disable toggle, `frpc.toml` editor, one-tap loopback API key enforcement, and local HTTPS certificate path detection.
-- **Mochi iOS 26/27 Liquid Glass Native UI**: Built with Jetpack Compose and [Mochi Compose / iOS](https://github.com/feice11/mochi-compose), featuring a live-refracting Liquid Glass tab bar, G2 continuous corners, elastic switches, native pull-to-refresh hold feedback, optional OLED pure-black dark mode, and Traditional / Simplified Chinese UI switching.
-- **Local-First Privacy & Background Keep-Alive**: All OAuth tokens, API keys, and request logs stay inside the device's app sandbox and connect directly to official provider endpoints. Includes a Foreground Service, crash-backoff watchdog, JobScheduler periodic guard, and boot receiver.
+Website & prebuilt downloads: [magpie.zlfrp.top](https://magpie.zlfrp.top/) (繁體中文) · [magpie.zlfrp.top/zh-CN/](https://magpie.zlfrp.top/zh-CN/) (简体中文)
 
 ---
 
-## Download & Install
+## What it does
 
-Grab the latest prebuilt `Magpie_v*-debug.apk` (`arm64-v8a`, Android 8.0+) from [GitHub Releases](https://github.com/Solitudeit/Magpie/releases) or the [official website](https://magpie.zlfrp.top/). Always verify the accompanying `.sha256` checksum before installing.
+- Runs OpenAI (`/v1`), Anthropic, and Gemini (`/v1beta`) compatible endpoints directly on your phone. Works with Claude Code, Codex CLI, OpenCode, Cherry Studio, Chatbox, and regular `curl` requests, including safe local CORS for WebView/browser clients.
+- Bundles the arm64 Bun 1.4.2 runtime (`libbun.so`) so you can install community plugins and sign in via browser OAuth, Device Code, SMS verification, cookies, or setup tokens without setting up Termux.
+- Handles multiple accounts per provider with per-account quota caps, concurrency limits, and 10 scheduling strategies (primary-first, earliest reset, drain-first, round-robin, balance-first, weighted, etc.).
+- Switches to a fallback upstream automatically if first-token latency times out, queues requests when an account is busy instead of bouncing `429`, and routes requests inside a single `group/daily` endpoint based on images, context length, or reasoning effort.
+- Normalizes reasoning efforts across providers and lets you run a quick live check on any model to verify whether thinking tokens are actually returned.
+- Ships with `fatedier/frp` (`frpc v0.72.1`) patched for Android pure-Go DNS resolution, with its own on/off switch, `frpc.toml` editor, local HTTPS cert path checks, and one-tap loopback API key lock.
+- Uses Jetpack Compose + [Mochi Compose / iOS](https://github.com/feice11/mochi-compose) for the UI, with optional Liquid Glass or solid surfaces, OLED pure-black dark mode, and Traditional / Simplified Chinese switching.
+- Keeps all credentials, tokens, and logs inside the Android app sandbox. No relay server sits between your phone and the upstream AI APIs.
 
 ---
 
-## Building from Source
+## Install
 
-See [BUILDING.md](./BUILDING.md) for full toolchain prerequisites and reproducible build steps (cross-compiling the upstream Go core with `patches/*.patch`, downloading & verifying Bun 1.4.2, building `frpc`, running tests, and assembling the APK).
+Download `Magpie_v*-debug.apk` (`arm64-v8a`, Android 8.0+) from [GitHub Releases](https://github.com/Solitudeit/Magpie/releases) or [magpie.zlfrp.top](https://magpie.zlfrp.top/), and verify the `.sha256` file before installing.
 
-Quick start:
+The APK is around 129 MB because it packs the arm64 Go core (`libmagpie.so`), Bun runtime (`libbun.so`), `frpc` (`libfrpc.so`), and provider icons so it works out of the box with no external runtime.
+
+---
+
+## Build from source
+
+Full prerequisites and details are in [BUILDING.md](./BUILDING.md). If you already have JDK 17, Go >= 1.26, and Android SDK 36 installed:
 
 ```bash
-# 1. Cross-compile upstream Magpie Go core (applying patches/*.patch) & fetch Bun 1.4.2
 ./scripts/build-core.sh
-
-# 2. Cross-compile bundled frpc v0.72.1 with Android DNS support
 ./scripts/build-frpc.sh
-
-# 3. Run unit tests and assemble the debug APK
 ./gradlew :app:testDebugUnitTest :app:assembleDebug
 ```
 
 ---
 
-## Repository Layout
+## Layout
 
 ```text
 .
-├── app/                     # Android Jetpack Compose source code & JVM unit tests
-├── patches/                 # Android-specific patches applied to upstream yetone/magpie
+├── app/                     # Android Compose app & unit tests
+├── patches/                 # Android patches applied to upstream yetone/magpie
 │   ├── android-cors.patch
 │   └── android-reasoning-efforts.patch
-├── scripts/                 # Toolchain check, Go core, Bun, and frpc build scripts
-│   ├── setup-toolchain.sh
-│   ├── build-core.sh
-│   └── build-frpc.sh
-├── .github/workflows/       # Android CI build & automated gh-pages release sync
-├── BUILDING.md              # Detailed build instructions
-└── LICENSE                  # GNU General Public License v3.0
+├── scripts/                 # Toolchain check, Go core + Bun, and frpc build scripts
+├── .github/workflows/       # Android CI & automatic gh-pages release sync
+├── BUILDING.md
+└── LICENSE                  # GNU GPL-3.0
 ```
 
-> The static product website lives on the [`gh-pages`](https://github.com/Solitudeit/Magpie/tree/gh-pages) branch and is deployed via GitHub Pages to [magpie.zlfrp.top](https://magpie.zlfrp.top/).
+The static website is maintained on the [`gh-pages`](https://github.com/Solitudeit/Magpie/tree/gh-pages) branch.
 
 ---
 
-## License & Layered Attribution
+## Licenses
 
-This project and its distributed APK consist of five clearly separated layers with fully compatible open-source licenses:
+The APK packages five parts with compatible open-source licenses:
 
-| Layer | Component | License | Upstream / Source |
-| :--- | :--- | :--- | :--- |
-| 1. Android Shell | Magpie for Android (`com.magpie.android`) | **GPL-3.0** | This repository ([`LICENSE`](./LICENSE)) |
-| 2. Gateway Core | `yetone/magpie` (`libmagpie.so`) + `patches/*.patch` | **MIT** | [yetone/magpie](https://github.com/yetone/magpie) |
-| 3. Plugin Runtime | Bun 1.4.2 (`libbun.so`) + JavaScriptCore / WebKit | **MIT + LGPL-2.1** | [oven-sh/bun](https://github.com/oven-sh/bun) / [oven-sh/webkit](https://github.com/oven-sh/webkit) |
-| 4. Tunnel Client | `fatedier/frp` `frpc v0.72.1` (`libfrpc.so`) | **Apache-2.0** | [fatedier/frp](https://github.com/fatedier/frp) |
-| 5. UI & Libraries | Mochi Compose / iOS / Icons, Capsule, Backdrop, AndroidX, OkHttp, Coil, Lucide | **Apache-2.0 / ISC** | [feice11/mochi-compose](https://github.com/feice11/mochi-compose) |
+| Part | License | Source |
+| :--- | :--- | :--- |
+| Android app shell (`com.magpie.android`) | **GPL-3.0** | This repo ([`LICENSE`](./LICENSE)) |
+| Gateway core (`libmagpie.so`) + `patches/*.patch` | **MIT** | [yetone/magpie](https://github.com/yetone/magpie) |
+| Bun 1.4.2 (`libbun.so`, statically links JSC/WebKit) | **MIT + LGPL-2.1** | [oven-sh/bun](https://github.com/oven-sh/bun) / [oven-sh/webkit](https://github.com/oven-sh/webkit) |
+| Bundled `frpc v0.72.1` (`libfrpc.so`) | **Apache-2.0** | [fatedier/frp](https://github.com/fatedier/frp) |
+| UI & Kotlin/Android dependencies (Mochi Compose/iOS/Icons, Capsule, Backdrop, AndroidX, OkHttp, Coil, Lucide) | **Apache-2.0 / ISC** | [feice11/mochi-compose](https://github.com/feice11/mochi-compose) |
 
-Full third-party attribution and LGPL-2.1 relinking instructions are bundled in [`app/src/main/assets/NOTICE.txt`](./app/src/main/assets/NOTICE.txt).
+See [`app/src/main/assets/NOTICE.txt`](./app/src/main/assets/NOTICE.txt) for full third-party notices and LGPL-2.1 relinking steps.
 
 ---
 
 ## Disclaimer
 
-This software is provided free and open source **"AS-IS"**, without warranty of any kind. Provider APIs, OAuth flows, rate limits, and account compliance policies may change at any time and are outside the control of this project. Users are solely responsible for securing local/LAN access and complying with applicable third-party terms. This project is independent and not affiliated with or endorsed by any AI provider or upstream `yetone/magpie`.
+Provided as-is, with no guarantee of uptime, safety, or long-term compatibility. Third-party AI APIs, OAuth flows, and rate-limit policies change often and are outside this project's control. Make sure you set a dedicated Caller Key before exposing the gateway on LAN or over `frpc`. This is an independent project and is not affiliated with any AI provider or upstream `yetone/magpie`.
