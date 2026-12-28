@@ -25,6 +25,9 @@ html {
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  overflow-x: hidden;
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 a, button, summary, label, input, select, textarea, [role="tab"], [role="button"] {
@@ -44,8 +47,11 @@ body {
   text-rendering: optimizeLegibility;
   overflow-x: hidden;
   overflow-x: clip;
+  max-width: 100%;
   transition: background-color .3s ease, color .25s ease;
 }
+
+main { overflow-x: clip; }
 
 body.drawer-open { overflow: hidden; }
 
@@ -215,6 +221,9 @@ section[id],
   font-size: 13px;
   font-weight: 600;
   letter-spacing: -.01em;
+  max-width: calc(100vw - 24px);
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
@@ -693,7 +702,7 @@ body.scrolled .navbar { border-color: var(--border-active); }
    Hero — Editorial Glass Stage + Live Mochi Phone & Appearance Controls
    ========================================================================== */
 
-.hero { padding: 56px 0 88px; }
+.hero { padding: 56px 0 88px; overflow-x: clip; }
 
 .hero-grid {
   display: grid;
@@ -717,8 +726,8 @@ body.scrolled .navbar { border-color: var(--border-active); }
   position: absolute;
   left: 50%;
   top: 46%;
-  width: 440px;
-  height: 440px;
+  width: min(420px, 86vw);
+  height: min(420px, 86vw);
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: radial-gradient(circle, var(--orb-1) 0%, var(--orb-2) 45%, transparent 72%);
@@ -895,7 +904,8 @@ body.scrolled .navbar { border-color: var(--border-active); }
 .phone {
   position: relative;
   z-index: 2;
-  width: 356px;
+  width: min(356px, calc(100% - 6px));
+  max-width: 100%;
   flex: none;
   padding: 9px;
   border-radius: 44px;
@@ -1627,7 +1637,7 @@ button.p-btn:active { transform: scale(.93); }
    Sections & Headings
    ========================================================================== */
 
-.section { padding: 104px 0; position: relative; z-index: 2; }
+.section { padding: 104px 0; position: relative; z-index: 2; overflow-x: clip; }
 .section--tint {
   background: var(--bg-tint);
   border-top: 1px solid var(--border-subtle);
@@ -2139,6 +2149,7 @@ button.p-btn:active { transform: scale(.93); }
    Download Center (Flagship Liquid Glass Card)
    ========================================================================== */
 
+.dl-main { min-width: 0; }
 .download-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 236px;
@@ -2426,7 +2437,8 @@ button.p-btn:active { transform: scale(.93); }
 
 @media (max-width: 820px) {
   .sec-grid { grid-template-columns: 1fr; }
-  .download-card { grid-template-columns: 1fr; }
+  .dl-main { min-width: 0; }
+.download-card { grid-template-columns: 1fr; }
   .qr-card { max-width: 200px; margin: 0 auto; }
 }
 
@@ -2458,10 +2470,14 @@ button.p-btn:active { transform: scale(.93); }
   .mochi-lab-sep { display: none; }
 }
 
+@media (max-width: 420px) {
+  .phone-key { display: none; }
+  .phone { width: 100%; max-width: 344px; }
+}
+
 @media (max-width: 390px) {
   .nav-dl { width: 38px; padding: 0; justify-content: center; }
   .nav-dl span { display: none; }
-  .phone { width: 100%; max-width: 320px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
