@@ -4,6 +4,8 @@
 [![Android](https://img.shields.io/badge/Android-8.0%2B%20(arm64--v8a)-3DDC84.svg)](https://magpie.zlfrp.top/)
 [![Website](https://img.shields.io/badge/Website-magpie.zlfrp.top-007AFF.svg)](https://magpie.zlfrp.top/)
 
+**English** · [简体中文](./README.zh-CN.md)
+
 Magpie for Android wraps the open-source [yetone/magpie](https://github.com/yetone/magpie) Go gateway into a native Android app. Turn a daily or spare Android phone into a local AI gateway on `127.0.0.1:3425`, share it over Wi-Fi, or reach it remotely through the built-in `frpc` client.
 
 Website & prebuilt downloads: [magpie.zlfrp.top](https://magpie.zlfrp.top/) (繁體中文) · [magpie.zlfrp.top/zh-CN/](https://magpie.zlfrp.top/zh-CN/) (简体中文)
