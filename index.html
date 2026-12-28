@@ -194,19 +194,27 @@
         <div class="hero-visual">
           <div class="hero-halo" aria-hidden="true"></div>
           <div class="phone" aria-label="Magpie App 互動預覽">
+            <span class="phone-key phone-key--action" aria-hidden="true"></span>
+            <span class="phone-key phone-key--volup" aria-hidden="true"></span>
+            <span class="phone-key phone-key--voldn" aria-hidden="true"></span>
+            <span class="phone-key phone-key--power" aria-hidden="true"></span>
+
             <div class="phone-screen">
               <div class="p-status" aria-hidden="true">
-                <span>09:57</span>
-                <span class="p-island"></span>
+                <span>09:41</span>
+                <span class="p-island">
+                  <span class="p-island-dot" id="pIslandDot"></span>
+                  <span class="p-island-cam"></span>
+                </span>
                 <span class="p-status-r">
                   <svg viewBox="0 0 16 12" width="14" height="11"><path d="M1 11V8M5 11V5M9 11V3M13 11V1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
                   <span>5G</span>
-                  <span class="p-batt">71</span>
+                  <span class="p-batt">86</span>
                 </span>
               </div>
 
               <div class="phone-body">
-                <!-- 閘道 -->
+                <!-- Tab 1: Gateway -->
                 <section class="p-panel active" data-panel="gateway" role="tabpanel" id="ppanel-gateway" aria-labelledby="ptab-gateway">
                   <div class="p-head">
                     <div>
@@ -214,8 +222,8 @@
                       <div class="p-sub" id="p-gw-sub">閘道 · 127.0.0.1:3425</div>
                     </div>
                     <div class="p-head-actions">
-                      <span class="p-round" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 8a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-8V3"/></svg></span>
-                      <span class="p-round" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21h-4v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3v-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.6V3h4v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.1v4H21a1.7 1.7 0 0 0-1.6 1z"/></svg></span>
+                      <button type="button" class="p-round" data-phone-tab="models" aria-label="模型"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 8a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-8V3"/></svg></button>
+                      <button type="button" class="p-round" data-phone-tab="routes" aria-label="路由"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
                     </div>
                   </div>
 
@@ -244,32 +252,29 @@
                   </div>
 
                   <div class="p-stats3">
-                    <div class="p-card">
+                    <button type="button" class="p-kpi" data-phone-tab="platforms">
                       <div class="p-label">線上平台</div>
-                      <div class="p-stat">6</div>
-                      <div class="p-hint">帳號管理</div>
-                    </div>
-                    <div class="p-card">
+                      <div class="p-stat blue" id="pKpiPlat">5</div>
+                    </button>
+                    <button type="button" class="p-kpi" data-phone-tab="models">
                       <div class="p-label">對話模型</div>
                       <div class="p-stat">34</div>
-                      <div class="p-hint">模型開關</div>
-                    </div>
-                    <div class="p-card">
+                    </button>
+                    <button type="button" class="p-kpi" data-phone-tab="routes">
                       <div class="p-label">路由組</div>
                       <div class="p-stat">7</div>
-                      <div class="p-hint">智慧調度</div>
-                    </div>
+                    </button>
                   </div>
 
                   <div class="p-card">
                     <div class="p-between">
                       <div class="p-strong">今日活動</div>
-                      <button type="button" class="p-link p-link-btn" data-phone-tab="activity">額度與日誌 ›</button>
+                      <button type="button" class="p-link p-link-btn" data-phone-tab="activity">看詳情 ›</button>
                     </div>
-                    <div class="p-stats3 p-stats-flat">
+                    <div class="p-stats3 p-stats-flat" style="margin-top:8px">
                       <div>
                         <div class="p-label">請求數</div>
-                        <div class="p-stat">4185</div>
+                        <div class="p-stat">4,185</div>
                       </div>
                       <div>
                         <div class="p-label">總 Token</div>
@@ -277,12 +282,23 @@
                       </div>
                       <div>
                         <div class="p-label">平均首字</div>
-                        <div class="p-stat amber">4.3s</div>
+                        <div class="p-stat amber">1.8s</div>
                       </div>
                     </div>
-                    <div class="p-dots" aria-hidden="true">
-                      <div class="p-dots-line"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-                      <div class="p-dots-labels"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+                    <div class="p-spark" aria-hidden="true">
+                      <svg viewBox="0 0 280 52" preserveAspectRatio="none">
+                        <defs>
+                          <linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#0A84FF" stop-opacity="0.34"/>
+                            <stop offset="100%" stop-color="#0A84FF" stop-opacity="0"/>
+                          </linearGradient>
+                        </defs>
+                        <path d="M0 44 C26 42, 34 34, 56 32 C78 30, 86 18, 114 20 C140 22, 152 30, 178 16 C204 2, 224 10, 246 18 C260 22, 270 15, 280 12 L280 52 L0 52 Z" fill="url(#sparkFill)"/>
+                        <path d="M0 44 C26 42, 34 34, 56 32 C78 30, 86 18, 114 20 C140 22, 152 30, 178 16 C204 2, 224 10, 246 18 C260 22, 270 15, 280 12" fill="none" stroke="#0A84FF" stroke-width="2.4" stroke-linecap="round"/>
+                        <circle cx="204" cy="7.5" r="4" fill="#0A84FF"/>
+                        <circle cx="204" cy="7.5" r="8" fill="#0A84FF" fill-opacity="0.24"/>
+                      </svg>
+                      <div class="p-spark-labels"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
                     </div>
                   </div>
 
@@ -308,443 +324,291 @@
                     <div class="p-sep"></div>
                     <div class="p-between">
                       <button type="button" class="p-link p-link-btn" id="pEndpointsBtn" aria-expanded="false" aria-controls="pEndpointsList"><span>Anthropic / Gemini 端點</span><span class="p-caret" aria-hidden="true">▾</span></button>
-                      <span class="p-hint">金鑰僅存本機</span>
+                      <span class="p-chip sage">FRPC v0.72.1 就緒</span>
                     </div>
                     <div class="p-endpoints" id="pEndpointsList" hidden>
                       <div class="p-between">
-                        <span class="p-label">Anthropic Base URL</span>
+                        <span class="p-label">Anthropic</span>
                         <span class="p-mono" data-endpoint="anthropic">http://127.0.0.1:3425</span>
                       </div>
                       <div class="p-between">
-                        <span class="p-label">Gemini Base URL</span>
+                        <span class="p-label">Gemini</span>
                         <span class="p-mono" data-endpoint="gemini">http://127.0.0.1:3425/v1beta</span>
                       </div>
                     </div>
                   </div>
                 </section>
 
-                <!-- 平台 -->
+                <!-- Tab 2: Providers (Grouped iOS 26.5 List with Live Switches) -->
                 <section class="p-panel" data-panel="platforms" role="tabpanel" id="ppanel-platforms" aria-labelledby="ptab-platforms" aria-hidden="true">
                   <div class="p-head">
                     <div>
                       <div class="p-title">平台</div>
-                      <div class="p-sub">已接入 6 個平台 · 10 個帳號</div>
+                      <div class="p-sub" id="pPlatSub" data-prefix="已啟用 " data-suffix=" / 5 個平台">已啟用 5 / 5 個平台</div>
                     </div>
-                    <span class="p-round" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+                    <span class="p-chip blue">Bun 1.4.2</span>
                   </div>
 
-                  <div class="p-seg p-seg-full" aria-hidden="true">
-                    <span class="on">已接入 (6)</span><span>OAuth 登入</span><span>API Key</span>
-                  </div>
-                  <div class="p-section-title">已設定的平台與帳號（6）</div>
-
-                  <div class="p-card p-plat">
-                    <div class="p-plat-top">
+                  <div class="p-group">
+                    <div class="p-row">
                       <div class="p-plat-main">
-                        <img class="p-app-icon" src="assets/brand-icons/workbuddy.svg" alt="" width="28" height="28">
+                        <img class="p-app-icon" src="assets/brand-icons/claude.svg" alt="" width="34" height="34">
                         <div>
-                          <div class="p-strong">WorkBuddy <span class="p-chip">OAuth · 2</span></div>
-                          <div class="p-sub">主力帳號, 備用帳號</div>
+                          <div class="p-strong">Claude</div>
+                          <div class="p-hint">OAuth · 2 帳號 · 主號優先</div>
                         </div>
                       </div>
-                      <button class="p-toggle on" type="button" role="switch" aria-checked="true" aria-label="WorkBuddy 啟用"></button>
+                      <button class="p-toggle on" data-plat-toggle type="button" role="switch" aria-checked="true" aria-label="Claude"></button>
                     </div>
-                    <div class="p-plat-foot"><span>管理帳號（2/2 啟用） · 優先主號</span><span>›</span></div>
-                  </div>
-
-                  <div class="p-card p-plat">
-                    <div class="p-plat-top">
+                    <div class="p-row">
                       <div class="p-plat-main">
-                        <img class="p-app-icon" src="assets/brand-icons/minimax.svg" alt="" width="28" height="28">
+                        <img class="p-app-icon mono-icon" src="assets/brand-icons/openai.svg" alt="" width="34" height="34">
                         <div>
-                          <div class="p-strong">MiniMax Code <span class="p-chip">OAuth · 2</span></div>
-                          <div class="p-sub">demo-main, demo-backup</div>
+                          <div class="p-strong">OpenAI / Codex</div>
+                          <div class="p-hint">OAuth · 2 帳號 · 自動輪換</div>
                         </div>
                       </div>
-                      <button class="p-toggle on" type="button" role="switch" aria-checked="true" aria-label="MiniMax Code 啟用"></button>
+                      <button class="p-toggle on" data-plat-toggle type="button" role="switch" aria-checked="true" aria-label="OpenAI"></button>
                     </div>
-                    <div class="p-plat-foot"><span>管理帳號（2/2 啟用）</span><span>›</span></div>
-                  </div>
-
-                  <div class="p-card p-plat">
-                    <div class="p-plat-top">
+                    <div class="p-row">
                       <div class="p-plat-main">
-                        <img class="p-app-icon" src="assets/brand-icons/loomy.svg" alt="" width="28" height="28">
+                        <img class="p-app-icon" src="assets/brand-icons/gemini.svg" alt="" width="34" height="34">
                         <div>
-                          <div class="p-strong">Loomy（訊飛） <span class="p-chip">OAuth · 1</span></div>
-                          <div class="p-sub">138****0000</div>
+                          <div class="p-strong">Gemini</div>
+                          <div class="p-hint">OAuth · 1 帳號 · 正常</div>
                         </div>
                       </div>
-                      <button class="p-toggle on" type="button" role="switch" aria-checked="true" aria-label="Loomy 啟用"></button>
+                      <button class="p-toggle on" data-plat-toggle type="button" role="switch" aria-checked="true" aria-label="Gemini"></button>
                     </div>
-                    <div class="p-plat-foot"><span>管理帳號（1/1 啟用）</span><span>›</span></div>
-                  </div>
-
-                  <div class="p-card p-plat">
-                    <div class="p-plat-top">
+                    <div class="p-row">
                       <div class="p-plat-main">
-                        <img class="p-app-icon" src="assets/brand-icons/autoclaw.svg" alt="" width="28" height="28">
+                        <img class="p-app-icon" src="assets/brand-icons/deepseek.svg" alt="" width="34" height="34">
                         <div>
-                          <div class="p-strong">AutoClaw 國內 <span class="p-chip">OAuth · 1</span></div>
-                          <div class="p-sub">demo-user</div>
+                          <div class="p-strong">DeepSeek</div>
+                          <div class="p-hint">API Key · 官方直連</div>
                         </div>
                       </div>
-                      <button class="p-toggle on" type="button" role="switch" aria-checked="true" aria-label="AutoClaw 啟用"></button>
+                      <button class="p-toggle on" data-plat-toggle type="button" role="switch" aria-checked="true" aria-label="DeepSeek"></button>
                     </div>
-                    <div class="p-plat-foot"><span>管理帳號（1/1 啟用）</span><span>›</span></div>
-                  </div>
-
-                  <div class="p-card p-plat">
-                    <div class="p-plat-top">
+                    <div class="p-row">
                       <div class="p-plat-main">
-                        <img class="p-app-icon mono-icon" src="assets/brand-icons/trae.svg" alt="" width="28" height="28">
+                        <img class="p-app-icon mono-icon" src="assets/brand-icons/kimi.svg" alt="" width="34" height="34">
                         <div>
-                          <div class="p-strong">Trae CN <span class="p-chip">OAuth · 2</span></div>
-                          <div class="p-sub">dev-primary, dev-secondary</div>
+                          <div class="p-strong">Kimi</div>
+                          <div class="p-hint">OAuth · 1 帳號 · 正常</div>
                         </div>
                       </div>
-                      <button class="p-toggle on" type="button" role="switch" aria-checked="true" aria-label="Trae CN 啟用"></button>
+                      <button class="p-toggle on" data-plat-toggle type="button" role="switch" aria-checked="true" aria-label="Kimi"></button>
                     </div>
-                    <div class="p-plat-foot"><span>管理帳號（2/2 啟用）</span><span>›</span></div>
-                  </div>
-
-                  <div class="p-card p-plat">
-                    <div class="p-plat-top">
-                      <div class="p-plat-main">
-                        <img class="p-app-icon" src="assets/brand-icons/sensenova.svg" alt="" width="28" height="28">
-                        <div>
-                          <div class="p-strong">商湯小浣熊 <span class="p-chip">OAuth · 2</span></div>
-                          <div class="p-sub">team-a, team-b</div>
-                        </div>
-                      </div>
-                      <button class="p-toggle on" type="button" role="switch" aria-checked="true" aria-label="商湯小浣熊 啟用"></button>
-                    </div>
-                    <div class="p-plat-foot"><span>管理帳號（2/2 啟用）</span><span>›</span></div>
                   </div>
                 </section>
 
-                <!-- 模型 -->
+                <!-- Tab 3: Models & Interactive Reasoning Effort Live Check -->
                 <section class="p-panel" data-panel="models" role="tabpanel" id="ppanel-models" aria-labelledby="ptab-models" aria-hidden="true">
                   <div class="p-head">
                     <div>
                       <div class="p-title">模型</div>
-                      <div class="p-sub">已啟用 34 / 177 · 已停用 143</div>
+                      <div class="p-sub">34 已啟用 · 官方思考檔位</div>
                     </div>
-                    <span class="p-btn primary" aria-hidden="true">＋ 新增模型</span>
                   </div>
 
-                  <div class="p-seg p-seg-full" aria-hidden="true">
-                    <span class="on">對話模型 (177)</span><span>停用規則 (156)</span>
-                  </div>
-                  <div class="p-search" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg>
-                    搜尋模型 ID 或平台
-                  </div>
                   <div class="p-chips" aria-hidden="true">
-                    <span class="on">全部 (6)</span><span>WorkBuddy (35)</span><span>MiniMax Code (7)</span>
+                    <span class="on">全部 (34)</span>
+                    <span>支援思考 (18)</span>
+                    <span>可實測</span>
                   </div>
-                  <div class="p-hint p-hint-line">另預設過濾 3 個生圖 / 非對話模型</div>
 
-                  <div class="p-card p-model">
-                    <img class="p-app-icon" src="assets/brand-icons/workbuddy.svg" alt="" width="28" height="28">
-                    <div class="p-model-main">
-                      <div class="p-strong">WorkBuddy <span class="p-chip blue">5 / 35</span></div>
-                      <div class="p-hint">點擊展開檢視 35 個模型</div>
+                  <div class="p-group">
+                    <div class="p-row">
+                      <div class="p-plat-main">
+                        <img class="p-app-icon" src="assets/brand-icons/claude.svg" alt="" width="34" height="34">
+                        <div>
+                          <div class="p-strong">claude-opus-4-6</div>
+                          <div class="p-effort-row">
+                            <span class="p-chip">low</span>
+                            <span class="p-chip">med</span>
+                            <span class="p-chip blue">high</span>
+                            <span class="p-chip blue">max</span>
+                          </div>
+                        </div>
+                      </div>
+                      <button type="button" class="p-btn primary" data-effort-test="412 tok" data-testing="實測中…" data-toast="思考檔位實測通過">實測</button>
                     </div>
-                    <span class="p-plus" aria-hidden="true">＋</span><span class="p-chev" aria-hidden="true">⌄</span>
-                  </div>
-                  <div class="p-card p-model">
-                    <img class="p-app-icon" src="assets/brand-icons/minimax.svg" alt="" width="28" height="28">
-                    <div class="p-model-main">
-                      <div class="p-strong">MiniMax Code <span class="p-chip blue">2 / 7</span></div>
-                      <div class="p-hint">點擊展開檢視 7 個模型</div>
+                    <div class="p-row">
+                      <div class="p-plat-main">
+                        <img class="p-app-icon mono-icon" src="assets/brand-icons/openai.svg" alt="" width="34" height="34">
+                        <div>
+                          <div class="p-strong">gpt-5.4-codex</div>
+                          <div class="p-effort-row">
+                            <span class="p-chip">low</span>
+                            <span class="p-chip">med</span>
+                            <span class="p-chip blue">high</span>
+                            <span class="p-chip blue">xhigh</span>
+                          </div>
+                        </div>
+                      </div>
+                      <button type="button" class="p-btn primary" data-effort-test="520 tok" data-testing="實測中…" data-toast="思考檔位實測通過">實測</button>
                     </div>
-                    <span class="p-plus" aria-hidden="true">＋</span><span class="p-chev" aria-hidden="true">⌄</span>
-                  </div>
-                  <div class="p-card p-model">
-                    <img class="p-app-icon" src="assets/brand-icons/loomy.svg" alt="" width="28" height="28">
-                    <div class="p-model-main">
-                      <div class="p-strong">Loomy（訊飛） <span class="p-chip blue">4 / 10</span></div>
-                      <div class="p-hint">點擊展開檢視 10 個模型</div>
+                    <div class="p-row">
+                      <div class="p-plat-main">
+                        <img class="p-app-icon" src="assets/brand-icons/gemini.svg" alt="" width="34" height="34">
+                        <div>
+                          <div class="p-strong">gemini-2.5-pro</div>
+                          <div class="p-effort-row">
+                            <span class="p-chip">low</span>
+                            <span class="p-chip blue">med</span>
+                            <span class="p-chip blue">high</span>
+                          </div>
+                        </div>
+                      </div>
+                      <button type="button" class="p-btn primary" data-effort-test="298 tok" data-testing="實測中…" data-toast="思考檔位實測通過">實測</button>
                     </div>
-                    <span class="p-plus" aria-hidden="true">＋</span><span class="p-chev" aria-hidden="true">⌄</span>
-                  </div>
-                  <div class="p-card p-model">
-                    <img class="p-app-icon" src="assets/brand-icons/autoclaw.svg" alt="" width="28" height="28">
-                    <div class="p-model-main">
-                      <div class="p-strong">AutoClaw 國內 <span class="p-chip blue">5 / 7</span></div>
-                      <div class="p-hint">點擊展開檢視 7 個模型</div>
+                    <div class="p-row">
+                      <div class="p-plat-main">
+                        <img class="p-app-icon" src="assets/brand-icons/deepseek.svg" alt="" width="34" height="34">
+                        <div>
+                          <div class="p-strong">deepseek-r1</div>
+                          <div class="p-effort-row">
+                            <span class="p-chip blue">high</span>
+                          </div>
+                        </div>
+                      </div>
+                      <button type="button" class="p-btn primary" data-effort-test="364 tok" data-testing="實測中…" data-toast="思考檔位實測通過">實測</button>
                     </div>
-                    <span class="p-plus" aria-hidden="true">＋</span><span class="p-chev" aria-hidden="true">⌄</span>
-                  </div>
-                  <div class="p-card p-model">
-                    <img class="p-app-icon mono-icon" src="assets/brand-icons/trae.svg" alt="" width="28" height="28">
-                    <div class="p-model-main">
-                      <div class="p-strong">Trae CN <span class="p-chip blue">5 / 105</span></div>
-                      <div class="p-hint">點擊展開檢視 105 個模型</div>
-                    </div>
-                    <span class="p-plus" aria-hidden="true">＋</span><span class="p-chev" aria-hidden="true">⌄</span>
-                  </div>
-                  <div class="p-card p-model">
-                    <img class="p-app-icon" src="assets/brand-icons/sensenova.svg" alt="" width="28" height="28">
-                    <div class="p-model-main">
-                      <div class="p-strong">商湯小浣熊 <span class="p-chip blue">13 / 13</span></div>
-                      <div class="p-hint">點擊展開檢視 13 個模型</div>
-                    </div>
-                    <span class="p-plus" aria-hidden="true">＋</span><span class="p-chev" aria-hidden="true">⌄</span>
                   </div>
                 </section>
 
-                <!-- 路由 -->
+                <!-- Tab 4: Routing & Failover -->
                 <section class="p-panel" data-panel="routes" role="tabpanel" id="ppanel-routes" aria-labelledby="ptab-routes" aria-hidden="true">
                   <div class="p-head">
                     <div>
-                      <div class="p-title">模型路由</div>
-                      <div class="p-sub">7 個路由組 · 智慧調度與自動容災</div>
+                      <div class="p-title">路由</div>
+                      <div class="p-sub">7 個路由組 · 首字 15s 秒切</div>
                     </div>
-                    <span class="p-btn primary" aria-hidden="true">＋ 新增路由組</span>
                   </div>
 
-                  <div class="p-card p-plat">
-                    <div class="p-plat-top">
-                      <div class="p-plat-main">
-                        <span class="p-route-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h11a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h11"/></svg></span>
-                        <div>
-                          <div class="p-strong">自動發現路由組</div>
-                          <div class="p-hint">多個平台提供同名模型時自動聚合；關閉後僅保留自建路由組</div>
-                        </div>
+                  <div class="p-card">
+                    <div class="p-plat-main">
+                      <span class="p-route-icon amber" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg></span>
+                      <div>
+                        <div class="p-strong">防卡頓秒切 · 開啟</div>
+                        <div class="p-hint">首字逾時自動切換 · 忙碌排隊不丟 429</div>
                       </div>
-                      <button class="p-toggle on" type="button" role="switch" aria-checked="true" aria-label="自動發現路由組"></button>
                     </div>
-                    <div class="p-plat-foot"><span>自動建立路由組</span><span>›</span></div>
                   </div>
 
                   <div class="p-card">
                     <div class="p-between">
                       <div class="p-plat-main">
-                        <span class="p-route-icon amber" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg></span>
+                        <span class="p-route-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
                         <div>
-                          <div class="p-strong">防卡頓秒切與全域調度預設</div>
-                          <div class="p-hint">首字逾時 15 秒 · 忙碌排隊 1 分鐘 · 條件分流 開啟</div>
+                          <div class="p-strong">日常主力 <span class="p-chip blue">條件分流</span></div>
+                          <div class="p-hint">圖片 / 長文 / 高思考自動路由</div>
                         </div>
                       </div>
-                      <span class="p-chev" aria-hidden="true">⌄</span>
+                      <button class="p-toggle on" type="button" role="switch" aria-checked="true" aria-label="group/daily"></button>
                     </div>
-                    <div class="p-badges" aria-hidden="true">
-                      <span class="p-badge sage">首字逾時 15 秒</span>
-                      <span class="p-badge">忙碌排隊 1 分鐘</span>
-                      <span class="p-badge blue">條件分流</span>
-                    </div>
+                    <div class="p-mono p-route-id">group/daily → claude / codex / gemini</div>
                   </div>
 
-                  <div class="p-section-title">模型路由與自動容災（共 7 組）</div>
-
-                  <div class="p-card p-route">
+                  <div class="p-card">
                     <div class="p-between">
                       <div class="p-plat-main">
-                        <span class="p-route-icon blue" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
+                        <span class="p-route-icon sage" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13 6l-2 12"/></svg></span>
                         <div>
-                          <div class="p-strong">WorkBuddy AI 路由 <span class="p-chip blue">順序</span></div>
-                          <div class="p-hint">group/ai-workbuddy · 2 個成員模型</div>
+                          <div class="p-strong">程式專用 <span class="p-chip sage">主號優先</span></div>
+                          <div class="p-hint">高思考深度 · 穩定低延遲</div>
                         </div>
                       </div>
-                      <button class="p-toggle on" type="button" role="switch" aria-checked="true" aria-label="WorkBuddy AI 路由 啟用"></button>
+                      <button class="p-toggle on" type="button" role="switch" aria-checked="true" aria-label="group/coding"></button>
                     </div>
-                    <div class="p-mono p-route-id">workbuddy/minimax-m4-highspeed#demo-main</div>
+                    <div class="p-mono p-route-id">group/coding → claude-opus-4-6#main</div>
                   </div>
 
-                  <div class="p-card p-route">
+                  <div class="p-card">
                     <div class="p-between">
                       <div class="p-plat-main">
-                        <span class="p-route-icon blue" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
+                        <span class="p-route-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="M21 15l-5-4-7 6"/></svg></span>
                         <div>
-                          <div class="p-strong">MiniMax Code 路由 <span class="p-chip blue">順序</span></div>
-                          <div class="p-hint">group/minimax-code · 2 個成員模型</div>
+                          <div class="p-strong">視覺理解 <span class="p-chip">順序容災</span></div>
+                          <div class="p-hint">多模態識圖 · 自動備用切換</div>
                         </div>
                       </div>
-                      <button class="p-toggle on" type="button" role="switch" aria-checked="true" aria-label="MiniMax Code 路由 啟用"></button>
+                      <button class="p-toggle on" type="button" role="switch" aria-checked="true" aria-label="group/vision"></button>
                     </div>
-                    <div class="p-mono p-route-id">minimax-code/MiniMax-M3#demo-main</div>
-                  </div>
-
-                  <div class="p-card p-route">
-                    <div class="p-between">
-                      <div class="p-plat-main">
-                        <span class="p-route-icon blue" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
-                        <div>
-                          <div class="p-strong">Loomy 路由 <span class="p-chip blue">順序</span></div>
-                          <div class="p-hint">group/loomy · 2 個成員模型</div>
-                        </div>
-                      </div>
-                      <button class="p-toggle on" type="button" role="switch" aria-checked="true" aria-label="Loomy 路由 啟用"></button>
-                    </div>
-                    <div class="p-mono p-route-id">loomy/spark-4.0#demo-main</div>
-                  </div>
-
-                  <div class="p-card p-route">
-                    <div class="p-between">
-                      <div class="p-plat-main">
-                        <span class="p-route-icon blue" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
-                        <div>
-                          <div class="p-strong">AutoClaw 路由 <span class="p-chip blue">順序</span></div>
-                          <div class="p-hint">group/autoclaw · 2 個成員模型</div>
-                        </div>
-                      </div>
-                      <button class="p-toggle on" type="button" role="switch" aria-checked="true" aria-label="AutoClaw 路由 啟用"></button>
-                    </div>
-                    <div class="p-mono p-route-id">autoclaw-cn/zai_glm-5.4#demo-main</div>
+                    <div class="p-mono p-route-id">group/vision → gemini-2.5-pro</div>
                   </div>
                 </section>
 
-                <!-- 活動 -->
+                <!-- Tab 5: Activity & Interactive Quota Rings -->
                 <section class="p-panel" data-panel="activity" role="tabpanel" id="ppanel-activity" aria-labelledby="ptab-activity" aria-hidden="true">
                   <div class="p-head">
                     <div>
                       <div class="p-title">活動</div>
                       <div class="p-sub">用量統計與帳號額度</div>
                     </div>
-                    <span class="p-round" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></span>
                   </div>
 
-                  <div class="p-seg" aria-hidden="true">
-                    <span class="on">24 小時</span><span>7 天</span><span>30 天</span>
+                  <div class="p-seg p-seg-full mochi-seg" role="group" aria-label="活動">
+                    <button type="button" class="on" data-act-range="24h" data-req="4,185" data-tok="26.2M" aria-pressed="true">24 小時</button>
+                    <button type="button" data-act-range="7d" data-req="24.8K" data-tok="168M" aria-pressed="false">7 天</button>
+                    <button type="button" data-act-range="30d" data-req="98.4K" data-tok="642M" aria-pressed="false">30 天</button>
                   </div>
 
                   <div class="p-stats2">
                     <div class="p-card">
                       <div class="p-label">總請求數</div>
-                      <div class="p-stat">4185</div>
+                      <div class="p-stat" id="pActReq">4,185</div>
                     </div>
                     <div class="p-card">
-                      <div class="p-label">總 Token 數</div>
-                      <div class="p-stat">26.16M</div>
+                      <div class="p-label">總 Token</div>
+                      <div class="p-stat blue" id="pActTok">26.2M</div>
                     </div>
-                  </div>
-
-                  <div class="p-card p-between">
-                    <div class="p-plat-main">
-                      <span class="p-route-icon amber" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M4 13h16M12 9V6M8 6h8"/></svg></span>
-                      <div>
-                        <div class="p-strong">每日簽到領取積分</div>
-                        <div class="p-hint">今日已簽 5 / 6 個平台</div>
-                      </div>
-                    </div>
-                    <span class="p-btn primary" aria-hidden="true">一鍵簽到</span>
                   </div>
 
                   <div class="p-between p-quota-head">
-                    <div>
-                      <div class="p-strong">帳號額度狀態 10</div>
-                      <div class="p-hint">點擊強制刷新</div>
-                    </div>
-                    <div class="p-seg mochi-seg" role="group" aria-label="額度顯示方式">
+                    <div class="p-strong">帳號額度</div>
+                    <div class="p-seg mochi-seg" role="group" aria-label="帳號額度">
                       <button type="button" class="on" data-quota="used" aria-pressed="true">已用</button>
                       <button type="button" data-quota="left" aria-pressed="false">剩餘</button>
                     </div>
                   </div>
 
-                  <div class="p-card p-quota">
+                  <div class="p-card">
                     <div class="p-between">
-                      <div class="p-strong">WorkBuddy</div>
-                      <span class="p-chip">Free plan</span>
+                      <div class="p-strong">Claude</div>
+                      <span class="p-chip blue">Max</span>
                     </div>
                     <div class="p-quota-grid">
                       <div class="p-quota-account">
                         <div class="p-hint">主力帳號</div>
-                        <div class="p-ring dual" data-used-a="45" data-used-b="67">
+                        <div class="p-ring dual" data-used-a="42" data-used-b="64">
                           <svg viewBox="0 0 44 44" aria-hidden="true">
                             <circle class="ring-track" cx="22" cy="22" r="18"></circle>
-                            <circle class="ring-fill blue" cx="22" cy="22" r="18" pathLength="100" data-ring="a" style="stroke-dasharray:45 100"></circle>
+                            <circle class="ring-fill blue" cx="22" cy="22" r="18" pathLength="100" data-ring="a" style="stroke-dasharray:42 100"></circle>
                             <circle class="ring-track" cx="22" cy="22" r="12"></circle>
-                            <circle class="ring-fill amber" cx="22" cy="22" r="12" pathLength="100" data-ring="b" style="stroke-dasharray:67 100"></circle>
+                            <circle class="ring-fill amber" cx="22" cy="22" r="12" pathLength="100" data-ring="b" style="stroke-dasharray:64 100"></circle>
                           </svg>
                           <div class="p-ring-legend">
-                            <span><b data-ring-num="a">45%</b>5 小時</span>
-                            <span><b data-ring-num="b">67%</b>每週</span>
+                            <span><b data-ring-num="a">42%</b>5 小時</span>
+                            <span><b data-ring-num="b">64%</b>每週</span>
                           </div>
                         </div>
-                        <div class="p-hint">11天14時</div>
                       </div>
                       <div class="p-quota-account">
                         <div class="p-hint">備用帳號</div>
-                        <div class="p-ring dual" data-used-a="19" data-used-b="68">
+                        <div class="p-ring dual" data-used-a="18" data-used-b="35">
                           <svg viewBox="0 0 44 44" aria-hidden="true">
                             <circle class="ring-track" cx="22" cy="22" r="18"></circle>
-                            <circle class="ring-fill blue" cx="22" cy="22" r="18" pathLength="100" data-ring="a" style="stroke-dasharray:19 100"></circle>
+                            <circle class="ring-fill sage" cx="22" cy="22" r="18" pathLength="100" data-ring="a" style="stroke-dasharray:18 100"></circle>
                             <circle class="ring-track" cx="22" cy="22" r="12"></circle>
-                            <circle class="ring-fill amber" cx="22" cy="22" r="12" pathLength="100" data-ring="b" style="stroke-dasharray:68 100"></circle>
+                            <circle class="ring-fill amber" cx="22" cy="22" r="12" pathLength="100" data-ring="b" style="stroke-dasharray:35 100"></circle>
                           </svg>
                           <div class="p-ring-legend">
-                            <span><b data-ring-num="a">19%</b>5 小時</span>
-                            <span><b data-ring-num="b">68%</b>每週</span>
+                            <span><b data-ring-num="a">18%</b>5 小時</span>
+                            <span><b data-ring-num="b">35%</b>每週</span>
                           </div>
                         </div>
-                        <div class="p-hint">15天14時</div>
-                      </div>
-                    </div>
-                    <div class="p-sep"></div>
-                    <div class="p-between">
-                      <span class="p-hint">Extra credits</span>
-                      <span class="p-hint">67% · 68%</span>
-                    </div>
-                  </div>
-
-                  <div class="p-card p-quota">
-                    <div class="p-between">
-                      <div class="p-strong">MiniMax Code</div>
-                      <span class="p-chip">Free</span>
-                    </div>
-                    <div class="p-quota-grid">
-                      <div class="p-quota-account">
-                        <div class="p-hint">demo-main</div>
-                        <div class="p-ring" data-used-a="38">
-                          <svg viewBox="0 0 44 44" aria-hidden="true">
-                            <circle class="ring-track" cx="22" cy="22" r="18"></circle>
-                            <circle class="ring-fill blue" cx="22" cy="22" r="18" pathLength="100" data-ring="a" style="stroke-dasharray:38 100"></circle>
-                          </svg>
-                          <div class="p-ring-num"><b data-ring-num="a">38%</b><small>積分</small></div>
-                        </div>
-                      </div>
-                      <div class="p-quota-account">
-                        <div class="p-hint">demo-backup</div>
-                        <div class="p-ring" data-used-a="62">
-                          <svg viewBox="0 0 44 44" aria-hidden="true">
-                            <circle class="ring-track" cx="22" cy="22" r="18"></circle>
-                            <circle class="ring-fill amber" cx="22" cy="22" r="18" pathLength="100" data-ring="a" style="stroke-dasharray:62 100"></circle>
-                          </svg>
-                          <div class="p-ring-num"><b data-ring-num="a">62%</b><small>積分</small></div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="p-card p-quota">
-                    <div class="p-between">
-                      <div class="p-strong">Loomy（訊飛）</div>
-                      <span class="p-chip">Loomy</span>
-                    </div>
-                    <div class="p-quota-grid">
-                      <div class="p-quota-account">
-                        <div class="p-hint">積分合計</div>
-                        <div class="p-ring" data-used-a="24">
-                          <svg viewBox="0 0 44 44" aria-hidden="true">
-                            <circle class="ring-track" cx="22" cy="22" r="18"></circle>
-                            <circle class="ring-fill blue" cx="22" cy="22" r="18" pathLength="100" data-ring="a" style="stroke-dasharray:24 100"></circle>
-                          </svg>
-                          <div class="p-ring-num"><b data-ring-num="a">24%</b><small>積分</small></div>
-                        </div>
-                        <div class="p-hint">14時1分</div>
-                      </div>
-                      <div class="p-quota-account">
-                        <div class="p-hint">永久積分</div>
-                        <div class="p-ring" data-used-a="51">
-                          <svg viewBox="0 0 44 44" aria-hidden="true">
-                            <circle class="ring-track" cx="22" cy="22" r="18"></circle>
-                            <circle class="ring-fill amber" cx="22" cy="22" r="18" pathLength="100" data-ring="a" style="stroke-dasharray:51 100"></circle>
-                          </svg>
-                          <div class="p-ring-num"><b data-ring-num="a">51%</b><small>積分</small></div>
-                        </div>
-                        <div class="p-hint">6000 credits</div>
                       </div>
                     </div>
                   </div>
@@ -773,9 +637,9 @@
                   <span>活動</span>
                 </button>
               </nav>
+              <div class="p-home-bar" aria-hidden="true"></div>
             </div>
           </div>
-
           <div class="mochi-lab-dock" role="region" aria-label="Mochi 外觀材質即時體驗">
             <div class="mochi-lab-item">
               <span>iOS 液態玻璃</span>

@@ -506,6 +506,8 @@
       gwDot.classList.toggle('pulse', gwRunning);
       gwDot.classList.toggle('is-off', !gwRunning);
     }
+    var islandDot = $('#pIslandDot');
+    if (islandDot) islandDot.classList.toggle('is-off', !gwRunning);
     if (gwToggleLabel) {
       gwToggleLabel.textContent = gwRunning
         ? gatewayLabel('stop-label', '停止')
@@ -597,12 +599,62 @@
   setListen('local');
 
   /* ------------------------------------------------------------------
-     手機模擬器：開關
+     手機模擬器：開關（同步更新線上平台數）
      ------------------------------------------------------------------ */
+  var platToggles = $$('[data-plat-toggle]');
+  var platSubEl = $('#pPlatSub');
+  var kpiPlatEl = $('#pKpiPlat');
+
+  function updateActivePlatformCount() {
+    if (!platToggles.length) return;
+    var count = platToggles.filter(function (el) { return el.classList.contains('on'); }).length;
+    if (kpiPlatEl) kpiPlatEl.textContent = String(count);
+    if (platSubEl) {
+      platSubEl.textContent = (platSubEl.getAttribute('data-prefix') || '') + count + (platSubEl.getAttribute('data-suffix') || '');
+    }
+  }
+
   $$('.p-toggle').forEach(function (toggle) {
     toggle.addEventListener('click', function () {
       var on = toggle.classList.toggle('on');
       toggle.setAttribute('aria-checked', on ? 'true' : 'false');
+      if (toggle.hasAttribute('data-plat-toggle')) updateActivePlatformCount();
+    });
+  });
+
+  /* 手機模擬器：模型思考檔位一鍵實測 */
+  $$('[data-effort-test]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (btn.getAttribute('data-busy') === '1') return;
+      btn.setAttribute('data-busy', '1');
+      var tok = btn.getAttribute('data-effort-test') || '380 tok';
+      var testingText = btn.getAttribute('data-testing') || '實測中…';
+      var toastMsg = btn.getAttribute('data-toast') || '';
+      btn.classList.remove('is-ok');
+      btn.textContent = testingText;
+      window.setTimeout(function () {
+        btn.classList.remove('primary');
+        btn.classList.add('is-ok');
+        btn.textContent = '✓ ' + tok;
+        btn.removeAttribute('data-busy');
+        if (toastMsg) showMochiToast(toastMsg + ' · ' + tok);
+      }, 480);
+    });
+  });
+
+  /* 手機模擬器：活動時間範圍切換（24h / 7 天 / 30 天） */
+  var actRangeBtns = $$('[data-act-range]');
+  var actReqEl = $('#pActReq');
+  var actTokEl = $('#pActTok');
+  actRangeBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      actRangeBtns.forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      if (actReqEl) actReqEl.textContent = btn.getAttribute('data-req') || '4,185';
+      if (actTokEl) actTokEl.textContent = btn.getAttribute('data-tok') || '26.2M';
     });
   });
 
