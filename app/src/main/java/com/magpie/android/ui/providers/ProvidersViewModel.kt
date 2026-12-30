@@ -70,6 +70,8 @@ data class OAuthFlowState(
     val transport: SignInTransport = SignInTransport.STANDARD,
     val isAddingExtraAccount: Boolean = false,
     val canRetry: Boolean = false,
+    val pluginSub: PluginSubDto? = null,
+    val pluginMethodIndex: Int? = null,
 )
 
 data class PluginSignInWizardState(
@@ -291,6 +293,37 @@ class ProvidersViewModel(
         }
     }
 
+    fun switchPluginSignInMethod() {
+        val sub = _signInState.value?.pluginSub ?: return
+        val currentId = _signInState.value?.id.orEmpty()
+        signInLaunchJob?.cancel()
+        pollingJob?.cancel()
+        _signInState.value = null
+        if (currentId.isNotBlank()) {
+            viewModelScope.launch {
+                runCatching { api.cancelSignIn(currentId) }
+            }
+        }
+        _pluginWizardState.value = PluginSignInWizardState(
+            provider = sub,
+            selectedMethodIndex = null,
+        )
+    }
+
+    fun switchToPluginMethod(methodIndex: Int) {
+        val sub = _signInState.value?.pluginSub ?: return
+        val currentId = _signInState.value?.id.orEmpty()
+        signInLaunchJob?.cancel()
+        pollingJob?.cancel()
+        _signInState.value = null
+        if (currentId.isNotBlank()) {
+            viewModelScope.launch {
+                runCatching { api.cancelSignIn(currentId) }
+            }
+        }
+        selectPluginMethod(sub, methodIndex)
+    }
+
     fun beginPluginSignIn(pluginSub: PluginSubDto) {
         if (pluginSub.methods.size > 1) {
             _pluginWizardState.value = PluginSignInWizardState(
@@ -476,6 +509,8 @@ class ProvidersViewModel(
                 transport = SignInTransport.STANDARD,
                 isAddingExtraAccount = addingExtra,
                 canRetry = true,
+                pluginSub = pluginSub,
+                pluginMethodIndex = methodIndex,
             )
             try {
                 val started = api.startPluginSignIn(
@@ -487,6 +522,8 @@ class ProvidersViewModel(
                     transport = SignInTransport.STANDARD,
                     isAddingExtraAccount = addingExtra,
                     canRetry = true,
+                    pluginSub = pluginSub,
+                    pluginMethodIndex = methodIndex,
                 )
                 if (!started.isTerminal()) {
                     startStandardPolling(started.id)
@@ -1487,6 +1524,8 @@ class ProvidersViewModel(
                         transport = SignInTransport.STANDARD,
                         isAddingExtraAccount = prev?.isAddingExtraAccount ?: false,
                         canRetry = prev?.canRetry ?: true,
+                        pluginSub = prev?.pluginSub,
+                        pluginMethodIndex = prev?.pluginMethodIndex,
                     ).copy(
                         isSubmittingCallback = prev?.isSubmittingCallback ?: false,
                         error = preservedError,
@@ -1512,6 +1551,8 @@ class ProvidersViewModel(
         transport: SignInTransport,
         isAddingExtraAccount: Boolean = false,
         canRetry: Boolean = true,
+        pluginSub: PluginSubDto? = null,
+        pluginMethodIndex: Int? = null,
     ): OAuthFlowState = OAuthFlowState(
         id = id,
         agent = agent,
@@ -1529,6 +1570,8 @@ class ProvidersViewModel(
         transport = transport,
         isAddingExtraAccount = isAddingExtraAccount,
         canRetry = canRetry,
+        pluginSub = pluginSub,
+        pluginMethodIndex = pluginMethodIndex,
     )
 
     private fun SignInStateDto.isTerminal(): Boolean =

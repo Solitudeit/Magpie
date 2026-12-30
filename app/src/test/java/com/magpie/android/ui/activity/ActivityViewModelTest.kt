@@ -1,9 +1,12 @@
 package com.magpie.android.ui.activity
 
+import com.magpie.android.api.CheckinAccountDto
+import com.magpie.android.api.CheckinResultDto
 import com.magpie.android.api.DynamicCheckinProviderDto
 import com.magpie.android.api.MagpieApiClient
 import com.magpie.android.api.ProviderAccountDto
 import com.magpie.android.api.ProviderItemDto
+import com.magpie.android.api.QuotaItemDto
 import com.magpie.android.api.SettingsResponseDto
 import com.magpie.android.core.GatewayRuntimeState
 import com.magpie.android.core.GatewayStatus
@@ -291,5 +294,192 @@ class ActivityViewModelTest {
         assertTrue(triggeredPaths.contains("/api/usage/qoder-checkin"))
         assertTrue(triggeredPaths.contains("/api/usage/relay-checkin"))
         assertTrue(vm.uiState.value.actionMessage?.contains("+100") == true)
+    }
+
+    @Test
+    fun keepsPluginCheckinChannelWithPluginSuffixAndMapsDuplicateUserAccountsByKey() {
+        val settings = SettingsResponseDto(
+            checkinPlugins = listOf(
+                DynamicCheckinProviderDto(
+                    id = "kuku",
+                    name = "百度庫庫 AI",
+                    on = true,
+                    checkins = listOf(
+                        CheckinResultDto(user = "default", outcome = "claimed", credit = 50.0, by = "plugin:kuku"),
+                    ),
+                ),
+            ),
+            checkinAccounts = listOf(
+                CheckinAccountDto(key = "kuku|kuku#a1", by = "plugin:kuku", user = "default", name = "主號", on = true),
+                CheckinAccountDto(key = "kuku|kuku#b2", by = "plugin:kuku", user = "default", name = "副號", on = false),
+            ),
+        )
+        val providers = listOf(
+            ProviderItemDto(
+                id = "kuku-plugin",
+                name = "百度庫庫 AI",
+                accounts = listOf(
+                    ProviderAccountDto(user = "default", name = "主號", off = false),
+                    ProviderAccountDto(user = "default", name = "副號", off = false),
+                    ProviderAccountDto(user = "disabled", name = "停用號", off = true),
+                ),
+            ),
+        )
+        val quotas = listOf(
+            QuotaItemDto(
+                provider = "kuku-plugin",
+                user = "default",
+                checkinBy = "plugin:kuku",
+                checkinKey = "kuku|kuku#a1",
+                checkin = CheckinResultDto(user = "default", outcome = "claimed", credit = 50.0, day = "2026-12-30"),
+            ),
+            QuotaItemDto(
+                provider = "kuku-plugin",
+                user = "default",
+                checkinBy = "plugin:kuku",
+                checkinKey = "kuku|kuku#b2",
+                checkin = CheckinResultDto(user = "default", outcome = "failed", msg = "expired", day = "2026-12-30"),
+            ),
+        )
+
+        val channels = ActivityViewModel.buildCheckinChannels(settings, providers, quotas)
+        assertEquals(1, channels.size)
+        val ch = channels.first()
+        assertEquals("plugin:kuku", ch.key)
+        assertEquals(2, ch.accounts.size)
+        assertEquals(1, ch.disabledAccountCount)
+        assertEquals(2, ch.totalAccountCount)
+        assertEquals(1, ch.checkedAccountCount)
+        assertEquals("claimed", ch.accounts[0].latestRecord?.outcome)
+        assertEquals("failed", ch.accounts[1].latestRecord?.outcome)
+        assertEquals(false, ch.accounts[1].autoEnabled)
+    }
+
+    @Test
+    fun checksInAllMultipleAccountsViaPerAccountEndpointAndReportsPartialFailure() = runTest(testDispatcher) {
+        val checkedKeys = CopyOnWriteArrayList<String>()
+        var toggledBody: String? = null
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                val path = request.path.orEmpty()
+                return when {
+                    path == "/api/settings" -> MockResponse().setBody(
+                        """
+                        {
+                          "checkinPlugins": [
+                            {"id":"kuku","name":"Kuku","on":true,"checkins":[]}
+                          ],
+                          "checkinAccounts": [
+                            {"key":"kuku|a1","by":"plugin:kuku","user":"alice","name":"帳號一","on":true},
+                            {"key":"kuku|a2","by":"plugin:kuku","user":"bob","name":"帳號二","on":true},
+                            {"key":"kuku|a3","by":"plugin:kuku","user":"carol","name":"帳號三","on":false}
+                          ]
+                        }
+                        """.trimIndent(),
+                    )
+                    path == "/api/usage/checkin-account" -> {
+                        val body = request.body.readUtf8()
+                        checkedKeys.add(body)
+                        when {
+                            body.contains("kuku|a1") -> MockResponse().setBody("""{"user":"alice","day":"2026-12-30","outcome":"claimed","credit":50,"streak":2}""")
+                            body.contains("kuku|a2") -> MockResponse().setBody("""{"user":"bob","day":"2026-12-30","outcome":"claimed","credit":30,"streak":1}""")
+                            else -> MockResponse().setBody("""{"user":"carol","day":"2026-12-30","outcome":"failed","msg":"need login"}""")
+                        }
+                    }
+                    path == "/api/settings/checkin-account" -> {
+                        toggledBody = request.body.readUtf8()
+                        MockResponse().setBody(
+                            """
+                            {
+                              "checkinPlugins": [{"id":"kuku","name":"Kuku","on":true,"checkins":[]}],
+                              "checkinAccounts": [
+                                {"key":"kuku|a1","by":"plugin:kuku","user":"alice","name":"帳號一","on":true},
+                                {"key":"kuku|a2","by":"plugin:kuku","user":"bob","name":"帳號二","on":true},
+                                {"key":"kuku|a3","by":"plugin:kuku","user":"carol","name":"帳號三","on":true}
+                              ]
+                            }
+                            """.trimIndent(),
+                        )
+                    }
+                    path.startsWith("/api/providers") -> MockResponse().setBody(
+                        """{"providers":[{"id":"kuku","name":"Kuku","accounts":[{"user":"alice"},{"user":"bob"},{"user":"carol"}]}]}""",
+                    )
+                    path.startsWith("/api/usage/quotas") -> MockResponse().setBody("""[]""")
+                    path.startsWith("/api/usage/requests") -> MockResponse().setBody("""{"rows":[],"total":0}""")
+                    path.startsWith("/api/usage") -> MockResponse().setBody("""{"calls":0}""")
+                    else -> MockResponse().setResponseCode(404)
+                }
+            }
+        }
+
+        val vm = ActivityViewModel(
+            runtimeState = MutableStateFlow(GatewayRuntimeState(status = GatewayStatus.RUNNING)),
+            api = api,
+        )
+        advanceUntilIdle()
+
+        val channel = vm.uiState.value.checkinChannels.single()
+        assertEquals(3, channel.accounts.size)
+
+        vm.triggerCheckin(channel)
+        advanceUntilIdle()
+
+        assertEquals(3, checkedKeys.size)
+        assertTrue(checkedKeys.any { it.contains("kuku|a1") })
+        assertTrue(checkedKeys.any { it.contains("kuku|a2") })
+        assertTrue(checkedKeys.any { it.contains("kuku|a3") })
+        val msg = vm.uiState.value.actionMessage.orEmpty()
+        assertTrue("Expected partial summary with 2/3 and +80, got: $msg", msg.contains("2/3") && msg.contains("+80"))
+
+        vm.toggleAccountAutoCheckin(channel, channel.accounts[2], true)
+        advanceUntilIdle()
+        assertTrue(toggledBody?.contains("kuku|a3") == true && toggledBody?.contains(""""on":true""") == true)
+    }
+
+    @Test
+    fun hidesUnsignedInOrDisabledPlatformsEvenWhenSettingsFlagsOrCheckinAccountsExist() {
+        val settings = SettingsResponseDto(
+            workbuddy = true,
+            trae = true,
+            minimax = true,
+            qoder = true,
+            checkinPlugins = listOf(
+                DynamicCheckinProviderDto(id = "kuku", name = "Kuku", on = true),
+                DynamicCheckinProviderDto(id = "zcode", name = "ZCode", on = true),
+            ),
+            checkinAccounts = listOf(
+                CheckinAccountDto(key = "kuku|stale", by = "plugin:kuku", user = "ghost", on = true),
+                CheckinAccountDto(key = "zcode|ok", by = "plugin:zcode", user = "real@user", on = true),
+            ),
+        )
+        val providers = listOf(
+            // Built-ins with no active signed-in accounts or turned off
+            ProviderItemDto(id = "workbuddy", accounts = emptyList()),
+            ProviderItemDto(id = "trae-cn", off = true, accounts = listOf(ProviderAccountDto(user = "off-user"))),
+            ProviderItemDto(id = "minimax-code", accounts = listOf(ProviderAccountDto(user = "disabled-acct", off = true))),
+            ProviderItemDto(id = "qoder-cn", accounts = emptyList()),
+            // Stale plugin not signed in
+            ProviderItemDto(id = "kuku", accounts = emptyList()),
+            // Only zcode actually has an active signed-in account
+            ProviderItemDto(id = "zcode", accounts = listOf(ProviderAccountDto(user = "real@user", off = false))),
+        )
+
+        val channels = ActivityViewModel.buildCheckinChannels(settings, providers)
+        assertEquals(listOf("plugin:zcode"), channels.map { it.key })
+    }
+
+    @Test
+    fun clarifiesMisleadingDesktopBrowserCheckinErrorWithoutTellingUserToReimportCookie() {
+        val summary = ActivityViewModel.formatCheckinOutcomeSummary(
+            vendorName = "百度庫庫 AI",
+            results = listOf(
+                CheckinResultDto(
+                    user = "me",
+                    outcome = "failed",
+                    msg = "库库网页登录需要本机 Chrome 或 Edge。请先安装其中一个浏览器，或选择手动导入 Cookie。",
+                ),
+            ),
+        )
+        assertTrue("Expected non-misleading desktop-browser check-in notice, got: $summary", summary.contains("帳號已保存") && summary.contains("無需重導"))
     }
 }

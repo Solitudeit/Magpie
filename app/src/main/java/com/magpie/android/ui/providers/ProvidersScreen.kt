@@ -922,8 +922,7 @@ fun ProvidersScreen(
         MochiModalSheet(
             onDismiss = { apiKeyTarget = null },
             title = "新增 ${preset.name.ifBlank { preset.id }}",
-            detents = listOf(MochiSheetDetent.Medium, MochiSheetDetent.Large),
-            initial = MochiSheetDetent.Medium,
+            detents = listOf(MochiSheetDetent.Large),
         ) { _ ->
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -998,8 +997,7 @@ fun ProvidersScreen(
         MochiModalSheet(
             onDismiss = { showClaudeTokenSheet = false },
             title = "Claude Setup Token",
-            detents = listOf(MochiSheetDetent.Medium, MochiSheetDetent.Large),
-            initial = MochiSheetDetent.Medium,
+            detents = listOf(MochiSheetDetent.Large),
         ) { _ ->
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -1088,8 +1086,7 @@ fun ProvidersScreen(
         MochiModalSheet(
             onDismiss = { showCustomEndpointSheet = false },
             title = "新增自訂相容端點",
-            detents = listOf(MochiSheetDetent.Medium, MochiSheetDetent.Large),
-            initial = MochiSheetDetent.Large,
+            detents = listOf(MochiSheetDetent.Large),
         ) { _ ->
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -1254,8 +1251,7 @@ fun ProvidersScreen(
         MochiModalSheet(
             onDismiss = { managePluginTarget = null },
             title = target.displayName,
-            detents = listOf(MochiSheetDetent.Medium, MochiSheetDetent.Large),
-            initial = MochiSheetDetent.Medium,
+            detents = listOf(MochiSheetDetent.Medium),
         ) { _ ->
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -1430,6 +1426,16 @@ fun ProvidersScreen(
             onDismissDone = { viewModel.dismissOAuthResult() },
             onCopiedNotice = { label ->
                 scope.launch { snackbarHostState.showSnackbar("已複製 $label") }
+            },
+            onSwitchMethod = if ((flow.pluginSub?.methods?.size ?: 0) > 1) {
+                { viewModel.switchPluginSignInMethod() }
+            } else {
+                null
+            },
+            onSelectFallbackMethod = if ((flow.pluginSub?.methods?.size ?: 0) > 1) {
+                { idx -> viewModel.switchToPluginMethod(idx) }
+            } else {
+                null
             },
         )
     }
@@ -1849,8 +1855,7 @@ private fun PluginDetailBottomSheet(
     MochiModalSheet(
         onDismiss = onDismiss,
         title = candidate.title,
-        detents = listOf(MochiSheetDetent.Medium, MochiSheetDetent.Large),
-        initial = MochiSheetDetent.Medium,
+        detents = listOf(MochiSheetDetent.Large),
     ) { _ ->
         Column(
             modifier = Modifier.fillMaxWidth(),

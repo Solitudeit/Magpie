@@ -424,4 +424,34 @@ class MagpieApiClientTest {
         val body = req.body.readUtf8()
         assertTrue(body.contains(""""reasoning_effort":"high""""))
     }
+
+    @Test
+    fun unpacksJsonErrorBodiesInsteadOfExposingRawJson() = runTest {
+        assertEquals(
+            "需要本机 Chrome 或 Edge",
+            MagpieApiClient.extractApiErrorMessage("""{"error":"需要本机 Chrome 或 Edge"}""", 500),
+        )
+        assertEquals(
+            "Invalid token",
+            MagpieApiClient.extractApiErrorMessage("""{"error":{"message":"Invalid token"}}""", 401),
+        )
+        assertEquals(
+            "Rate limited",
+            MagpieApiClient.extractApiErrorMessage("""{"message":"Rate limited"}""", 429),
+        )
+
+        server.enqueue(
+            MockResponse()
+                .setResponseCode(400)
+                .setBody("""{"error":"网页登录需要本机 Chrome 或 Edge。"}"""),
+        )
+        val client = buildClient()
+        var thrownMessage: String? = null
+        try {
+            client.startPluginSignIn(providerPid = "example", methodIndex = 0)
+        } catch (e: MagpieApiException) {
+            thrownMessage = e.message
+        }
+        assertEquals("网页登录需要本机 Chrome 或 Edge。", thrownMessage)
+    }
 }

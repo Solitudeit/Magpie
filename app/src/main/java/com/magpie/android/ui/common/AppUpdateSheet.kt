@@ -82,8 +82,7 @@ fun AppUpdateSheet(
     MochiModalSheet(
         onDismiss = onDismiss,
         title = "發現新版本 ${info.version}",
-        detents = listOf(MochiSheetDetent.Medium, MochiSheetDetent.Large),
-        initial = MochiSheetDetent.Medium,
+        detents = listOf(MochiSheetDetent.Large),
     ) { dismiss ->
         Row(
             verticalAlignment = Alignment.CenterVertically,

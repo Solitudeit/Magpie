@@ -189,4 +189,58 @@ class MochiUiSafetyTest {
             violations.isEmpty(),
         )
     }
+
+    @Test
+    fun noLegacyAppleModalBottomSheetUsages() {
+        val violations = mutableListOf<String>()
+        for (file in allMainKotlinFiles()) {
+            val text = file.readText()
+            Regex("""\bAppleModalBottomSheet\s*\(""").findAll(text).forEach { match ->
+                val line = text.substring(0, match.range.first).count { it == '\n' } + 1
+                violations += "${file.path}:$line still uses legacy AppleModalBottomSheet"
+            }
+        }
+        assertTrue(
+            "All bottom sheets must use MochiModalSheet or MochiLazyModalSheet so MochiSheetHeader " +
+                "provides grabber safe clearance and bottom navigation-bar insets:\n" +
+                violations.joinToString("\n"),
+            violations.isEmpty(),
+        )
+    }
+
+    @Test
+    fun noDualMediumLargeDetentBottomSheets() {
+        val violations = mutableListOf<String>()
+        val callRegex = Regex("""\bMochi(?:Lazy)?ModalSheet\s*\(""")
+        for (file in allMainKotlinFiles()) {
+            val text = file.readText()
+            for (match in callRegex.findAll(text)) {
+                val prefix = text.substring((match.range.first - 6).coerceAtLeast(0), match.range.first).trim()
+                if (prefix.endsWith("fun")) continue
+                var i = match.range.last
+                var parenDepth = 0
+                while (i < text.length) {
+                    when (text[i]) {
+                        '(' -> parenDepth++
+                        ')' -> {
+                            parenDepth--
+                            if (parenDepth == 0) break
+                        }
+                    }
+                    i++
+                }
+                val args = text.substring(match.range.last + 1, i)
+                if ("MochiSheetDetent.Medium" in args && "MochiSheetDetent.Large" in args) {
+                    val line = text.substring(0, match.range.first).count { it == '\n' } + 1
+                    violations += "${file.path}:$line mixes Medium and Large detents (hijacks body scroll at Medium)"
+                }
+            }
+        }
+        assertTrue(
+            "MochiSheet with both Medium and Large detents intercepts upward body scroll at Medium " +
+                "and measures content at Large height. Use a single detent (Large, or Medium for compact sheets):\n" +
+                violations.joinToString("\n"),
+            violations.isEmpty(),
+        )
+    }
 }

@@ -110,4 +110,87 @@ class HomeQuotaPresenterTest {
         assertEquals("Claude", layout.lowestRemainingAlert?.providerName)
         assertEquals(19, layout.lowestRemainingAlert?.percent)
     }
+
+    @Test
+    fun distinguishesRemainingQuotaFromRemainingCreditsAndKeepsAllAccountsInSingleCard() {
+        val quotas = listOf(
+            // Credits with limit (WorkBuddy-style)
+            QuotaItemDto(
+                provider = "workbuddy",
+                name = "WorkBuddy",
+                plan = "Pro",
+                user = "acct1",
+                windows = listOf(
+                    QuotaWindowDto(name = "credits", amount = 200.0, limit = 1000.0, unit = "credits"),
+                ),
+            ),
+            QuotaItemDto(
+                provider = "workbuddy",
+                name = "WorkBuddy",
+                plan = "Pro",
+                user = "acct2",
+                windows = listOf(
+                    QuotaWindowDto(name = "credits", amount = 900.0, limit = 1000.0, unit = "credits"),
+                ),
+            ),
+            QuotaItemDto(
+                provider = "workbuddy",
+                name = "WorkBuddy",
+                plan = "Pro",
+                user = "acct3",
+                windows = listOf(
+                    QuotaWindowDto(name = "credits", amount = 0.0, limit = 1000.0, unit = "credits"),
+                ),
+            ),
+            // Pure text credit balance (Kuku-style: no fake progress bar!)
+            QuotaItemDto(
+                provider = "kuku",
+                name = "百度庫庫 AI",
+                user = "me",
+                windows = listOf(
+                    QuotaWindowDto(name = "库库积分", used = 0.0, display = "1,250 积分", text = true),
+                ),
+            ),
+            // Percentage quota + stale unread window
+            QuotaItemDto(
+                provider = "claude",
+                name = "Claude",
+                plan = "Max",
+                user = "me",
+                windows = listOf(
+                    QuotaWindowDto(name = "5 hours", used = 18.0, remaining = 82.0),
+                    QuotaWindowDto(name = "7 days", used = 0.0, notReadSince = "2026-12-30T00:00:00Z"),
+                ),
+            ),
+        )
+
+        val layout = HomeQuotaPresenter.buildProviderSections(quotas, showRemaining = true)
+        assertEquals(5, layout.totalAccounts)
+        assertEquals(3, layout.cards.size)
+
+        val wb = layout.cards.first { it.providerId == "workbuddy" }
+        assertEquals(3, wb.accounts.size) // All 3 accounts kept inside 1 card!
+        val wbRow1 = wb.accounts[0].rows.single()
+        assertEquals(HomeQuotaPresenter.QuotaValueKind.CREDITS_METER, wbRow1.kind)
+        assertEquals("剩餘積分", wbRow1.titleTag)
+        assertEquals("800 / 1,000 積分", wbRow1.valueText)
+        assertEquals(0.8f, wbRow1.progress!!, 0.001f)
+        assertTrue(wb.accounts[1].rows.single().isLowWarning)
+
+        val kuku = layout.cards.first { it.providerId == "kuku" }
+        val kukuRow = kuku.accounts.single().rows.single()
+        assertEquals(HomeQuotaPresenter.QuotaValueKind.CREDITS_VALUE, kukuRow.kind)
+        assertEquals("剩餘積分", kukuRow.titleTag)
+        assertEquals("1,250 积分", kukuRow.valueText)
+        assertEquals(null, kukuRow.progress)
+
+        val claude = layout.cards.first { it.providerId == "claude" }
+        val claudePct = claude.accounts.single().rows.first { it.label == "5 小時" }
+        assertEquals(HomeQuotaPresenter.QuotaValueKind.QUOTA_PERCENT, claudePct.kind)
+        assertEquals("剩餘額度", claudePct.titleTag)
+        assertEquals("82%", claudePct.valueText)
+        val claudeStale = claude.accounts.single().rows.first { it.label == "7天" }
+        assertEquals(HomeQuotaPresenter.QuotaValueKind.STALE_UNREAD, claudeStale.kind)
+        assertEquals(null, claudeStale.progress)
+    }
 }

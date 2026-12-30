@@ -668,8 +668,7 @@ fun ModelsScreen(
         MochiModalSheet(
             onDismiss = { addModelTarget = null },
             title = "新增自訂模型",
-            detents = listOf(MochiSheetDetent.Medium, MochiSheetDetent.Large),
-            initial = MochiSheetDetent.Medium,
+            detents = listOf(MochiSheetDetent.Large),
         ) { dismiss ->
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -731,8 +730,7 @@ fun ModelsScreen(
         MochiModalSheet(
             onDismiss = { if (!state.isSavingAlias) editAliasTarget = null },
             title = "編輯 Agent 拉取名稱",
-            detents = listOf(MochiSheetDetent.Medium, MochiSheetDetent.Large),
-            initial = MochiSheetDetent.Large,
+            detents = listOf(MochiSheetDetent.Large),
         ) { _ ->
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -973,15 +971,14 @@ fun ModelsScreen(
         MochiModalSheet(
             onDismiss = { showGatewayPreviewSheet = false },
             title = "/v1/models 對外實況（${state.gatewayModels.size}）",
-            detents = listOf(MochiSheetDetent.Medium, MochiSheetDetent.Large),
-            initial = MochiSheetDetent.Large,
+            detents = listOf(MochiSheetDetent.Large),
             scrollable = false,
         ) { _ ->
             Column(
                 modifier = Modifier
-                    .fillMaxWidth()
+                    .fillMaxSize()
                     .padding(horizontal = 20.dp)
-                    .padding(bottom = 24.dp),
+                    .padding(bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Row(
@@ -1046,8 +1043,7 @@ fun ModelsScreen(
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .weight(1f, fill = false)
-                            .heightIn(max = 420.dp),
+                            .weight(1f),
                         verticalArrangement = Arrangement.spacedBy(2.dp),
                         flingBehavior = MochiScrollDefaults.flingBehavior(),
                     ) {
@@ -1535,8 +1531,7 @@ private fun ModelReasoningBottomSheet(
     MochiModalSheet(
         onDismiss = onDismiss,
         title = "思考檔位與官方規格",
-        detents = listOf(MochiSheetDetent.Medium, MochiSheetDetent.Large),
-        initial = MochiSheetDetent.Large,
+        detents = listOf(MochiSheetDetent.Large),
     ) { _ ->
         Column(
             modifier = Modifier.fillMaxWidth(),

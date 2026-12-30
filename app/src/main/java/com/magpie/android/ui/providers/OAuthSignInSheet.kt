@@ -35,8 +35,10 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.OpenInBrowser
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
@@ -98,6 +100,8 @@ fun OAuthSignInSheet(
     onCancel: () -> Unit,
     onDismissDone: () -> Unit,
     onCopiedNotice: (String) -> Unit,
+    onSwitchMethod: (() -> Unit)? = null,
+    onSelectFallbackMethod: ((Int) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val view = LocalView.current
@@ -112,6 +116,12 @@ fun OAuthSignInSheet(
     var revealKey by remember(flow.id) { mutableStateOf(false) }
     var browserError by remember(flow.id) { mutableStateOf<String?>(null) }
     var detectedClipboardCallback by remember(flow.id) { mutableStateOf<String?>(null) }
+    var showWebCapture by remember(flow.id) { mutableStateOf(false) }
+
+    val pasteCodeKind = remember(flow.instructions, flow.url) {
+        SignInFlowHelper.classifyPasteCodeKind(flow.instructions, flow.url)
+    }
+    val canSwitchMethod = onSwitchMethod != null && (flow.pluginSub?.methods?.size ?: 0) > 1
 
     val nestedBg = if (apple.isDark) apple.tertiaryFill else apple.groupedBackground
     val hairlineBorder = if (apple.isDark) BorderStroke(1.dp, Color.White.copy(alpha = 0.09f)) else null
@@ -207,6 +217,7 @@ fun OAuthSignInSheet(
     }
 
     val sheetHeaderTitle = when {
+        flow.pasteCode && pasteCodeKind == SignInFlowHelper.PasteCodeKind.COOKIE_OR_TOKEN -> "網頁憑證／Cookie 登入"
         flow.pasteCode -> "驗證碼登入"
         flow.pasteKey -> "金鑰／憑證登入"
         flow.code.isNotBlank() -> "裝置驗證碼授權"
@@ -221,8 +232,7 @@ fun OAuthSignInSheet(
             }
         },
         title = sheetHeaderTitle,
-        detents = listOf(MochiSheetDetent.Medium, MochiSheetDetent.Large),
-        initial = MochiSheetDetent.Large,
+        detents = listOf(MochiSheetDetent.Large),
     ) { _ ->
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -245,14 +255,8 @@ fun OAuthSignInSheet(
                     iconPadding = 7.dp,
                 )
                 Column {
-                    val sheetTitle = when {
-                        flow.pasteCode -> "驗證碼登入"
-                        flow.pasteKey -> "金鑰／憑證登入"
-                        flow.code.isNotBlank() -> "裝置驗證碼授權"
-                        else -> "帳號授權登入"
-                    }
                     Text(
-                        text = L(sheetTitle),
+                        text = L(sheetHeaderTitle),
                         style = MaterialTheme.typography.titleLarge,
                         color = apple.label,
                     )
@@ -317,6 +321,7 @@ fun OAuthSignInSheet(
                 }
 
                 "failed", "canceled" -> {
+                    val isDesktopError = SignInFlowHelper.isDesktopEnvironmentError(flow.error)
                     Surface(
                         shape = RoundedCornerShape(18.dp),
                         color = statusPalette.error.container,
@@ -340,6 +345,74 @@ fun OAuthSignInSheet(
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = statusPalette.error.content,
                             )
+                        }
+                    }
+                    if (isDesktopError) {
+                        val fallbackIdx = remember(flow.pluginSub, flow.pluginMethodIndex) {
+                            val methods = flow.pluginSub?.methods.orEmpty().map { it.localizedLabel() to it.type }
+                            SignInFlowHelper.findPreferredMobileFallbackMethodIndex(methods, excludeIndex = flow.pluginMethodIndex)
+                        }
+                        val fallbackLabel = fallbackIdx?.let { idx ->
+                            flow.pluginSub?.methods?.getOrNull(idx)?.localizedLabel().orEmpty()
+                        }.orEmpty()
+                        Surface(
+                            shape = RoundedCornerShape(16.dp),
+                            color = statusPalette.warning.container,
+                            border = BorderStroke(1.dp, statusPalette.warning.content.copy(alpha = 0.25f)),
+                        ) {
+                            Text(
+                                text = L(
+                                    if (fallbackIdx != null || canSwitchMethod) {
+                                        "手機端說明：此方式依賴電腦端 Chrome／Edge 或桌面客戶端，Android 沙盒無法直接啟動。若之前已登入過則帳號仍會保存，無需重複導入；如需新登入請直接切換至 Cookie／網頁令牌方式並用內建瀏覽器一鍵提取。"
+                                    } else {
+                                        "手機端說明：此插件僅實作了電腦端瀏覽器自動化或桌面客戶端登入，未提供 Cookie／Token／API Key 等通用匯入入口，因此在 Android 手機上無法直接登入。"
+                                    },
+                                ),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = statusPalette.warning.content,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 14.dp, vertical = 11.dp),
+                            )
+                        }
+                        if (fallbackIdx != null && onSelectFallbackMethod != null) {
+                            Button(
+                                onClick = { onSelectFallbackMethod(fallbackIdx) },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(48.dp),
+                                shape = RoundedCornerShape(999.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = apple.blue,
+                                    contentColor = Color.White,
+                                ),
+                                elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp),
+                            ) {
+                                Icon(Icons.Rounded.Language, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(
+                                    text = L(if (fallbackLabel.isNotBlank()) "改用「$fallbackLabel」" else "改用手機相容登入方式"),
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                            }
+                        }
+                    }
+                    if (canSwitchMethod) {
+                        Button(
+                            onClick = { onSwitchMethod.invoke() },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp),
+                            shape = RoundedCornerShape(999.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = if (isDesktopError && onSelectFallbackMethod != null) apple.elevatedSurface else apple.blue,
+                                contentColor = if (isDesktopError && onSelectFallbackMethod != null) apple.label else Color.White,
+                            ),
+                            elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp),
+                        ) {
+                            Icon(Icons.Rounded.SwapHoriz, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(L("切換其他登入方式"), fontWeight = FontWeight.SemiBold)
                         }
                     }
                     if (flow.canRetry) {
@@ -567,6 +640,22 @@ fun OAuthSignInSheet(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             Button(
+                                onClick = { showWebCapture = true },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .heightIn(min = 48.dp),
+                                shape = RoundedCornerShape(999.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = apple.tertiaryFill,
+                                    contentColor = apple.label,
+                                ),
+                                elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp),
+                            ) {
+                                Icon(Icons.Rounded.Language, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(4.dp))
+                                Text(L("內建瀏覽器"), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Medium)
+                            }
+                            Button(
                                 onClick = { copyToClipboard("登入連結（可貼無痕分頁）", flow.url) },
                                 modifier = Modifier
                                     .weight(1f)
@@ -579,7 +668,7 @@ fun OAuthSignInSheet(
                                 elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp),
                             ) {
                                 Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(Modifier.width(5.dp))
+                                Spacer(Modifier.width(4.dp))
                                 Text(L("複製連結"), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Medium)
                             }
                             Button(
@@ -595,14 +684,21 @@ fun OAuthSignInSheet(
                                 elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp),
                             ) {
                                 Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(Modifier.width(5.dp))
+                                Spacer(Modifier.width(4.dp))
                                 Text(L("外部瀏覽器"), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Medium)
                             }
                         }
                     }
 
-                    // Non-browser SMS/OTP (`pasteCode`) or API Key/Cookie (`pasteKey`) input card
+                    // Non-browser SMS/OTP (`pasteCode`), Cookie/Token (`pasteCode` + cookie hint), or API Key (`pasteKey`) input card
                     if (flow.pasteCode || flow.pasteKey) {
+                        val isCookieOrToken = flow.pasteKey || pasteCodeKind == SignInFlowHelper.PasteCodeKind.COOKIE_OR_TOKEN
+                        val isNumericOtp = flow.pasteCode && pasteCodeKind == SignInFlowHelper.PasteCodeKind.SMS_OTP
+                        val helperUrl = flow.keysURL
+                            .ifBlank { flow.url }
+                            .ifBlank { SignInFlowHelper.extractFirstHttpUrl(flow.instructions).orEmpty() }
+                            .ifBlank { flow.pluginSub?.keysUrl.orEmpty() }
+
                         Surface(
                             shape = RoundedCornerShape(18.dp),
                             color = nestedBg,
@@ -620,11 +716,14 @@ fun OAuthSignInSheet(
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Text(
-                                        text = L(if (flow.pasteCode) {
-                                            "輸入驗證碼（簡訊 / 一次性碼）"
-                                        } else {
-                                            "貼上平台 API Key / 憑證"
-                                        }),
+                                        text = L(
+                                            when {
+                                                flow.pasteKey -> "貼上平台 API Key / 憑證"
+                                                pasteCodeKind == SignInFlowHelper.PasteCodeKind.COOKIE_OR_TOKEN -> "貼上登入 Cookie / 網頁憑證"
+                                                pasteCodeKind == SignInFlowHelper.PasteCodeKind.SMS_OTP -> "輸入驗證碼（簡訊 / 一次性碼）"
+                                                else -> "貼上授權碼 / 驗證內容"
+                                            },
+                                        ),
                                         style = MaterialTheme.typography.titleMedium,
                                         color = apple.label,
                                         modifier = Modifier.weight(1f),
@@ -650,14 +749,51 @@ fun OAuthSignInSheet(
                                     }
                                 }
 
+                                if (isCookieOrToken || helperUrl.isNotBlank()) {
+                                    Button(
+                                        onClick = { showWebCapture = true },
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .heightIn(min = 48.dp),
+                                        shape = RoundedCornerShape(999.dp),
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = apple.blue,
+                                            contentColor = Color.White,
+                                        ),
+                                        elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp),
+                                    ) {
+                                        Icon(Icons.Rounded.Language, contentDescription = null, modifier = Modifier.size(18.dp))
+                                        Spacer(Modifier.width(6.dp))
+                                        Text(
+                                            text = L(
+                                                if (isCookieOrToken) {
+                                                    "內建瀏覽器登入並一鍵提取 Cookie／令牌"
+                                                } else {
+                                                    "內建瀏覽器開啟平台網頁"
+                                                },
+                                            ),
+                                            fontWeight = FontWeight.SemiBold,
+                                        )
+                                    }
+                                }
+
                                 OutlinedTextField(
                                     value = codeOrKeyInput,
                                     onValueChange = { codeOrKeyInput = it },
                                     label = {
-                                        Text(L(if (flow.pasteCode) "請輸入收到的驗證碼" else "貼上 API Key / 憑證"))
+                                        Text(
+                                            L(
+                                                when {
+                                                    flow.pasteKey -> "貼上 API Key / 憑證"
+                                                    pasteCodeKind == SignInFlowHelper.PasteCodeKind.COOKIE_OR_TOKEN -> "Cookie 字串、JSON 或網頁令牌"
+                                                    pasteCodeKind == SignInFlowHelper.PasteCodeKind.SMS_OTP -> "請輸入收到的驗證碼"
+                                                    else -> "貼上授權碼或驗證內容"
+                                                },
+                                            ),
+                                        )
                                     },
-                                    singleLine = flow.pasteCode,
-                                    maxLines = if (flow.pasteCode) 1 else 3,
+                                    singleLine = isNumericOtp,
+                                    maxLines = if (isNumericOtp) 1 else 4,
                                     textStyle = MonoTabularStyle,
                                     visualTransformation = if (flow.pasteKey && !revealKey) {
                                         PasswordVisualTransformation()
@@ -681,7 +817,11 @@ fun OAuthSignInSheet(
                                         null
                                     },
                                     keyboardOptions = KeyboardOptions(
-                                        keyboardType = if (flow.pasteCode) KeyboardType.Number else KeyboardType.Password,
+                                        keyboardType = when {
+                                            isNumericOtp -> KeyboardType.Number
+                                            flow.pasteKey -> KeyboardType.Password
+                                            else -> KeyboardType.Text
+                                        },
                                         imeAction = ImeAction.Done,
                                     ),
                                     keyboardActions = KeyboardActions(
@@ -710,19 +850,19 @@ fun OAuthSignInSheet(
                                     Text(
                                         text = L(when {
                                             flow.isSubmittingCallback -> "驗證中…"
+                                            pasteCodeKind == SignInFlowHelper.PasteCodeKind.COOKIE_OR_TOKEN -> "提交憑證並完成登入"
                                             flow.pasteCode -> "提交驗證碼"
                                             else -> "完成登入"
                                         }),
                                         fontWeight = FontWeight.SemiBold,
                                     )
                                 }
-                                val helperUrl = flow.keysURL.ifBlank { flow.url }
                                 if (helperUrl.isNotBlank()) {
                                     Button(
                                         onClick = { openCustomTab(helperUrl) },
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .heightIn(min = 48.dp),
+                                            .heightIn(min = 44.dp),
                                         shape = RoundedCornerShape(999.dp),
                                         colors = ButtonDefaults.buttonColors(
                                             containerColor = apple.cardSurface,
@@ -733,7 +873,7 @@ fun OAuthSignInSheet(
                                         Icon(Icons.Rounded.OpenInBrowser, contentDescription = null, modifier = Modifier.size(17.dp))
                                         Spacer(Modifier.width(6.dp))
                                         Text(
-                                            text = L(if (flow.pasteKey) "開啟金鑰頁面" else "開啟平台網頁"),
+                                            text = L(if (flow.pasteKey) "在外部瀏覽器開啟金鑰頁" else "在外部瀏覽器開啟網頁"),
                                             fontWeight = FontWeight.Medium,
                                         )
                                     }
@@ -841,6 +981,25 @@ fun OAuthSignInSheet(
                         }
                     }
 
+                    if (canSwitchMethod) {
+                        Button(
+                            onClick = { onSwitchMethod.invoke() },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(44.dp),
+                            shape = RoundedCornerShape(999.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = apple.tertiaryFill,
+                                contentColor = apple.label,
+                            ),
+                            elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp),
+                        ) {
+                            Icon(Icons.Rounded.SwapHoriz, contentDescription = null, modifier = Modifier.size(17.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(L("更換登入方式"), fontWeight = FontWeight.Medium)
+                        }
+                    }
+
                     Button(
                         onClick = onCancel,
                         modifier = Modifier
@@ -859,5 +1018,45 @@ fun OAuthSignInSheet(
             }
             Spacer(Modifier.height(10.dp))
         }
+    }
+
+    if (showWebCapture) {
+        val captureInitialUrl = flow.keysURL
+            .ifBlank { flow.url }
+            .ifBlank { SignInFlowHelper.extractFirstHttpUrl(flow.instructions).orEmpty() }
+            .ifBlank { flow.pluginSub?.keysUrl.orEmpty() }
+        WebCredentialCaptureDialog(
+            initialUrl = captureInitialUrl,
+            title = "${flow.agent} · 內建瀏覽器登入",
+            hint = flow.instructions,
+            onCookieCaptured = { cookie ->
+                showWebCapture = false
+                if (flow.pasteCode || flow.pasteKey) {
+                    codeOrKeyInput = cookie
+                    onCopiedNotice("登入 Cookie（已自動填入）")
+                } else {
+                    copyToClipboard("登入 Cookie", cookie, sensitive = true)
+                }
+            },
+            onStorageTokenCaptured = { token ->
+                showWebCapture = false
+                if (flow.pasteCode || flow.pasteKey) {
+                    codeOrKeyInput = token
+                    onCopiedNotice("網頁令牌（已自動填入）")
+                } else {
+                    copyToClipboard("網頁令牌", token, sensitive = true)
+                }
+            },
+            onCallbackUrlCaptured = if (!flow.pasteCode && !flow.pasteKey && flow.transport == SignInTransport.STANDARD) {
+                { cb ->
+                    showWebCapture = false
+                    callbackInput = cb
+                    onSubmitCallback(cb)
+                }
+            } else {
+                null
+            },
+            onDismiss = { showWebCapture = false },
+        )
     }
 }

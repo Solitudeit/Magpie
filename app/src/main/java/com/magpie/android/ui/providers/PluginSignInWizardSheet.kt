@@ -27,6 +27,7 @@ import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Extension
+import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
@@ -59,6 +60,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.magpie.android.ui.common.AppleBadgePill
 import com.magpie.android.ui.common.AppleDesignTokens
 import com.magpie.android.ui.common.AppleInsetDivider
 import com.magpie.android.ui.common.BrandIconTile
@@ -88,6 +90,7 @@ fun PluginSignInWizardSheet(
     var textAnswer by remember(wizard.currentPrompt?.key, wizard.selectedMethodIndex) { mutableStateOf("") }
     var apiKeyInput by remember(wizard.needsApiKey) { mutableStateOf("") }
     var revealSecret by remember(wizard.currentPrompt?.key, wizard.needsApiKey) { mutableStateOf(false) }
+    var showWebCapture by remember(wizard.currentPrompt?.key, wizard.selectedMethodIndex) { mutableStateOf(false) }
     val nestedBg = if (apple.isDark) apple.tertiaryFill else apple.groupedBackground
     val hairlineBorder = if (apple.isDark) BorderStroke(1.dp, Color.White.copy(alpha = 0.09f)) else null
 
@@ -99,8 +102,7 @@ fun PluginSignInWizardSheet(
     MochiModalSheet(
         onDismiss = onDismiss,
         title = wizard.provider.name.ifBlank { wizard.provider.pid },
-        detents = listOf(MochiSheetDetent.Medium, MochiSheetDetent.Large),
-        initial = MochiSheetDetent.Large,
+        detents = listOf(MochiSheetDetent.Large),
     ) { _ ->
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -189,6 +191,32 @@ fun PluginSignInWizardSheet(
                             methods = wizard.provider.methods.map { it.localizedLabel() to it.type },
                             providerName = wizard.provider.name.ifBlank { wizard.provider.pid },
                         )
+                        val allMethodLabels = wizard.provider.methods.map { it.localizedLabel() }
+                        val indexedMethods = wizard.provider.methods.mapIndexed { idx, method ->
+                            Triple(
+                                idx,
+                                localizedMethods[idx],
+                                SignInFlowHelper.isDesktopOnlyMethod(method.localizedLabel(), method.type, allMethodLabels),
+                            )
+                        }
+                        val hasDesktopMethod = indexedMethods.any { it.third }
+                        val orderedMethods = indexedMethods.sortedBy { if (it.third) 1 else 0 }
+
+                        if (hasDesktopMethod) {
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = statusPalette.warning.container,
+                                border = BorderStroke(1.dp, statusPalette.warning.content.copy(alpha = 0.22f)),
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Text(
+                                    text = L("提示：標示「需桌面端」的方式依賴電腦版 Chrome／Edge 或桌面 CLI，在手機上會失敗；請優先選擇上方「手機可用」的方式（支援內建瀏覽器一鍵提取 Cookie／令牌）。"),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = statusPalette.warning.content,
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                                )
+                            }
+                        }
 
                         Surface(
                             shape = RoundedCornerShape(18.dp),
@@ -196,31 +224,58 @@ fun PluginSignInWizardSheet(
                             border = hairlineBorder,
                         ) {
                             Column(modifier = Modifier.fillMaxWidth()) {
-                                wizard.provider.methods.forEachIndexed { idx, _ ->
-                                    if (idx > 0) AppleInsetDivider(startIndent = 16.dp)
-                                    val display = localizedMethods[idx]
+                                orderedMethods.forEachIndexed { displayIdx, (origIdx, display, isDesktopOnly) ->
+                                    if (displayIdx > 0) AppleInsetDivider(startIndent = 16.dp)
                                     Row(
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .heightIn(min = 58.dp)
-                                            .clickable { onSelectMethod(idx) }
+                                            .clickable { onSelectMethod(origIdx) }
                                             .padding(horizontal = 16.dp, vertical = 12.dp),
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                     ) {
-                                        Column(modifier = Modifier.weight(1f)) {
+                                        Column(
+                                            modifier = Modifier.weight(1f),
+                                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                                        ) {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                            ) {
+                                                Text(
+                                                    text = L(display.title),
+                                                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                                                    color = if (isDesktopOnly) apple.secondaryLabel else apple.label,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                    modifier = Modifier.weight(1f, fill = false),
+                                                )
+                                                if (isDesktopOnly) {
+                                                    AppleBadgePill(
+                                                        text = "需桌面端",
+                                                        contentColor = statusPalette.warning.content,
+                                                        containerColor = statusPalette.warning.container,
+                                                    )
+                                                } else if (hasDesktopMethod) {
+                                                    AppleBadgePill(
+                                                        text = "手機可用",
+                                                        contentColor = statusPalette.running.content,
+                                                        containerColor = statusPalette.running.container,
+                                                    )
+                                                }
+                                            }
                                             Text(
-                                                text = L(display.title),
-                                                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
-                                                color = apple.label,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis,
-                                            )
-                                            Text(
-                                                text = L(display.subtitle),
+                                                text = L(
+                                                    if (isDesktopOnly) {
+                                                        "依賴電腦端瀏覽器／CLI，Android 沙盒可能無法啟動"
+                                                    } else {
+                                                        display.subtitle
+                                                    },
+                                                ),
                                                 style = MaterialTheme.typography.labelMedium,
                                                 color = apple.secondaryLabel,
-                                                maxLines = 1,
+                                                maxLines = 2,
                                                 overflow = TextOverflow.Ellipsis,
                                             )
                                         }
@@ -407,6 +462,25 @@ fun PluginSignInWizardSheet(
                                 else -> KeyboardType.Text
                             }
 
+                            if (isLongSecret) {
+                                Button(
+                                    onClick = { showWebCapture = true },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = 48.dp),
+                                    shape = RoundedCornerShape(999.dp),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = apple.blue,
+                                        contentColor = Color.White,
+                                    ),
+                                    elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp),
+                                ) {
+                                    Icon(Icons.Rounded.Language, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(L("內建瀏覽器登入並提取 Cookie／令牌"), fontWeight = FontWeight.SemiBold)
+                                }
+                            }
+
                             OutlinedTextField(
                                 value = textAnswer,
                                 onValueChange = { textAnswer = it },
@@ -578,5 +652,28 @@ fun PluginSignInWizardSheet(
             }
             Spacer(Modifier.height(10.dp))
         }
+    }
+
+    if (showWebCapture) {
+        val prompt = wizard.currentPrompt
+        val initialUrl = SignInFlowHelper.extractFirstHttpUrl(
+            prompt?.localizedMessage(),
+            prompt?.placeholder,
+            wizard.provider.keysUrl,
+        ).orEmpty()
+        WebCredentialCaptureDialog(
+            initialUrl = initialUrl,
+            title = "${wizard.provider.name.ifBlank { wizard.provider.pid }} · 內建瀏覽器登入",
+            hint = prompt?.localizedMessage().orEmpty(),
+            onCookieCaptured = { cookie ->
+                showWebCapture = false
+                textAnswer = cookie
+            },
+            onStorageTokenCaptured = { token ->
+                showWebCapture = false
+                textAnswer = token
+            },
+            onDismiss = { showWebCapture = false },
+        )
     }
 }

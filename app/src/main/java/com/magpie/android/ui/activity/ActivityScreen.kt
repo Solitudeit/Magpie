@@ -51,6 +51,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.magpie.android.api.CheckinResultDto
 import com.magpie.android.api.RequestLogItemDto
 import com.magpie.android.ui.common.AppleBadgePill
 import com.magpie.android.ui.common.AppleConfirmDeleteDialog
@@ -77,11 +78,13 @@ import ui.feice.mochi.basic.MochiButtonStyle
 import ui.feice.mochi.basic.MochiChip
 import ui.feice.mochi.basic.MochiEmptyState
 import ui.feice.mochi.basic.MochiIconButton
+import ui.feice.mochi.basic.MochiProgressBar
 import ui.feice.mochi.basic.Text as MochiText
 import ui.feice.mochi.icons.MochiLucideIcon
+import ui.feice.mochi.list.MochiListCard
 import ui.feice.mochi.theme.LocalContentColor as MochiLocalContentColor
 import com.magpie.android.ui.home.HomeQuotaPresenter
-import com.magpie.android.ui.home.QuotaRingGauge
+import com.magpie.android.ui.providers.SignInFlowHelper
 import com.magpie.android.ui.theme.LocalApplePalette
 import com.magpie.android.ui.theme.LocalMagpieStatusPalette
 import com.magpie.android.ui.theme.MonoTabularStyle
@@ -107,9 +110,8 @@ fun ActivityScreen(
     }
     var showClearUsageConfirm by remember { mutableStateOf(false) }
     var showRemainingQuota by remember { mutableStateOf(true) }
-    var quotaSweepTrigger by remember { mutableIntStateOf(0) }
     val quotaLayout = remember(state.quotas, showRemainingQuota) {
-        HomeQuotaPresenter.buildCards(state.quotas, showRemaining = showRemainingQuota)
+        HomeQuotaPresenter.buildProviderSections(state.quotas, showRemaining = showRemainingQuota)
     }
     val quotaByProvider = remember(state.quotas) {
         state.quotas.associateBy { it.provider.ifBlank { it.name } }
@@ -199,9 +201,11 @@ fun ActivityScreen(
             DailyCheckinSection(
                 channels = state.checkinChannels,
                 checkingInKey = state.checkingInKey,
+                checkingInAccountKey = state.checkingInAccountKey,
                 isCheckingInAll = state.isCheckingInAll,
                 onCheckinAll = viewModel::triggerAllCheckins,
                 onCheckinOne = viewModel::triggerCheckin,
+                onCheckinAccount = viewModel::triggerAccountCheckin,
                 onToggleAuto = viewModel::toggleAutoCheckin,
             )
         }
@@ -220,7 +224,6 @@ fun ActivityScreen(
                             .clip(RoundedCornerShape(8.dp))
                             .clickable(enabled = !state.isRefreshingQuotas) {
                                 viewModel.forceRefreshQuotas()
-                                quotaSweepTrigger += 1
                             }
                             .padding(horizontal = 4.dp, vertical = 2.dp),
                         verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -261,11 +264,10 @@ fun ActivityScreen(
                     }
 
                     AppleSegmentedControl(
-                        options = listOf("已用", "剩餘"),
-                        selectedIndex = if (showRemainingQuota) 1 else 0,
+                        options = listOf("剩餘", "已用"),
+                        selectedIndex = if (showRemainingQuota) 0 else 1,
                         onSelect = { idx ->
-                            showRemainingQuota = idx == 1
-                            quotaSweepTrigger += 1
+                            showRemainingQuota = idx == 0
                         },
                         height = 36.dp,
                         insetStyle = false,
@@ -274,55 +276,19 @@ fun ActivityScreen(
                 }
             }
 
-            quotaLayout.wideCards.forEachIndexed { cardIdx, card ->
+            quotaLayout.cards.forEach { card ->
                 val rawQuota = quotaByProvider[card.providerId]
                 val isRefreshingThis = rawQuota != null &&
                     state.refreshingQuotaKey == "${rawQuota.provider}:${rawQuota.user}"
-                item(key = "activity_wide_quota_${card.providerId}") {
-                    ActivityWideQuotaCard(
+                item(key = "activity_quota_${card.providerId}") {
+                    ActivityProviderQuotaCard(
                         card = card,
                         iconHint = state.providerIcons[card.providerId].orEmpty().ifBlank { card.providerId },
                         isRefreshing = isRefreshingThis,
-                        sweepTrigger = quotaSweepTrigger,
-                        delayOffsetMs = cardIdx * 80L,
                         onRefresh = {
                             rawQuota?.let { viewModel.refreshSingleQuota(it) }
-                            quotaSweepTrigger += 1
                         },
                     )
-                }
-            }
-
-            if (quotaLayout.compactCards.isNotEmpty()) {
-                val pairs = quotaLayout.compactCards.chunked(2)
-                pairs.forEachIndexed { rowIdx, pair ->
-                    item(key = "activity_compact_quota_${rowIdx}_${pair.joinToString("_") { it.providerId }}") {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            pair.forEachIndexed { colIdx, card ->
-                                val rawQuota = quotaByProvider[card.providerId]
-                                val isRefreshingThis = rawQuota != null &&
-                                    state.refreshingQuotaKey == "${rawQuota.provider}:${rawQuota.user}"
-                                ActivityCompactQuotaCard(
-                                    card = card,
-                                    iconHint = state.providerIcons[card.providerId].orEmpty().ifBlank { card.providerId },
-                                    isRefreshing = isRefreshingThis,
-                                    sweepTrigger = quotaSweepTrigger,
-                                    delayOffsetMs = (rowIdx * 2 + colIdx) * 70L,
-                                    onRefresh = {
-                                        rawQuota?.let { viewModel.refreshSingleQuota(it) }
-                                        quotaSweepTrigger += 1
-                                    },
-                                    modifier = Modifier.weight(1f),
-                                )
-                            }
-                            if (pair.size == 1) {
-                                Spacer(Modifier.weight(1f))
-                            }
-                        }
-                    }
                 }
             }
         }
@@ -472,21 +438,22 @@ private fun AppleMetricCard(
 }
 
 @Composable
-private fun ActivityWideQuotaCard(
-    card: HomeQuotaPresenter.QuotaCardModel,
+private fun ActivityProviderQuotaCard(
+    card: HomeQuotaPresenter.ProviderQuotaCard,
     iconHint: String,
     isRefreshing: Boolean,
-    sweepTrigger: Int,
-    delayOffsetMs: Long,
     onRefresh: () -> Unit,
 ) {
     val apple = LocalApplePalette.current
+    val statusPalette = LocalMagpieStatusPalette.current
     val interaction = remember { MutableInteractionSource() }
-    AppleGroupedCard(
-        cornerRadius = AppleDesignTokens.CARD_RADIUS_DP.dp,
+    val showAccountHeaders = card.accounts.size > 1
+
+    MochiListCard(
+        animateHeight = false,
         modifier = Modifier
+            .fillMaxWidth()
             .appleTactilePress(interaction, pressedScale = 0.985f)
-            .clip(RoundedCornerShape(AppleDesignTokens.CARD_RADIUS_DP.dp))
             .clickable(
                 enabled = !isRefreshing,
                 interactionSource = interaction,
@@ -497,7 +464,8 @@ private fun ActivityWideQuotaCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 16.dp, end = 16.dp, top = 15.dp, bottom = 14.dp),
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -515,7 +483,7 @@ private fun ActivityWideQuotaCard(
                 Text(
                     text = L(card.providerName),
                     style = MaterialTheme.typography.titleMedium.copy(
-                        fontSize = 16.sp,
+                        fontSize = 15.5.sp,
                         fontWeight = FontWeight.SemiBold,
                     ),
                     color = apple.label,
@@ -533,38 +501,42 @@ private fun ActivityWideQuotaCard(
                 }
             }
 
-            Spacer(Modifier.height(9.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                val left = card.columns.getOrNull(0)
-                val right = card.columns.getOrNull(1)
-                if (left != null) {
-                    ActivityQuotaMetricColumn(
-                        column = left,
-                        compact = false,
-                        sweepTrigger = sweepTrigger,
-                        delayMs = delayOffsetMs,
-                        modifier = Modifier.weight(1f),
-                    )
+            card.accounts.forEachIndexed { acctIdx, account ->
+                if (acctIdx > 0) {
+                    AppleInsetDivider(startIndent = 0.dp)
                 }
-                if (right != null) {
-                    Box(
-                        modifier = Modifier
-                            .padding(horizontal = 10.dp)
-                            .width(1.dp)
-                            .height(74.dp)
-                            .background(apple.separator),
-                    )
-                    ActivityQuotaMetricColumn(
-                        column = right,
-                        compact = false,
-                        sweepTrigger = sweepTrigger,
-                        delayMs = delayOffsetMs + 100L,
-                        modifier = Modifier.weight(1f),
-                    )
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    if (showAccountHeaders && account.user.isNotBlank()) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Text(
+                                text = L(account.user),
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    fontWeight = FontWeight.SemiBold,
+                                ),
+                                color = apple.secondaryLabel,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f),
+                            )
+                            if (account.plan.isNotBlank() && account.plan != card.planBadge) {
+                                ActivityPlanBadge(text = account.plan, compact = true)
+                            }
+                        }
+                    }
+
+                    account.rows.forEach { row ->
+                        ActivityQuotaMeterRowView(
+                            row = row,
+                            statusPalette = statusPalette,
+                        )
+                    }
                 }
             }
         }
@@ -572,185 +544,129 @@ private fun ActivityWideQuotaCard(
 }
 
 @Composable
-private fun ActivityCompactQuotaCard(
-    card: HomeQuotaPresenter.QuotaCardModel,
-    iconHint: String,
-    isRefreshing: Boolean,
-    sweepTrigger: Int,
-    delayOffsetMs: Long,
-    onRefresh: () -> Unit,
-    modifier: Modifier = Modifier,
+private fun ActivityQuotaMeterRowView(
+    row: HomeQuotaPresenter.QuotaMeterRow,
+    statusPalette: com.magpie.android.ui.theme.MagpieStatusPalette,
 ) {
     val apple = LocalApplePalette.current
-    val interaction = remember { MutableInteractionSource() }
-    val col = card.columns.firstOrNull() ?: return
-    AppleGroupedCard(
-        cornerRadius = AppleDesignTokens.COMPACT_CARD_RADIUS_DP.dp,
-        modifier = modifier
-            .appleTactilePress(interaction, pressedScale = 0.975f)
-            .clip(RoundedCornerShape(AppleDesignTokens.COMPACT_CARD_RADIUS_DP.dp))
-            .clickable(
-                enabled = !isRefreshing,
-                interactionSource = interaction,
-                indication = null,
-                onClick = onRefresh,
-            ),
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 13.dp, end = 13.dp, top = 13.dp, bottom = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                BrandIconTile(
-                    iconHint = iconHint,
-                    idHint = card.providerId,
-                    displayName = card.providerName,
-                    fallbackColor = apple.tertiaryFill,
-                    size = 22.dp,
-                    iconPadding = 2.dp,
-                )
-                Text(
-                    text = L(card.providerName),
-                    style = MaterialTheme.typography.titleSmall.copy(
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.SemiBold,
-                    ),
-                    color = apple.label,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                )
-                if (isRefreshing) {
-                    MochiActivityIndicator(
-                        size = 13.dp,
-                        color = apple.secondaryLabel,
-                    )
-                } else if (card.planBadge.isNotBlank()) {
-                    ActivityPlanBadge(text = card.planBadge, compact = true)
-                }
-            }
-
-            ActivityQuotaMetricColumn(
-                column = col.copy(subLabel = ""),
-                compact = true,
-                sweepTrigger = sweepTrigger,
-                delayMs = delayOffsetMs,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
+    val progress = row.progress
+    val barColor = when {
+        row.kind == HomeQuotaPresenter.QuotaValueKind.UNLIMITED -> statusPalette.running.content
+        row.isLowWarning && row.remainingPercent <= 10 -> statusPalette.error.content
+        row.isLowWarning -> statusPalette.warning.content
+        row.kind == HomeQuotaPresenter.QuotaValueKind.CREDITS_METER -> apple.orange
+        else -> apple.blue
     }
-}
+    val valueColor = when {
+        row.kind == HomeQuotaPresenter.QuotaValueKind.STALE_UNREAD -> apple.tertiaryLabel
+        row.isLowWarning && row.remainingPercent <= 10 -> statusPalette.error.content
+        row.isLowWarning -> statusPalette.warning.content
+        row.kind == HomeQuotaPresenter.QuotaValueKind.UNLIMITED -> statusPalette.running.content
+        else -> apple.label
+    }
 
-@Composable
-private fun ActivityQuotaMetricColumn(
-    column: HomeQuotaPresenter.RingColumnModel,
-    compact: Boolean,
-    sweepTrigger: Int,
-    delayMs: Long,
-    modifier: Modifier = Modifier,
-) {
-    val apple = LocalApplePalette.current
-    val signalBlue = Color(0xFF4F85DD)
-    val signalAmber = Color(0xFFC8A03C)
-    val outerColor = if (column.outer.isLowWarning) signalAmber else signalBlue
-    val innerColor = column.inner?.let { if (it.isLowWarning) signalAmber else signalBlue } ?: outerColor
-
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        if (column.subLabel.isNotBlank()) {
-            Text(
-                text = L(column.subLabel),
-                style = MaterialTheme.typography.labelMedium.copy(
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Medium,
-                ),
-                color = apple.secondaryLabel,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+    if (progress == null) {
+        // Pure credit / balance / stale value — clean Mochi stat row with zero fake bar or circle.
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = if (compact) 52.dp else 64.dp),
+                .padding(vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 10.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            QuotaRingGauge(
-                outerPercent = column.outer.percent,
-                outerColor = outerColor,
-                innerPercent = column.inner?.percent,
-                innerColor = innerColor,
-                size = if (compact) 36.dp else 40.dp,
-                sweepTrigger = sweepTrigger,
-                delayMs = delayMs,
-            )
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                ActivityQuotaStatLine(metric = column.outer, compact = compact, amber = signalAmber)
-                column.inner?.let { inner ->
-                    Spacer(Modifier.height(1.dp))
-                    ActivityQuotaStatLine(metric = inner, compact = compact, amber = signalAmber)
+                Text(
+                    text = L(row.titleTag),
+                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                    color = apple.secondaryLabel,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                val subtitle = buildList {
+                    if (row.label.isNotBlank() && row.label != row.titleTag) add(row.label)
+                    if (row.resetCountdown.isNotBlank()) add("${row.resetCountdown}後重置")
+                }.joinToString(" · ")
+                if (subtitle.isNotBlank()) {
+                    Text(
+                        text = L(subtitle),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = apple.tertiaryLabel,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun ActivityQuotaStatLine(
-    metric: HomeQuotaPresenter.WindowMetric,
-    compact: Boolean,
-    amber: Color,
-) {
-    val apple = LocalApplePalette.current
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+            Spacer(Modifier.width(10.dp))
             Text(
-                text = L(metric.label),
-                style = MaterialTheme.typography.bodyMedium.copy(
-                    fontSize = if (compact) 12.5.sp else 13.5.sp,
-                ),
-                color = apple.secondaryLabel,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f, fill = false),
-            )
-            Spacer(Modifier.width(4.dp))
-            Text(
-                text = L(metric.displayOverride.ifBlank { "${metric.percent}%" }),
-                style = MaterialTheme.typography.bodyMedium.copy(
-                    fontSize = if (compact) 14.sp else 15.sp,
+                text = L(row.valueText),
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
                     fontFeatureSettings = "tnum",
                 ),
-                color = if (metric.isLowWarning) amber else apple.label,
+                color = valueColor,
                 maxLines = 1,
             )
         }
-        if (metric.resetCountdown.isNotBlank()) {
-            Text(
-                text = L(metric.resetCountdown),
-                style = MaterialTheme.typography.labelSmall.copy(
-                    fontSize = if (compact) 11.sp else 11.5.sp,
-                    fontFeatureSettings = "tnum",
-                ),
-                color = apple.tertiaryLabel,
-                maxLines = 1,
+    } else {
+        // Metered quota (%) or credit allowance (amount / limit) with native MochiProgressBar.
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Row(
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(
+                        text = L(row.label),
+                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                        color = apple.label,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = L(row.titleTag),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = apple.tertiaryLabel,
+                        maxLines = 1,
+                    )
+                    if (row.resetCountdown.isNotBlank()) {
+                        Text(
+                            text = L("· ${row.resetCountdown}"),
+                            style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                            color = apple.tertiaryLabel,
+                            maxLines = 1,
+                        )
+                    }
+                }
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = L(row.valueText),
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        fontSize = 14.5.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        fontFeatureSettings = "tnum",
+                    ),
+                    color = valueColor,
+                    maxLines = 1,
+                )
+            }
+            MochiProgressBar(
+                progress = progress.coerceIn(0f, 1f),
+                modifier = Modifier.fillMaxWidth(),
+                color = barColor,
+                trackColor = apple.tertiaryFill,
+                height = 6.dp,
             )
         }
     }
@@ -938,18 +854,52 @@ private fun formatCompactNumber(value: Long): String = when {
 private fun DailyCheckinSection(
     channels: List<CheckinChannelItem>,
     checkingInKey: String?,
+    checkingInAccountKey: String?,
     isCheckingInAll: Boolean,
     onCheckinAll: () -> Unit,
     onCheckinOne: (CheckinChannelItem) -> Unit,
+    onCheckinAccount: (CheckinChannelItem, CheckinAccountItem) -> Unit,
     onToggleAuto: (CheckinChannelItem, Boolean) -> Unit,
 ) {
     val apple = LocalApplePalette.current
     val statusPalette = LocalMagpieStatusPalette.current
     var expanded by remember { mutableStateOf(false) }
 
-    val checkedCount = channels.count { ch ->
-        val outcome = ch.records.firstOrNull()?.outcome.orEmpty()
-        MagpieMessageLocalizer.isCheckinSucceeded(outcome)
+    val totalAccounts = channels.sumOf { it.totalAccountCount }
+    val checkedAccounts = channels.sumOf { it.checkedAccountCount }
+    val hasMultiAccounts = channels.any { it.totalAccountCount > 1 }
+    val anyBusy = isCheckingInAll || checkingInKey != null || checkingInAccountKey != null
+
+    fun checkinBadgeFor(outcomeLower: String): Triple<String, Color, Color> = when (outcomeLower) {
+        "claimed", "ok", "checked" -> Triple("簽到成功", statusPalette.running.content, statusPalette.running.container)
+        "done", "already" -> Triple("今日已簽", statusPalette.running.content, statusPalette.running.container)
+        "captcha" -> Triple("需驗證碼", statusPalette.warning.content, statusPalette.warning.container)
+        "own-app" -> Triple("限原 App", statusPalette.warning.content, statusPalette.warning.container)
+        "inactive" -> Triple("暫無活動", statusPalette.stopped.content, statusPalette.stopped.container)
+        "ineligible" -> Triple("不符合條件", statusPalette.stopped.content, statusPalette.stopped.container)
+        "" -> Triple("待簽到", statusPalette.lanActive.content, statusPalette.lanActive.container)
+        else -> Triple(MagpieMessageLocalizer.localizeCheckinOutcome(outcomeLower), statusPalette.error.content, statusPalette.error.container)
+    }
+
+    fun checkinDetailFor(record: CheckinResultDto?, showUser: Boolean): String {
+        if (record == null) return "等待今日簽到，點擊右側立即領取積分"
+        val outcomeLower = record.outcome.trim().lowercase()
+        val ok = MagpieMessageLocalizer.isCheckinSucceeded(outcomeLower)
+        return when {
+            ok -> buildString {
+                append(record.day.ifBlank { "今日" })
+                if (record.credit > 0) append(" · +${if (record.credit % 1.0 == 0.0) record.credit.toLong() else record.credit} 積分")
+                if (record.streak > 0) append(" · 連簽 ${record.streak} 天")
+                if (showUser && record.user.isNotBlank()) append(" · ${record.user}")
+            }
+            outcomeLower == "captcha" -> "需要圖形驗證碼，請前往官方 App 完成簽到"
+            outcomeLower == "own-app" -> "該平台僅限在自家 App 內領取簽到額度"
+            outcomeLower == "inactive" -> "目前沒有進行中的簽到活動"
+            outcomeLower == "ineligible" -> "目前帳號不符合此簽到活動資格"
+            SignInFlowHelper.isDesktopEnvironmentError(record.msg) -> "網頁簽到需桌面瀏覽器（帳號已保存，無需重導 Cookie）"
+            record.msg.isNotBlank() -> MagpieMessageLocalizer.localizeErrorOrHint(record.msg)
+            else -> "狀態：${MagpieMessageLocalizer.localizeCheckinOutcome(record.outcome)}"
+        }
     }
 
     AppleGroupedCard {
@@ -978,13 +928,15 @@ private fun DailyCheckinSection(
                     color = apple.label,
                 )
                 Text(
-                    text = L(if (channels.isEmpty()) {
-                        "尚未偵測到可簽到平台 · 點擊展開說明"
-                    } else {
-                        "今日已簽 $checkedCount / ${channels.size} 個平台"
-                    }),
+                    text = L(
+                        when {
+                            channels.isEmpty() -> "尚未偵測到可簽到平台 · 點擊展開說明"
+                            hasMultiAccounts -> "今日已簽 $checkedAccounts / $totalAccounts 個帳號（${channels.size} 個平台）"
+                            else -> "今日已簽 $checkedAccounts / $totalAccounts 個平台"
+                        },
+                    ),
                     style = MaterialTheme.typography.labelMedium,
-                    color = if (channels.isNotEmpty() && checkedCount == channels.size) {
+                    color = if (channels.isNotEmpty() && checkedAccounts == totalAccounts) {
                         statusPalette.running.content
                     } else {
                         apple.secondaryLabel
@@ -996,7 +948,7 @@ private fun DailyCheckinSection(
             if (channels.isNotEmpty()) {
                 MochiButton(
                     onClick = onCheckinAll,
-                    enabled = !isCheckingInAll && checkingInKey == null,
+                    enabled = !anyBusy,
                     style = MochiButtonStyle.ProminentGlass,
                     minHeight = 34.dp,
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
@@ -1026,20 +978,21 @@ private fun DailyCheckinSection(
 
         AppleExpandSection(expanded = expanded) {
             if (channels.isEmpty()) {
-                    AppleInsetDivider(startIndent = 16.dp)
-                    Text(
-                        text = L("登入 WorkBuddy 國內版、Qoder、Trae CN、MiniMax Code、New API 中轉站或簽到插件後，可在此開啟每日自動簽到與一鍵領取積分。"),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = apple.secondaryLabel,
-                        modifier = Modifier.padding(16.dp),
-                    )
-                } else {
-                    channels.forEachIndexed { idx, channel ->
-                        AppleInsetDivider(startIndent = if (idx == 0) 16.dp else 64.dp)
-                    val latest = channel.records.firstOrNull()
-                    val outcomeLower = latest?.outcome?.trim()?.lowercase().orEmpty()
-                    val checkedToday = MagpieMessageLocalizer.isCheckinSucceeded(outcomeLower)
-                    val isBusy = isCheckingInAll || checkingInKey == channel.key
+                AppleInsetDivider(startIndent = 16.dp)
+                Text(
+                    text = L("登入 WorkBuddy 國內版、Qoder、Trae CN、MiniMax Code、New API 中轉站或簽到插件後，可在此開啟每日自動簽到與一鍵領取積分。"),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = apple.secondaryLabel,
+                    modifier = Modifier.padding(16.dp),
+                )
+            } else {
+                channels.forEachIndexed { idx, channel ->
+                    AppleInsetDivider(startIndent = if (idx == 0) 16.dp else 64.dp)
+                    val isMulti = channel.accounts.size > 1
+                    val singleLatest = channel.accounts.firstOrNull()?.latestRecord ?: channel.records.firstOrNull()
+                    val singleOutcomeLower = singleLatest?.outcome?.trim()?.lowercase().orEmpty()
+                    val allCheckedToday = channel.totalAccountCount > 0 && channel.checkedAccountCount == channel.totalAccountCount
+                    val isChannelBusy = isCheckingInAll || checkingInKey == channel.key
 
                     Column(
                         modifier = Modifier
@@ -1073,16 +1026,28 @@ private fun DailyCheckinSection(
                                         color = apple.label,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f, fill = false),
                                     )
-                                    val badge = when (outcomeLower) {
-                                        "claimed", "ok", "checked" -> Triple("簽到成功", statusPalette.running.content, statusPalette.running.container)
-                                        "done", "already" -> Triple("今日已簽", statusPalette.running.content, statusPalette.running.container)
-                                        "captcha" -> Triple("需驗證碼", statusPalette.warning.content, statusPalette.warning.container)
-                                        "own-app" -> Triple("限原 App", statusPalette.warning.content, statusPalette.warning.container)
-                                        "inactive" -> Triple("暫無活動", statusPalette.stopped.content, statusPalette.stopped.container)
-                                        "ineligible" -> Triple("不符合條件", statusPalette.stopped.content, statusPalette.stopped.container)
-                                        "" -> Triple("待簽到", statusPalette.lanActive.content, statusPalette.lanActive.container)
-                                        else -> Triple(MagpieMessageLocalizer.localizeCheckinOutcome(outcomeLower), statusPalette.error.content, statusPalette.error.container)
+                                    val badge = if (isMulti) {
+                                        when {
+                                            allCheckedToday -> Triple(
+                                                "已簽 ${channel.checkedAccountCount}/${channel.totalAccountCount}",
+                                                statusPalette.running.content,
+                                                statusPalette.running.container,
+                                            )
+                                            channel.checkedAccountCount > 0 -> Triple(
+                                                "部分已簽 ${channel.checkedAccountCount}/${channel.totalAccountCount}",
+                                                statusPalette.warning.content,
+                                                statusPalette.warning.container,
+                                            )
+                                            else -> Triple(
+                                                "${channel.totalAccountCount} 個帳號待簽",
+                                                statusPalette.lanActive.content,
+                                                statusPalette.lanActive.container,
+                                            )
+                                        }
+                                    } else {
+                                        checkinBadgeFor(singleOutcomeLower)
                                     }
                                     AppleBadgePill(
                                         text = badge.first,
@@ -1090,20 +1055,14 @@ private fun DailyCheckinSection(
                                         containerColor = badge.third,
                                     )
                                 }
-                                val subText = when {
-                                    latest == null -> "開啟右側自動簽到，或點擊下方立即領取今日積分"
-                                    checkedToday -> buildString {
-                                        append(latest.day.ifBlank { "今日" })
-                                        if (latest.credit > 0) append(" · +${if (latest.credit % 1.0 == 0.0) latest.credit.toLong() else latest.credit} 積分")
-                                        if (latest.streak > 0) append(" · 連簽 ${latest.streak} 天")
-                                        if (latest.user.isNotBlank()) append(" · ${latest.user}")
+                                val subText = if (isMulti) {
+                                    val totalCredit = channel.accounts.mapNotNull { it.latestRecord }.sumOf { it.credit }
+                                    buildString {
+                                        append("共 ${channel.accounts.size} 個啟用帳號")
+                                        if (totalCredit > 0) append(" · 今日累計 +${if (totalCredit % 1.0 == 0.0) totalCredit.toLong() else totalCredit} 積分")
                                     }
-                                    outcomeLower == "captcha" -> "需要圖形驗證碼，請前往官方 App 完成簽到"
-                                    outcomeLower == "own-app" -> "該平台僅限在自家 App 內領取簽到額度"
-                                    outcomeLower == "inactive" -> "目前沒有進行中的簽到活動"
-                                    outcomeLower == "ineligible" -> "目前帳號不符合此簽到活動資格"
-                                    latest.msg.isNotBlank() -> MagpieMessageLocalizer.localizeErrorOrHint(latest.msg)
-                                    else -> "狀態：${MagpieMessageLocalizer.localizeCheckinOutcome(latest.outcome)}"
+                                } else {
+                                    checkinDetailFor(singleLatest, showUser = true)
                                 }
                                 Text(
                                     text = L(subText),
@@ -1126,18 +1085,100 @@ private fun DailyCheckinSection(
                             }
                         }
 
+                        // Inline account lines directly inside the same platform card:
+                        // Username on the left, ONLY today's check-in earned credits (or status) on the right.
+                        if (isMulti) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(start = 48.dp),
+                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                            ) {
+                                channel.accounts.forEachIndexed { acctIdx, account ->
+                                    if (acctIdx > 0) AppleInsetDivider(startIndent = 0.dp)
+                                    val rec = account.latestRecord
+                                    val acctOutcome = rec?.outcome?.trim()?.lowercase().orEmpty()
+                                    val acctChecked = MagpieMessageLocalizer.isCheckinSucceeded(acctOutcome)
+                                    val acctBusy = isChannelBusy || checkingInAccountKey == account.key
+                                    val isDesktopCheckinErr = SignInFlowHelper.isDesktopEnvironmentError(rec?.msg)
+                                    val earned = rec?.credit ?: 0.0
+                                    val creditText = when {
+                                        earned > 0 -> "+${if (earned % 1.0 == 0.0) earned.toLong() else earned} 積分"
+                                        acctChecked -> "今日已簽"
+                                        isDesktopCheckinErr -> "需桌面瀏覽器簽到"
+                                        acctOutcome == "captcha" -> "需驗證碼"
+                                        acctOutcome == "own-app" -> "限原 App"
+                                        acctOutcome == "inactive" -> "暫無活動"
+                                        acctOutcome == "ineligible" -> "不符合條件"
+                                        acctOutcome.isNotBlank() -> MagpieMessageLocalizer.localizeCheckinOutcome(acctOutcome)
+                                        else -> "待簽到"
+                                    }
+                                    val rightColor = when {
+                                        acctChecked -> statusPalette.running.content
+                                        isDesktopCheckinErr || acctOutcome in setOf("captcha", "own-app") -> statusPalette.warning.content
+                                        acctOutcome.isNotBlank() && acctOutcome !in setOf("inactive", "ineligible") -> statusPalette.error.content
+                                        else -> apple.secondaryLabel
+                                    }
+
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(8.dp))
+                                            .clickable(enabled = !anyBusy) { onCheckinAccount(channel, account) }
+                                            .padding(vertical = 7.dp, horizontal = 2.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    ) {
+                                        Text(
+                                            text = L(account.displayName),
+                                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                                            color = apple.label,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                        if (acctBusy) {
+                                            MochiActivityIndicator(
+                                                size = 13.dp,
+                                                color = apple.blue,
+                                            )
+                                        } else {
+                                            Text(
+                                                text = L(creditText),
+                                                style = MonoTabularStyle.copy(
+                                                    fontSize = 12.5.sp,
+                                                    fontWeight = if (acctChecked) FontWeight.SemiBold else FontWeight.Normal,
+                                                ),
+                                                color = rightColor,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        if (channel.disabledAccountCount > 0) {
+                            Text(
+                                text = L("提示：另有 ${channel.disabledAccountCount} 個帳號已停用，僅啟用中帳號會參與簽到（可至「平台 → 帳號管理」啟用）。"),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = apple.tertiaryLabel,
+                            )
+                        }
+
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.End,
                         ) {
                             MochiButton(
                                 onClick = { onCheckinOne(channel) },
-                                enabled = !isBusy && checkingInKey == null,
-                                style = if (checkedToday) MochiButtonStyle.Tonal else MochiButtonStyle.Filled,
+                                enabled = !anyBusy,
+                                style = if (allCheckedToday) MochiButtonStyle.Tonal else MochiButtonStyle.Filled,
                                 minHeight = 40.dp,
                                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                             ) {
-                                if (isBusy) {
+                                if (isChannelBusy) {
                                     MochiActivityIndicator(
                                         size = 15.dp,
                                         color = MochiLocalContentColor.current,
@@ -1145,10 +1186,19 @@ private fun DailyCheckinSection(
                                     MochiText(L("簽到中…"))
                                 } else {
                                     MochiLucideIcon(
-                                        name = if (checkedToday) "circle-check" else "gift",
+                                        name = if (allCheckedToday) "circle-check" else "gift",
                                         size = 16.dp,
                                     )
-                                    MochiText(L(if (checkedToday) "重新檢查簽到" else "立即簽到領積分"))
+                                    MochiText(
+                                        L(
+                                            when {
+                                                isMulti && allCheckedToday -> "重新檢查全部帳號"
+                                                isMulti -> "全部 ${channel.accounts.size} 個帳號立即簽到"
+                                                allCheckedToday -> "重新檢查簽到"
+                                                else -> "立即簽到領積分"
+                                            },
+                                        ),
+                                    )
                                 }
                             }
                         }

@@ -13,6 +13,7 @@ import com.magpie.android.api.UsageSummaryDto
 import com.magpie.android.core.GatewayRuntimeState
 import com.magpie.android.core.GatewayStatus
 import com.magpie.android.ui.common.MagpieMessageLocalizer
+import com.magpie.android.ui.providers.SignInFlowHelper
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -34,15 +35,48 @@ enum class CheckinChannelKind {
     RELAY,
 }
 
+data class CheckinAccountItem(
+    val key: String,
+    val by: String,
+    val user: String,
+    val displayName: String,
+    val autoEnabled: Boolean,
+    val latestRecord: CheckinResultDto? = null,
+    val balanceText: String = "",
+)
+
 data class CheckinChannelItem(
     val key: String,
+    val by: String,
     val kind: CheckinChannelKind,
     val providerId: String,
     val displayName: String,
     val iconHint: String,
     val autoEnabled: Boolean,
     val records: List<CheckinResultDto> = emptyList(),
-)
+    val accounts: List<CheckinAccountItem> = emptyList(),
+    val disabledAccountCount: Int = 0,
+) {
+    /** Total countable accounts (falls back to records or 1 when core omits checkinAccounts). */
+    val totalAccountCount: Int
+        get() = when {
+            accounts.isNotEmpty() -> accounts.size
+            records.isNotEmpty() -> records.size
+            else -> 1
+        }
+
+    /** Number of accounts that have already succeeded today. */
+    val checkedAccountCount: Int
+        get() = when {
+            accounts.isNotEmpty() -> accounts.count { acct ->
+                MagpieMessageLocalizer.isCheckinSucceeded(acct.latestRecord?.outcome.orEmpty())
+            }
+            records.isNotEmpty() -> records.count { rec ->
+                MagpieMessageLocalizer.isCheckinSucceeded(rec.outcome)
+            }
+            else -> 0
+        }
+}
 
 data class ActivityUiState(
     val isRunning: Boolean = false,
@@ -58,6 +92,7 @@ data class ActivityUiState(
     val providerIcons: Map<String, String> = emptyMap(),
     val checkinChannels: List<CheckinChannelItem> = emptyList(),
     val checkingInKey: String? = null,
+    val checkingInAccountKey: String? = null,
     val isCheckingInAll: Boolean = false,
     val requests: List<RequestLogItemDto> = emptyList(),
     val expandedRowIds: Set<String> = emptySet(),
@@ -128,12 +163,15 @@ class ActivityViewModel(
                     val usage = usageDef.await()
                     val quotas = quotasDef.await()
                     val settings = settingsDef.await()
-                    providersSnapshot = providersDef.await()?.let(ProviderFilter::visibleProviders)
+                    val fetchedProviders = providersDef.await()?.let(ProviderFilter::visibleProviders)
+                    if (fetchedProviders != null) {
+                        providersSnapshot = fetchedProviders
+                    }
                     val providerIconsMap = providersSnapshot
                         ?.associate { it.id to it.icon }
                         .orEmpty()
                     val page = reqsDef?.await()
-                    val channels = settings?.let { buildCheckinChannels(it, providersSnapshot) }
+                    val channels = settings?.let { buildCheckinChannels(it, providersSnapshot, quotas) }
 
                     if (page != null) {
                         val rows = page.effectiveRows()
@@ -187,7 +225,7 @@ class ActivityViewModel(
                 }
                 _uiState.update {
                     it.copy(
-                        checkinChannels = buildCheckinChannels(updatedSettings, providersSnapshot),
+                        checkinChannels = buildCheckinChannels(updatedSettings, providersSnapshot, it.quotas),
                         actionMessage = if (enabled) {
                             "已開啟 ${channel.displayName} 每日自動簽到"
                         } else {
@@ -202,8 +240,69 @@ class ActivityViewModel(
         }
     }
 
+    fun toggleAccountAutoCheckin(
+        channel: CheckinChannelItem,
+        account: CheckinAccountItem,
+        enabled: Boolean,
+    ) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(errorMessage = null, actionMessage = null) }
+            try {
+                val updatedSettings = api.setAccountCheckin(account.key, enabled)
+                _uiState.update {
+                    it.copy(
+                        checkinChannels = buildCheckinChannels(updatedSettings, providersSnapshot, it.quotas),
+                        actionMessage = if (enabled) {
+                            "已開啟 ${channel.displayName}（${account.displayName}）自動簽到"
+                        } else {
+                            "已暫停 ${channel.displayName}（${account.displayName}）自動簽到"
+                        },
+                    )
+                }
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                _uiState.update {
+                    it.copy(errorMessage = MagpieMessageLocalizer.localizeErrorOrHint(e.message, "更新帳號自動簽到開關失敗"))
+                }
+            }
+        }
+    }
+
+    fun triggerAccountCheckin(channel: CheckinChannelItem, account: CheckinAccountItem) {
+        if (_uiState.value.checkingInKey != null ||
+            _uiState.value.checkingInAccountKey != null ||
+            _uiState.value.isCheckingInAll
+        ) return
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    checkingInAccountKey = account.key,
+                    errorMessage = null,
+                    actionMessage = null,
+                )
+            }
+            try {
+                val result = api.triggerAccountCheckin(account.by, account.key)
+                val summary = formatCheckinOutcomeSummary("${channel.displayName}（${account.displayName}）", listOf(result))
+                _uiState.update { it.copy(checkingInAccountKey = null, actionMessage = summary) }
+                refresh(preservePagination = true)
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                _uiState.update {
+                    it.copy(
+                        checkingInAccountKey = null,
+                        errorMessage = "${channel.displayName}（${account.displayName}）簽到失敗：${MagpieMessageLocalizer.localizeErrorOrHint(e.message, "請稍後重試")}",
+                    )
+                }
+            }
+        }
+    }
+
     fun triggerCheckin(channel: CheckinChannelItem) {
-        if (_uiState.value.checkingInKey != null || _uiState.value.isCheckingInAll) return
+        if (_uiState.value.checkingInKey != null ||
+            _uiState.value.checkingInAccountKey != null ||
+            _uiState.value.isCheckingInAll
+        ) return
         viewModelScope.launch {
             _uiState.update { it.copy(checkingInKey = channel.key, errorMessage = null, actionMessage = null) }
             try {
@@ -225,7 +324,11 @@ class ActivityViewModel(
 
     fun triggerAllCheckins() {
         val channels = _uiState.value.checkinChannels
-        if (channels.isEmpty() || _uiState.value.checkingInKey != null || _uiState.value.isCheckingInAll) return
+        if (channels.isEmpty() ||
+            _uiState.value.checkingInKey != null ||
+            _uiState.value.checkingInAccountKey != null ||
+            _uiState.value.isCheckingInAll
+        ) return
         viewModelScope.launch {
             _uiState.update { it.copy(isCheckingInAll = true, errorMessage = null, actionMessage = null) }
             try {
@@ -261,8 +364,29 @@ class ActivityViewModel(
         _uiState.update { it.copy(actionMessage = null, errorMessage = null) }
     }
 
-    private suspend fun runCheckinCall(channel: CheckinChannelItem): List<CheckinResultDto> =
-        when (channel.kind) {
+    private suspend fun runCheckinCall(channel: CheckinChannelItem): List<CheckinResultDto> {
+        if (channel.accounts.isNotEmpty()) {
+            // Check in every account concurrently via `/api/usage/checkin-account` so each account
+            // gets its own independent server timeout budget and no account is ever skipped or cut off.
+            return coroutineScope {
+                channel.accounts.map { acct ->
+                    async {
+                        runCatching { api.triggerAccountCheckin(acct.by, acct.key) }
+                            .getOrElse { err ->
+                                if (err is CancellationException) throw err
+                                CheckinResultDto(
+                                    user = acct.user,
+                                    name = acct.displayName,
+                                    outcome = "failed",
+                                    msg = err.message.orEmpty(),
+                                    by = acct.by,
+                                )
+                            }
+                    }
+                }.awaitAll()
+            }
+        }
+        return when (channel.kind) {
             CheckinChannelKind.WORKBUDDY -> api.triggerWorkBuddyCheckin()
             CheckinChannelKind.TRAE -> api.triggerTraeCheckin()
             CheckinChannelKind.MINIMAX -> api.triggerMiniMaxCheckin()
@@ -270,6 +394,7 @@ class ActivityViewModel(
             CheckinChannelKind.PLUGIN -> api.triggerPluginCheckin(channel.providerId)
             CheckinChannelKind.RELAY -> api.triggerRelayCheckin(channel.providerId)
         }
+    }
 
     fun selectPeriod(period: String) {
         if (period == _uiState.value.selectedPeriod) return
@@ -453,26 +578,94 @@ class ActivityViewModel(
         fun buildCheckinChannels(
             settings: SettingsResponseDto,
             providers: List<ProviderItemDto>? = null,
+            quotas: List<QuotaItemDto> = emptyList(),
         ): List<CheckinChannelItem> {
             val byId = providers?.associateBy { it.id }
-            // providers == null (a failed read) keeps the old list rather than hiding everything.
-            fun hasAccounts(id: String): Boolean =
-                byId == null || byId[id]?.effectiveAccounts()?.isNotEmpty() == true
-            fun hasKeyOrAccounts(id: String): Boolean =
-                byId == null || byId[id]?.let {
-                    it.effectiveAccounts().isNotEmpty() || it.hasConfiguredKey()
-                } == true
+            val quotaByKey = quotas
+                .filter { it.checkinKey.isNotBlank() }
+                .associateBy { it.checkinBy to it.checkinKey }
 
-            val qoderCN = hasAccounts("qoder-cn")
-            val qoderIntl = hasAccounts("qoder")
+            fun lookupProvider(id: String): ProviderItemDto? =
+                byId?.get(id) ?: byId?.get("$id-plugin")
+
+            // Strictly require at least one active, signed-in account on an enabled provider
+            // so unsigned-in / signed-out / disabled platforms NEVER appear in one-click check-in.
+            fun hasSignedInAccounts(vararg ids: String): Boolean {
+                if (byId == null) return true
+                return ids.any { id ->
+                    val p = lookupProvider(id) ?: return@any false
+                    !p.off && p.effectiveAccounts().any { !it.off && it.user.isNotBlank() }
+                }
+            }
+
+            fun hasSignedInRelay(id: String): Boolean {
+                if (byId == null) return true
+                val matched = lookupProvider(id) ?: return false
+                if (matched.off) return false
+                return matched.effectiveAccounts().any { !it.off && it.user.isNotBlank() } ||
+                    matched.hasConfiguredKey()
+            }
+
+            fun disabledCountFor(vararg ids: String): Int {
+                if (byId == null) return 0
+                return ids.mapNotNull(::lookupProvider)
+                    .distinctBy { it.id }
+                    .sumOf { p -> p.effectiveAccounts().count { it.off } }
+            }
+
+            fun resolveAccounts(by: String, records: List<CheckinResultDto>): List<CheckinAccountItem> {
+                val matchedDtos = settings.checkinAccounts.filter { it.by == by && it.user.isNotBlank() }
+                if (matchedDtos.isEmpty()) return emptyList()
+                val usedRecordIdx = HashSet<Int>()
+                return matchedDtos.map { acct ->
+                    val matchedQuota = quotaByKey[acct.by to acct.key]
+                    val exactFromQuota = matchedQuota?.checkin
+                    val fallbackFromRecords = if (exactFromQuota == null) {
+                        val idx = records.indexOfFirst { rec ->
+                            val i = records.indexOf(rec)
+                            i !in usedRecordIdx && (
+                                (acct.user.isNotBlank() && rec.user.equals(acct.user, ignoreCase = true)) ||
+                                    (acct.name.isNotBlank() && rec.name.equals(acct.name, ignoreCase = true))
+                                )
+                        }
+                        if (idx >= 0) {
+                            usedRecordIdx.add(idx)
+                            records[idx]
+                        } else {
+                            // Positional fallback for identically named records
+                            val nextFree = records.indices.firstOrNull { it !in usedRecordIdx }
+                            if (nextFree != null && matchedDtos.size == records.size) {
+                                usedRecordIdx.add(nextFree)
+                                records[nextFree]
+                            } else {
+                                null
+                            }
+                        }
+                    } else {
+                        null
+                    }
+                    CheckinAccountItem(
+                        key = acct.key,
+                        by = acct.by,
+                        user = acct.user,
+                        displayName = acct.name.ifBlank { acct.user.ifBlank { acct.key } },
+                        autoEnabled = acct.on,
+                        latestRecord = exactFromQuota ?: fallbackFromRecords,
+                        balanceText = matchedQuota?.balance?.trim().orEmpty(),
+                    )
+                }
+            }
+
+            val qoderCN = hasSignedInAccounts("qoder-cn")
+            val qoderIntl = hasSignedInAccounts("qoder")
             val qoderName = when {
                 qoderCN && qoderIntl -> "Qoder / Qoder CN"
                 qoderCN -> "Qoder CN"
                 qoderIntl -> "Qoder"
                 else -> "Qoder / Qoder CN"
             }
-            val minimaxCN = hasAccounts("minimax-code")
-            val minimaxGlobal = hasAccounts("minimax-code-global")
+            val minimaxCN = hasSignedInAccounts("minimax-code")
+            val minimaxGlobal = hasSignedInAccounts("minimax-code-global")
             val minimaxName = when {
                 minimaxCN && minimaxGlobal -> "MiniMax Code"
                 minimaxCN -> "MiniMax Code（國內）"
@@ -480,81 +673,101 @@ class ActivityViewModel(
                 else -> "MiniMax Code"
             }
             val out = mutableListOf<CheckinChannelItem>()
-            if (settings.workbuddy) {
+            if (settings.workbuddy && hasSignedInAccounts("workbuddy", "workbuddy-cn")) {
                 out.add(
                     CheckinChannelItem(
                         key = "workbuddy",
+                        by = "",
                         kind = CheckinChannelKind.WORKBUDDY,
                         providerId = "workbuddy",
                         displayName = "WorkBuddy（國內版）",
                         iconHint = "workbuddy-color",
                         autoEnabled = settings.workbuddyCheckin,
                         records = settings.workbuddyCheckins,
+                        accounts = resolveAccounts("", settings.workbuddyCheckins),
+                        disabledAccountCount = disabledCountFor("workbuddy"),
                     ),
                 )
             }
-            if (settings.trae) {
+            if (settings.trae && hasSignedInAccounts("trae-cn", "trae")) {
                 out.add(
                     CheckinChannelItem(
                         key = "trae",
+                        by = "trae",
                         kind = CheckinChannelKind.TRAE,
                         providerId = "trae",
                         displayName = "Trae CN",
                         iconHint = "trae",
                         autoEnabled = settings.traeCheckin,
                         records = settings.traeCheckins,
+                        accounts = resolveAccounts("trae", settings.traeCheckins),
+                        disabledAccountCount = disabledCountFor("trae-cn", "trae"),
                     ),
                 )
             }
-            if (settings.minimax) {
+            if (settings.minimax && (minimaxCN || minimaxGlobal)) {
                 out.add(
                     CheckinChannelItem(
                         key = "minimax",
+                        by = "minimax",
                         kind = CheckinChannelKind.MINIMAX,
                         providerId = "minimax",
                         displayName = minimaxName,
                         iconHint = "minimax-color",
                         autoEnabled = settings.minimaxCheckin,
                         records = settings.minimaxCheckins,
+                        accounts = resolveAccounts("minimax", settings.minimaxCheckins),
+                        disabledAccountCount = disabledCountFor("minimax-code", "minimax-code-global"),
                     ),
                 )
             }
-            if (settings.qoder) {
+            if (settings.qoder && (qoderCN || qoderIntl)) {
                 out.add(
                     CheckinChannelItem(
                         key = "qoder",
+                        by = "qoder",
                         kind = CheckinChannelKind.QODER,
                         providerId = "qoder",
                         displayName = qoderName,
                         iconHint = "qoder",
                         autoEnabled = settings.qoderCheckin,
                         records = settings.qoderCheckins,
+                        accounts = resolveAccounts("qoder", settings.qoderCheckins),
+                        disabledAccountCount = disabledCountFor("qoder", "qoder-cn"),
                     ),
                 )
             }
-            settings.checkinPlugins.filter { hasAccounts(it.id) }.forEach { p ->
+            settings.checkinPlugins.filter { hasSignedInAccounts(it.id) }.forEach { p ->
+                val by = "plugin:${p.id}"
                 out.add(
                     CheckinChannelItem(
-                        key = "plugin:${p.id}",
+                        key = by,
+                        by = by,
                         kind = CheckinChannelKind.PLUGIN,
                         providerId = p.id,
                         displayName = p.name.ifBlank { p.id },
-                        iconHint = byId?.get(p.id)?.icon.orEmpty().ifBlank { p.id },
+                        iconHint = lookupProvider(p.id)?.icon.orEmpty().ifBlank { p.id },
                         autoEnabled = p.on,
                         records = p.checkins,
+                        accounts = resolveAccounts(by, p.checkins),
+                        disabledAccountCount = disabledCountFor(p.id),
                     ),
                 )
             }
-            settings.checkinRelays.filter { hasKeyOrAccounts(it.id) }.forEach { r ->
+            settings.checkinRelays.filter { hasSignedInRelay(it.id) }.forEach { r ->
+                val by = "relay:${r.id}"
                 out.add(
                     CheckinChannelItem(
-                        key = "relay:${r.id}",
+                        key = by,
+                        by = by,
                         kind = CheckinChannelKind.RELAY,
                         providerId = r.id,
                         displayName = r.name.ifBlank { r.id },
-                        iconHint = byId?.get(r.id)?.icon.orEmpty().ifBlank { r.id },
+                        iconHint = lookupProvider(r.id)?.icon.orEmpty().ifBlank { r.id },
                         autoEnabled = r.on,
                         records = r.checkins,
+                        accounts = resolveAccounts(by, r.checkins),
+                        disabledAccountCount = disabledCountFor(r.id),
                     ),
                 )
             }
@@ -563,14 +776,43 @@ class ActivityViewModel(
 
         fun formatCheckinOutcomeSummary(vendorName: String, results: List<CheckinResultDto>): String {
             if (results.isEmpty()) return "$vendorName：今日無待簽到帳號"
-            val claimed = results.filter { it.outcome.equals("claimed", ignoreCase = true) || it.outcome.equals("ok", ignoreCase = true) || it.outcome.equals("checked", ignoreCase = true) }
-            val already = results.filter { it.outcome.equals("done", ignoreCase = true) || it.outcome.equals("already", ignoreCase = true) }
+            val claimed = results.filter {
+                it.outcome.equals("claimed", ignoreCase = true) ||
+                    it.outcome.equals("ok", ignoreCase = true) ||
+                    it.outcome.equals("checked", ignoreCase = true)
+            }
+            val already = results.filter {
+                it.outcome.equals("done", ignoreCase = true) ||
+                    it.outcome.equals("already", ignoreCase = true)
+            }
+            val succeeded = claimed + already
             val failed = results.filter { !MagpieMessageLocalizer.isCheckinSucceeded(it.outcome) }
+            val multi = results.size > 1
+            val firstFailReason = failed.firstOrNull()?.let { first ->
+                when (first.outcome.trim().lowercase()) {
+                    "captcha" -> "需要圖形驗證碼，請至原 App 簽到"
+                    "own-app" -> "此平台限制僅能在官方 App 內簽到"
+                    "ineligible" -> "目前帳號不符合簽到條件"
+                    "inactive" -> "目前沒有進行中的簽到活動"
+                    else -> if (SignInFlowHelper.isDesktopEnvironmentError(first.msg)) {
+                        "網頁簽到需桌面瀏覽器（帳號已保存，無需重導 Cookie）"
+                    } else {
+                        MagpieMessageLocalizer.localizeErrorOrHint(first.msg.ifBlank { first.outcome }, "簽到未成功")
+                    }
+                }
+            }.orEmpty()
+
             return when {
+                multi && succeeded.isNotEmpty() && failed.isNotEmpty() -> {
+                    val totalCredit = claimed.sumOf { it.credit }
+                    val creditSuffix = if (totalCredit > 0) "，+${formatCredit(totalCredit)} 積分" else ""
+                    "$vendorName：${succeeded.size}/${results.size} 個帳號成功$creditSuffix，${failed.size} 個失敗（$firstFailReason）"
+                }
                 claimed.isNotEmpty() -> {
                     val totalCredit = claimed.sumOf { it.credit }
                     val maxStreak = claimed.maxOfOrNull { it.streak } ?: 0
                     val extras = buildList {
+                        if (multi) add("${succeeded.size}/${results.size} 個帳號")
                         if (totalCredit > 0) add("+${formatCredit(totalCredit)} 積分")
                         if (maxStreak > 0) add("連簽 $maxStreak 天")
                     }
@@ -579,19 +821,16 @@ class ActivityViewModel(
                 }
                 already.isNotEmpty() && failed.isEmpty() -> {
                     val totalCredit = already.sumOf { it.credit }
-                    val suffix = if (totalCredit > 0) "（+${formatCredit(totalCredit)} 積分）" else ""
+                    val extras = buildList {
+                        if (multi) add("${already.size} 個帳號")
+                        if (totalCredit > 0) add("+${formatCredit(totalCredit)} 積分")
+                    }
+                    val suffix = if (extras.isNotEmpty()) "（${extras.joinToString(" · ")}）" else ""
                     "$vendorName 今日已簽到$suffix"
                 }
                 failed.isNotEmpty() -> {
-                    val first = failed.first()
-                    val reason = when (first.outcome.trim().lowercase()) {
-                        "captcha" -> "需要圖形驗證碼，請至原 App 簽到"
-                        "own-app" -> "此平台限制僅能在官方 App 內簽到"
-                        "ineligible" -> "目前帳號不符合簽到條件"
-                        "inactive" -> "目前沒有進行中的簽到活動"
-                        else -> MagpieMessageLocalizer.localizeErrorOrHint(first.msg.ifBlank { first.outcome }, "簽到未成功")
-                    }
-                    "$vendorName：$reason"
+                    val prefix = if (multi) "$vendorName（${failed.size}/${results.size} 個帳號失敗）" else vendorName
+                    "$prefix：$firstFailReason"
                 }
                 else -> "$vendorName 簽到完成"
             }

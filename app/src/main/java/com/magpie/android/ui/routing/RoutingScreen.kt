@@ -85,7 +85,6 @@ import com.magpie.android.ui.common.AppleExpandSection
 import com.magpie.android.ui.common.AppleGroupedCard
 import com.magpie.android.ui.common.AppleGroupedListItem
 import com.magpie.android.ui.common.AppleInsetDivider
-import com.magpie.android.ui.common.AppleModalBottomSheet
 import com.magpie.android.ui.common.AppleSectionHeader
 import com.magpie.android.ui.common.AppleSegmentedControl
 import com.magpie.android.ui.common.AppleSquircleIcon
@@ -94,6 +93,7 @@ import com.magpie.android.ui.common.AppleSwipeRevealRow
 import com.magpie.android.ui.common.AppleSwitch
 import com.magpie.android.ui.common.BrandIconTile
 import com.magpie.android.ui.common.LocalFloatingNavBottomInset
+import com.magpie.android.ui.common.MochiLazyModalSheet
 import com.magpie.android.ui.common.MochiPullToRefreshLazyColumn
 import com.magpie.android.ui.common.StoppedServiceCard
 import com.magpie.android.ui.common.applePressFeedback
@@ -104,6 +104,7 @@ import com.magpie.android.ui.theme.MonoTabularStyle
 import com.magpie.android.ui.common.L
 import kotlinx.collections.immutable.persistentListOf
 import ui.feice.mochi.basic.MochiActivityIndicator
+import ui.feice.mochi.basic.MochiBarButton
 import ui.feice.mochi.basic.MochiButton
 import ui.feice.mochi.basic.MochiButtonStyle
 import ui.feice.mochi.basic.MochiChip
@@ -112,6 +113,7 @@ import ui.feice.mochi.basic.MochiDialogAction
 import ui.feice.mochi.basic.MochiDialogActionRole
 import ui.feice.mochi.basic.MochiEmptyState
 import ui.feice.mochi.basic.MochiFloatingActionButton
+import ui.feice.mochi.basic.MochiSheetDetent
 import ui.feice.mochi.basic.Text as MochiText
 import ui.feice.mochi.effect.overscroll.MochiScrollDefaults
 import ui.feice.mochi.icons.MochiLucideIcon
@@ -358,7 +360,6 @@ fun RoutingScreen(
         RoutingGroupEditorSheet(
             initial = editingGroup,
             availableModels = state.availableModels,
-            bottomInset = bottomSafeInset,
             onReorder = viewModel::reorderMember,
             onDismiss = { showEditor = false },
             onSave = { id, name, strategy, members, fromId, firstToken, patience, sinkMode, effort, rules ->
@@ -386,7 +387,6 @@ fun RoutingScreen(
             created = state.aiCreatedGroups,
             availableModels = state.availableModels,
             errors = state.aiErrors,
-            bottomInset = bottomSafeInset,
             onRetry = viewModel::startAiGeneration,
             onDismiss = { showAiSheet = false },
         )
@@ -548,35 +548,27 @@ private fun AiRoutingSheet(
     created: List<AiRoutingProposal>,
     availableModels: List<ModelRefDto>,
     errors: List<String>,
-    bottomInset: Dp,
     onRetry: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val apple = LocalApplePalette.current
 
-    AppleModalBottomSheet(
-        onDismissRequest = onDismiss,
-        partialVisibleFraction = 0.6f,
-        containerColor = apple.groupedBackground,
-        bottomInset = bottomInset,
-    ) {
-        LazyColumn(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth(),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            flingBehavior = MochiScrollDefaults.flingBehavior(),
-        ) {
-            item(key = "ai_title") {
-                Text(
-                    text = L("自動建立路由組"),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = apple.label,
-                    modifier = Modifier.padding(horizontal = 4.dp),
-                )
+    MochiLazyModalSheet(
+        onDismiss = onDismiss,
+        title = "自動建立路由組",
+        detents = listOf(MochiSheetDetent.Large),
+        headerActions = if (!isGenerating) {
+            {
+                if (created.isNotEmpty()) {
+                    MochiBarButton(text = L("確認"), onClick = onDismiss)
+                } else {
+                    MochiBarButton(text = L("再試一次"), onClick = onRetry)
+                }
             }
-
+        } else {
+            null
+        },
+    ) { requestDismiss ->
             if (isGenerating) {
                 item(key = "ai_progress") {
                     AppleGroupedCard {
@@ -681,30 +673,36 @@ private fun AiRoutingSheet(
                 item(key = "ai_actions") {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         if (created.isNotEmpty()) {
-                            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
-                                Text(
-                                    text = L("確認"),
-                                    color = apple.blue,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                )
+                            MochiButton(
+                                onClick = requestDismiss,
+                                style = MochiButtonStyle.ProminentGlass,
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                MochiText(L("確認"))
                             }
                         } else {
-                            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
-                                Text(L("關閉"), color = apple.blue, style = MaterialTheme.typography.bodyMedium)
+                            MochiButton(
+                                onClick = requestDismiss,
+                                style = MochiButtonStyle.Tonal,
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                MochiText(L("關閉"))
                             }
-                            TextButton(onClick = onRetry, modifier = Modifier.heightIn(min = 48.dp)) {
-                                Text(L("再試一次"), color = apple.blue, style = MaterialTheme.typography.bodyMedium)
+                            MochiButton(
+                                onClick = onRetry,
+                                style = MochiButtonStyle.ProminentGlass,
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                MochiText(L("再試一次"))
                             }
                         }
                     }
                 }
             }
-        }
     }
 }
 
@@ -712,7 +710,6 @@ private fun AiRoutingSheet(
 private fun RoutingGroupEditorSheet(
     initial: RoutingGroupDto?,
     availableModels: List<ModelRefDto>,
-    bottomInset: Dp,
     onReorder: (List<String>, Int, Int) -> List<String>,
     onDismiss: () -> Unit,
     onSave: (
@@ -783,26 +780,39 @@ private fun RoutingGroupEditorSheet(
     var showRulesSection by remember(initial) { mutableStateOf(initial?.rules?.isNotEmpty() == true) }
     var showAddRuleDialog by remember { mutableStateOf(false) }
 
-    AppleModalBottomSheet(
-        onDismissRequest = onDismiss,
-        bottomInset = bottomInset,
-    ) {
-        LazyColumn(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .imePadding(),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            flingBehavior = MochiScrollDefaults.flingBehavior(),
-        ) {
-            item(key = "editor_title") {
-                Text(
-                    text = L(if (initial == null) "新增路由組" else "編輯路由組"),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = apple.label,
-                )
-            }
+    val canSaveGroup = groupId.isNotBlank() && selectedMembers.isNotEmpty()
+    val submitGroup = {
+        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        val validRules = rules.mapNotNull { rule ->
+            if (rule.use !in selectedMembers) return@mapNotNull null
+            rule.copy(more = rule.more.filter { it in selectedMembers })
+        }
+        onSave(
+            groupId,
+            groupName,
+            strategy,
+            selectedMembers,
+            initial?.id,
+            firstToken,
+            patience,
+            sinkMode,
+            effort,
+            validRules,
+        )
+    }
+
+    MochiLazyModalSheet(
+        onDismiss = onDismiss,
+        title = if (initial == null) "新增路由組" else "編輯路由組",
+        detents = listOf(MochiSheetDetent.Large),
+        headerActions = {
+            MochiBarButton(
+                text = L("儲存"),
+                onClick = submitGroup,
+                enabled = canSaveGroup,
+            )
+        },
+    ) { _ ->
             item(key = "editor_group_id") {
                 OutlinedTextField(
                     value = groupId,
@@ -1281,26 +1291,8 @@ private fun RoutingGroupEditorSheet(
             item(key = "editor_save") {
                 val saveInteraction = remember { MutableInteractionSource() }
                 Button(
-                    onClick = {
-                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                        val validRules = rules.mapNotNull { rule ->
-                            if (rule.use !in selectedMembers) return@mapNotNull null
-                            rule.copy(more = rule.more.filter { it in selectedMembers })
-                        }
-                        onSave(
-                            groupId,
-                            groupName,
-                            strategy,
-                            selectedMembers,
-                            initial?.id,
-                            firstToken,
-                            patience,
-                            sinkMode,
-                            effort,
-                            validRules,
-                        )
-                    },
-                    enabled = groupId.isNotBlank() && selectedMembers.isNotEmpty(),
+                    onClick = submitGroup,
+                    enabled = canSaveGroup,
                     interactionSource = saveInteraction,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -1320,7 +1312,6 @@ private fun RoutingGroupEditorSheet(
             item(key = "editor_bottom_spacer") {
                 Spacer(Modifier.height(16.dp))
             }
-        }
     }
 
     if (showAddRuleDialog && selectedMembers.isNotEmpty()) {

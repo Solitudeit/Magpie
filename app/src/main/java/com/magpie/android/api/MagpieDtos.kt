@@ -27,6 +27,15 @@ data class CheckinResultDto(
 )
 
 @Serializable
+data class CheckinAccountDto(
+    val key: String = "",
+    val by: String = "",
+    val user: String = "",
+    val name: String = "",
+    val on: Boolean = true,
+)
+
+@Serializable
 data class DynamicCheckinProviderDto(
     val id: String = "",
     val name: String = "",
@@ -243,6 +252,7 @@ data class SettingsResponseDto(
     val qoderCheckins: List<CheckinResultDto> = emptyList(),
     val checkinPlugins: List<DynamicCheckinProviderDto> = emptyList(),
     val checkinRelays: List<DynamicCheckinProviderDto> = emptyList(),
+    val checkinAccounts: List<CheckinAccountDto> = emptyList(),
     val checkinAt: String = "",
     val busyLoad: Int = 0,
 )
@@ -261,6 +271,18 @@ data class ProviderCheckinToggleRequest(
 @Serializable
 data class ProviderCheckinTriggerRequest(
     val provider: String,
+)
+
+@Serializable
+data class CheckinAccountTriggerRequest(
+    val by: String,
+    val key: String,
+)
+
+@Serializable
+data class CheckinAccountToggleRequest(
+    val key: String,
+    val on: Boolean,
 )
 
 @Serializable
@@ -503,6 +525,7 @@ data class PluginSubDto(
     val single: Boolean = false,
     val keys: Boolean = false,
     val models: Int = 0,
+    val keysUrl: String = "",
 )
 
 @Serializable
@@ -882,8 +905,13 @@ data class QuotaWindowDto(
     val label: String = "",
     val used: Double = 0.0,
     val remaining: Double = 0.0,
+    val amount: Double = 0.0,
+    val limit: Double = 0.0,
+    val unit: String = "",
     val resetsAt: String = "",
     val resetAt: String = "",
+    val resetSecs: Long = 0L,
+    val notReadSince: String = "",
     val display: String = "",
     val unlimited: Boolean = false,
     val text: Boolean = false,
@@ -892,6 +920,7 @@ data class QuotaWindowDto(
 
     fun usageFraction(): Float = when {
         unlimited || text -> 0f
+        limit > 0.0 && (amount > 0.0 || used == 0.0) -> (amount / limit).toFloat().coerceIn(0f, 1f)
         remaining > 0.0 -> (used / (used + remaining)).toFloat().coerceIn(0f, 1f)
         else -> (used / 100.0).toFloat().coerceIn(0f, 1f)
     }
@@ -907,6 +936,9 @@ data class QuotaItemDto(
     val balance: String = "",
     val error: String = "",
     val windows: List<QuotaWindowDto> = emptyList(),
+    val checkinBy: String = "",
+    val checkinKey: String = "",
+    val checkin: CheckinResultDto? = null,
 )
 
 @Serializable

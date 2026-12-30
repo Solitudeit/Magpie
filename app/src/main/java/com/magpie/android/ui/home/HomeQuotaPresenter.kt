@@ -11,6 +11,44 @@ object HomeQuotaPresenter {
 
     const val LOW_REMAINING_THRESHOLD = 20
 
+    enum class QuotaValueKind {
+        QUOTA_PERCENT,
+        CREDITS_METER,
+        CREDITS_VALUE,
+        BALANCE_VALUE,
+        UNLIMITED,
+        STALE_UNREAD,
+    }
+
+    data class QuotaMeterRow(
+        val label: String,
+        val kind: QuotaValueKind,
+        val titleTag: String,
+        val valueText: String,
+        val progress: Float?,
+        val remainingPercent: Int,
+        val isLowWarning: Boolean = false,
+        val resetCountdown: String = "",
+    )
+
+    data class AccountQuotaBlock(
+        val user: String,
+        val plan: String,
+        val rows: List<QuotaMeterRow>,
+    )
+
+    data class ProviderQuotaCard(
+        val providerId: String,
+        val providerName: String,
+        val planBadge: String,
+        val accounts: List<AccountQuotaBlock>,
+    )
+
+    data class ProviderQuotaLayout(
+        val totalAccounts: Int,
+        val cards: List<ProviderQuotaCard>,
+    )
+
     data class WindowMetric(
         val label: String,
         val percent: Int,
@@ -56,6 +94,15 @@ object HomeQuotaPresenter {
             ?: runCatching { OffsetDateTime.parse(trimmed).toInstant() }.getOrNull()
             ?: return ""
         val duration = Duration.between(now, target)
+        return formatResetDuration(duration)
+    }
+
+    fun formatResetSeconds(resetSecs: Long): String {
+        if (resetSecs <= 0L) return ""
+        return formatResetDuration(Duration.ofSeconds(resetSecs))
+    }
+
+    private fun formatResetDuration(duration: Duration): String {
         if (duration.isNegative || duration.isZero) return ""
         val totalMinutes = duration.toMinutes()
         if (totalMinutes < 1L) return "<1分"
@@ -69,6 +116,195 @@ object HomeQuotaPresenter {
             hours > 0L -> "${hours}時"
             else -> "${minutes}分"
         }
+    }
+
+    private fun formatCount(value: Double): String {
+        val rounded = value.roundToInt().toDouble()
+        return if (kotlin.math.abs(value - rounded) < 0.005) {
+            String.format(java.util.Locale.US, "%,d", rounded.toLong())
+        } else {
+            String.format(java.util.Locale.US, "%,.2f", value)
+        }
+    }
+
+    private fun isCreditSemantic(window: QuotaWindowDto): Boolean {
+        val combined = "${window.unit} ${window.name} ${window.label} ${window.display}".lowercase()
+        return listOf("credit", "point", "積分", "积分", "點數", "点数", "次數", "次数").any { combined.contains(it) }
+    }
+
+    private fun isCurrencyOrBalanceSemantic(text: String, label: String): Boolean {
+        val combined = "$text $label".lowercase()
+        return listOf("$", "¥", "￥", "€", "usd", "cny", "rmb", "元", "餘額", "余额", "balance").any { combined.contains(it) }
+    }
+
+    private fun displayUnitLabel(unit: String, fallback: String): String {
+        val u = unit.trim()
+        val lower = u.lowercase()
+        return when {
+            lower in setOf("credit", "credits", "point", "points", "pts") -> "積分"
+            u.isNotEmpty() -> u
+            else -> fallback
+        }
+    }
+
+    fun toMeterRow(
+        window: QuotaWindowDto,
+        showRemaining: Boolean,
+        now: Instant = Instant.now(),
+    ): QuotaMeterRow {
+        val label = compactWindowLabel(window.displayLabel())
+        val resetRaw = window.resetsAt.ifBlank { window.resetAt }
+        val countdown = formatResetCountdown(resetRaw, now).ifBlank { formatResetSeconds(window.resetSecs) }
+
+        if (window.notReadSince.isNotBlank()) {
+            return QuotaMeterRow(
+                label = label,
+                kind = QuotaValueKind.STALE_UNREAD,
+                titleTag = "待刷新",
+                valueText = "週期已重置 · 點擊刷新",
+                progress = null,
+                remainingPercent = 100,
+                isLowWarning = false,
+                resetCountdown = countdown,
+            )
+        }
+
+        if (window.unlimited) {
+            return QuotaMeterRow(
+                label = label,
+                kind = QuotaValueKind.UNLIMITED,
+                titleTag = "無上限",
+                valueText = "無限",
+                progress = 1f,
+                remainingPercent = 100,
+                isLowWarning = false,
+                resetCountdown = countdown,
+            )
+        }
+
+        val creditSemantic = isCreditSemantic(window)
+
+        if (window.text) {
+            val shown = window.display.trim().ifBlank { "--" }
+            val isBalance = !creditSemantic && isCurrencyOrBalanceSemantic(shown, label)
+            val tag = when {
+                creditSemantic -> "剩餘積分"
+                isBalance -> "剩餘餘額"
+                else -> label
+            }
+            return QuotaMeterRow(
+                label = label,
+                kind = if (isBalance) QuotaValueKind.BALANCE_VALUE else QuotaValueKind.CREDITS_VALUE,
+                titleTag = tag,
+                valueText = shown,
+                progress = null,
+                remainingPercent = 100,
+                isLowWarning = false,
+                resetCountdown = countdown,
+            )
+        }
+
+        if (window.limit > 0.0) {
+            val usedAmount = window.amount.coerceIn(0.0, window.limit)
+            val remainingAmount = (window.limit - usedAmount).coerceAtLeast(0.0)
+            val usedFrac = (usedAmount / window.limit).toFloat().coerceIn(0f, 1f)
+            val remFrac = (1f - usedFrac).coerceIn(0f, 1f)
+            val remPct = (remFrac * 100f).roundToInt().coerceIn(0, 100)
+            val unitLabel = displayUnitLabel(window.unit, if (creditSemantic) "積分" else "")
+            val unitSuffix = if (unitLabel.isNotBlank()) " $unitLabel" else ""
+            val shownAmt = if (showRemaining) remainingAmount else usedAmount
+            val tag = when {
+                creditSemantic && showRemaining -> "剩餘積分"
+                creditSemantic -> "已用積分"
+                showRemaining -> "剩餘額度"
+                else -> "已用額度"
+            }
+            return QuotaMeterRow(
+                label = label,
+                kind = if (creditSemantic) QuotaValueKind.CREDITS_METER else QuotaValueKind.QUOTA_PERCENT,
+                titleTag = tag,
+                valueText = "${formatCount(shownAmt)} / ${formatCount(window.limit)}$unitSuffix",
+                progress = if (showRemaining) remFrac else usedFrac,
+                remainingPercent = remPct,
+                isLowWarning = remPct <= LOW_REMAINING_THRESHOLD,
+                resetCountdown = countdown,
+            )
+        }
+
+        val usedFraction = window.usageFraction().coerceIn(0f, 1f)
+        val remainingFraction = (1f - usedFraction).coerceIn(0f, 1f)
+        val remainingPct = (remainingFraction * 100f).roundToInt().coerceIn(0, 100)
+        val usedPct = (100 - remainingPct).coerceIn(0, 100)
+        val shownPct = if (showRemaining) remainingPct else usedPct
+
+        return QuotaMeterRow(
+            label = label,
+            kind = if (creditSemantic) QuotaValueKind.CREDITS_METER else QuotaValueKind.QUOTA_PERCENT,
+            titleTag = when {
+                creditSemantic && showRemaining -> "剩餘積分"
+                creditSemantic -> "已用積分"
+                showRemaining -> "剩餘額度"
+                else -> "已用額度"
+            },
+            valueText = window.display.takeIf { it.isNotBlank() && window.text } ?: "$shownPct%",
+            progress = if (showRemaining) remainingFraction else usedFraction,
+            remainingPercent = remainingPct,
+            isLowWarning = remainingPct <= LOW_REMAINING_THRESHOLD,
+            resetCountdown = countdown,
+        )
+    }
+
+    fun buildProviderSections(
+        quotas: List<QuotaItemDto>,
+        showRemaining: Boolean,
+        now: Instant = Instant.now(),
+    ): ProviderQuotaLayout {
+        val validQuotas = quotas.filter { it.windows.isNotEmpty() || it.balance.isNotBlank() }
+        if (validQuotas.isEmpty()) {
+            return ProviderQuotaLayout(totalAccounts = 0, cards = emptyList())
+        }
+        val grouped = validQuotas.groupBy { it.provider.ifBlank { it.name } }
+        val cards = grouped.mapNotNull { (providerKey, items) ->
+            val first = items.first()
+            val providerName = first.name.ifBlank { first.provider.ifBlank { providerKey } }
+            val planBadge = items.firstNotNullOfOrNull { it.plan.takeIf(String::isNotBlank) }.orEmpty()
+            val accountBlocks = items.mapIndexedNotNull { idx, item ->
+                val rows = mutableListOf<QuotaMeterRow>()
+                val sortedWindows = item.windows.sortedBy { windowOrderWeight(it.displayLabel()) }
+                sortedWindows.forEach { w ->
+                    rows += toMeterRow(w, showRemaining = showRemaining, now = now)
+                }
+                if (item.balance.isNotBlank() && rows.none { it.kind == QuotaValueKind.BALANCE_VALUE || it.kind == QuotaValueKind.CREDITS_VALUE }) {
+                    val bal = item.balance.trim()
+                    val isCreditBal = listOf("credit", "point", "積分", "积分", "點數", "点数").any { bal.lowercase().contains(it) }
+                    rows += QuotaMeterRow(
+                        label = if (isCreditBal) "積分" else "餘額",
+                        kind = if (isCreditBal) QuotaValueKind.CREDITS_VALUE else QuotaValueKind.BALANCE_VALUE,
+                        titleTag = if (isCreditBal) "剩餘積分" else "剩餘餘額",
+                        valueText = bal,
+                        progress = null,
+                        remainingPercent = 100,
+                    )
+                }
+                if (rows.isEmpty()) return@mapIndexedNotNull null
+                AccountQuotaBlock(
+                    user = item.user.ifBlank { if (items.size > 1) "帳號 ${idx + 1}" else "" },
+                    plan = item.plan,
+                    rows = rows,
+                )
+            }
+            if (accountBlocks.isEmpty()) return@mapNotNull null
+            ProviderQuotaCard(
+                providerId = providerKey,
+                providerName = providerName,
+                planBadge = planBadge,
+                accounts = accountBlocks,
+            )
+        }
+        return ProviderQuotaLayout(
+            totalAccounts = validQuotas.size,
+            cards = cards,
+        )
     }
 
     fun compactWindowLabel(raw: String): String {

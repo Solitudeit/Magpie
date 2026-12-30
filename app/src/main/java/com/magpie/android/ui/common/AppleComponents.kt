@@ -49,6 +49,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -103,6 +104,7 @@ import ui.feice.mochi.basic.MochiProgressDefaults
 import ui.feice.mochi.basic.MochiSearchBar
 import ui.feice.mochi.basic.MochiSegmentedControl
 import ui.feice.mochi.basic.MochiSegmentedDefaults
+import ui.feice.mochi.basic.MochiLazySheetScaffold
 import ui.feice.mochi.basic.MochiSheet
 import ui.feice.mochi.basic.MochiSheetContent
 import ui.feice.mochi.basic.MochiSheetDetent
@@ -1221,14 +1223,20 @@ fun AppleBadgePill(
  * Native Mochi iOS bottom sheet wrapper built on [MochiSheet], [MochiSheetHeader], and
  * [MochiSheetScaffold] / [MochiSheetContent].
  *
- * Automatically provides [ProvideMochiSheetBodyOverscroll], [MochiScrollDefaults.flingBehavior],
- * Liquid Glass at Medium detent, concentric screen corners, predictive back, and IME tracking.
+ * Uses a single detent by default ([MochiSheetDetent.Large]) because Mochi's dual-detent
+ * (`[Medium, Large]`) nested-scroll coordinator intercepts upward body scroll at Medium to expand
+ * the sheet and measures content at Large height, which prevents scrolling overflow content in
+ * half-screen mode. Short sheets without keyboard input can pass
+ * `detents = listOf(MochiSheetDetent.Medium)` so they stay half-screen AND remain scrollable.
+ *
+ * Automatically provides [ProvideMochiSheetBodyOverscroll], concentric header clearance below the
+ * grabber, predictive back, IME tracking, and bottom navigation-bar safe padding.
  */
 @Composable
 fun MochiModalSheet(
     onDismiss: () -> Unit,
     title: String? = null,
-    detents: List<MochiSheetDetent> = listOf(MochiSheetDetent.Medium, MochiSheetDetent.Large),
+    detents: List<MochiSheetDetent> = listOf(MochiSheetDetent.Large),
     initial: MochiSheetDetent = detents.lastOrNull() ?: MochiSheetDetent.Large,
     headerActions: (@Composable () -> Unit)? = null,
     showCloseButton: Boolean = true,
@@ -1266,42 +1274,76 @@ fun MochiModalSheet(
                 }
             } else {
                 header()
-                content(requestDismiss)
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .navigationBarsPadding(),
+                ) {
+                    content(requestDismiss)
+                }
             }
         } else if (scrollable) {
             MochiSheetContent {
                 content(requestDismiss)
             }
         } else {
-            content(requestDismiss)
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .navigationBarsPadding(),
+            ) {
+                content(requestDismiss)
+            }
         }
     }
 }
 
 /**
- * Legacy signature adapter delegating directly to genuine [MochiSheet] so every caller
- * gets Mochi's half-screen Liquid Glass, coordinated sheet-body overscroll, and predictive back.
+ * Native Mochi iOS bottom sheet backed by [MochiLazySheetScaffold] for [LazyColumn]-based sheets.
+ * Guarantees proper concentric top clearance below the sheet grabber, translucent scroll-under
+ * header edge, bottom navigation-bar safe inset, and coordinated sheet overscroll.
  */
 @Composable
-fun AppleModalBottomSheet(
-    onDismissRequest: () -> Unit,
-    partialVisibleFraction: Float = 0.55f,
-    containerColor: Color? = null,
-    bottomInset: Dp = 0.dp,
-    content: @Composable ColumnScope.() -> Unit,
+fun MochiLazyModalSheet(
+    onDismiss: () -> Unit,
+    title: String,
+    detents: List<MochiSheetDetent> = listOf(MochiSheetDetent.Large),
+    initial: MochiSheetDetent = detents.lastOrNull() ?: MochiSheetDetent.Large,
+    headerActions: (@Composable () -> Unit)? = null,
+    showCloseButton: Boolean = true,
+    verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(12.dp),
+    content: LazyListScope.(requestDismiss: () -> Unit) -> Unit,
 ) {
-    val sheetState = rememberMochiSheetState(
-        detents = listOf(MochiSheetDetent.Medium, MochiSheetDetent.Large),
-        initial = if (partialVisibleFraction >= 0.72f) MochiSheetDetent.Large else MochiSheetDetent.Medium,
-    )
+    val sheetState = rememberMochiSheetState(detents = detents, initial = initial)
     LaunchedEffect(sheetState) {
         sheetState.show()
     }
+    val requestDismiss = remember(sheetState) { { sheetState.hide() } }
     MochiSheet(
         state = sheetState,
-        onDismiss = onDismissRequest,
-        color = containerColor ?: MochiDefaults.sheetBackground(),
+        onDismiss = onDismiss,
     ) {
-        content()
+        MochiLazySheetScaffold(
+            header = {
+                MochiSheetHeader(
+                    title = L(title),
+                    navigationIcon = if (showCloseButton) {
+                        {
+                            MochiBarIconButton(onClick = requestDismiss) {
+                                MochiLucideIcon("x", size = 18.dp, contentDescription = L("關閉"))
+                            }
+                        }
+                    } else {
+                        null
+                    },
+                    actions = headerActions,
+                )
+            },
+            verticalArrangement = verticalArrangement,
+        ) {
+            content(requestDismiss)
+        }
     }
 }

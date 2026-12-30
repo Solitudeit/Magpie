@@ -131,8 +131,7 @@ fun ProviderAccountsSheet(
     MochiModalSheet(
         onDismiss = onDismiss,
         title = provider.name.ifBlank { provider.id },
-        detents = listOf(MochiSheetDetent.Medium, MochiSheetDetent.Large),
-        initial = MochiSheetDetent.Large,
+        detents = listOf(MochiSheetDetent.Large),
     ) { _ ->
         Column(
             modifier = Modifier.fillMaxWidth(),

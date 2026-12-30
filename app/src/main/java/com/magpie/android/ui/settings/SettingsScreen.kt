@@ -953,8 +953,7 @@ fun SettingsScreen(
         MochiModalSheet(
             onDismiss = { showProxiesSheet = false },
             title = "上游代理池",
-            detents = listOf(MochiSheetDetent.Medium, MochiSheetDetent.Large),
-            initial = MochiSheetDetent.Medium,
+            detents = listOf(MochiSheetDetent.Large),
             headerActions = {
                 MochiBarButton(text = L("新增代理"), onClick = { showAddProxyDialog = true })
             },
@@ -1046,8 +1045,7 @@ fun SettingsScreen(
         MochiModalSheet(
             onDismiss = { showAdvancedGatewaySheet = false },
             title = "進階閘道設定",
-            detents = listOf(MochiSheetDetent.Medium, MochiSheetDetent.Large),
-            initial = MochiSheetDetent.Large,
+            detents = listOf(MochiSheetDetent.Large),
         ) { _ ->
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -1224,8 +1222,7 @@ fun SettingsScreen(
         MochiModalSheet(
             onDismiss = { showRedactSheet = false },
             title = "隱私脫敏（Masking）",
-            detents = listOf(MochiSheetDetent.Medium, MochiSheetDetent.Large),
-            initial = MochiSheetDetent.Large,
+            detents = listOf(MochiSheetDetent.Large),
         ) { _ ->
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -1291,8 +1288,7 @@ fun SettingsScreen(
         MochiModalSheet(
             onDismiss = { showBarkSheet = false },
             title = "Bark 異常與簽到推播",
-            detents = listOf(MochiSheetDetent.Medium, MochiSheetDetent.Large),
-            initial = MochiSheetDetent.Large,
+            detents = listOf(MochiSheetDetent.Large),
         ) { _ ->
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -1553,8 +1549,7 @@ fun SettingsScreen(
         MochiModalSheet(
             onDismiss = { modelScopeKeyTarget = null },
             title = "${liveKey.name.ifBlank { liveKey.id }} · 模型權限",
-            detents = listOf(MochiSheetDetent.Medium, MochiSheetDetent.Large),
-            initial = MochiSheetDetent.Large,
+            detents = listOf(MochiSheetDetent.Large),
             scrollable = false,
             headerActions = if (selectedIds.isNotEmpty()) {
                 {
@@ -1566,9 +1561,9 @@ fun SettingsScreen(
         ) { _ ->
             Column(
                 modifier = Modifier
-                    .fillMaxWidth()
+                    .fillMaxSize()
                     .padding(horizontal = 20.dp)
-                    .padding(bottom = 24.dp),
+                    .padding(bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(
@@ -1608,8 +1603,9 @@ fun SettingsScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 24.dp),
+                            .weight(1f),
                         horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
                         MochiActivityIndicator(size = 24.dp, color = apple.blue)
                     }
@@ -1617,7 +1613,7 @@ fun SettingsScreen(
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(300.dp),
+                            .weight(1f),
                         verticalArrangement = Arrangement.spacedBy(2.dp),
                         flingBehavior = MochiScrollDefaults.flingBehavior(),
                     ) {
@@ -1746,8 +1742,7 @@ fun SettingsScreen(
         MochiModalSheet(
             onDismiss = { viewModel.clearNotices() },
             title = "開源授權與條款",
-            detents = listOf(MochiSheetDetent.Medium, MochiSheetDetent.Large),
-            initial = MochiSheetDetent.Large,
+            detents = listOf(MochiSheetDetent.Large),
             scrollable = false,
             headerActions = {
                 MochiBarButton(text = L("複製全文"), onClick = { copyToClipboard(activeTitle, activeBody) })
@@ -1755,9 +1750,9 @@ fun SettingsScreen(
         ) { dismiss ->
             Column(
                 modifier = Modifier
-                    .fillMaxWidth()
+                    .fillMaxSize()
                     .padding(horizontal = 20.dp)
-                    .padding(bottom = 20.dp),
+                    .padding(bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(
@@ -1775,7 +1770,7 @@ fun SettingsScreen(
                     color = if (apple.isDark) apple.elevatedSurface else apple.groupedBackground,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 240.dp, max = 440.dp),
+                        .weight(1f),
                 ) {
                     val textScroll = rememberScrollState()
                     LaunchedEffect(selectedTab) {
@@ -1809,8 +1804,7 @@ fun SettingsScreen(
         MochiModalSheet(
             onDismiss = { showKeepAliveCheckupSheet = false },
             title = "系統保活體檢（${keepAliveHealth.romFamily.displayLabel}）",
-            detents = listOf(MochiSheetDetent.Medium, MochiSheetDetent.Large),
-            initial = MochiSheetDetent.Medium,
+            detents = listOf(MochiSheetDetent.Large),
         ) { _ ->
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -1879,8 +1873,7 @@ fun SettingsScreen(
         MochiModalSheet(
             onDismiss = { showLogsSheet = false },
             title = "核心執行日誌（最近 200 行）",
-            detents = listOf(MochiSheetDetent.Medium, MochiSheetDetent.Large),
-            initial = MochiSheetDetent.Large,
+            detents = listOf(MochiSheetDetent.Large),
             scrollable = false,
             headerActions = {
                 MochiBarIconButton(
@@ -1900,9 +1893,9 @@ fun SettingsScreen(
         ) { _ ->
             Column(
                 modifier = Modifier
-                    .fillMaxWidth()
+                    .fillMaxSize()
                     .padding(horizontal = 16.dp)
-                    .padding(bottom = 20.dp),
+                    .padding(bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 val logLines = remember(state.coreLogs) {
@@ -1918,7 +1911,7 @@ fun SettingsScreen(
                     textStyle = MonoTabularStyle,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(420.dp),
+                        .weight(1f),
                 )
             }
         }

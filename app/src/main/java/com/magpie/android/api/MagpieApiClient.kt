@@ -120,23 +120,29 @@ class MagpieApiClient(
     suspend fun setRelayCheckin(provider: String, on: Boolean): SettingsResponseDto =
         post("/api/settings/relay-checkin", ProviderCheckinToggleRequest(provider = provider, on = on))
 
+    suspend fun setAccountCheckin(key: String, on: Boolean): SettingsResponseDto =
+        post("/api/settings/checkin-account", CheckinAccountToggleRequest(key = key, on = on))
+
     suspend fun triggerWorkBuddyCheckin(): List<CheckinResultDto> =
-        postWithLongTimeout("/api/usage/workbuddy-checkin", JsonObject(emptyMap()))
+        postWithCheckinTimeout("/api/usage/workbuddy-checkin", JsonObject(emptyMap()))
 
     suspend fun triggerTraeCheckin(): List<CheckinResultDto> =
-        postWithLongTimeout("/api/usage/trae-checkin", JsonObject(emptyMap()))
+        postWithCheckinTimeout("/api/usage/trae-checkin", JsonObject(emptyMap()))
 
     suspend fun triggerMiniMaxCheckin(): List<CheckinResultDto> =
-        postWithLongTimeout("/api/usage/minimax-checkin", JsonObject(emptyMap()))
+        postWithCheckinTimeout("/api/usage/minimax-checkin", JsonObject(emptyMap()))
 
     suspend fun triggerQoderCheckin(): List<CheckinResultDto> =
-        postWithLongTimeout("/api/usage/qoder-checkin", JsonObject(emptyMap()))
+        postWithCheckinTimeout("/api/usage/qoder-checkin", JsonObject(emptyMap()))
 
     suspend fun triggerPluginCheckin(provider: String): List<CheckinResultDto> =
-        postWithLongTimeout("/api/usage/plugin-checkin", ProviderCheckinTriggerRequest(provider = provider))
+        postWithCheckinTimeout("/api/usage/plugin-checkin", ProviderCheckinTriggerRequest(provider = provider))
 
     suspend fun triggerRelayCheckin(provider: String): List<CheckinResultDto> =
-        postWithLongTimeout("/api/usage/relay-checkin", ProviderCheckinTriggerRequest(provider = provider))
+        postWithCheckinTimeout("/api/usage/relay-checkin", ProviderCheckinTriggerRequest(provider = provider))
+
+    suspend fun triggerAccountCheckin(by: String, key: String): CheckinResultDto =
+        postWithCheckinTimeout("/api/usage/checkin-account", CheckinAccountTriggerRequest(by = by, key = key))
 
     suspend fun getProviders(wait: Boolean = false): ProvidersResponseDto {
         val path = if (wait) "/api/providers?wait=1" else "/api/providers"
@@ -627,6 +633,15 @@ class MagpieApiClient(
         return json.decodeFromString(text)
     }
 
+    private suspend inline fun <reified Req, reified Resp> postWithCheckinTimeout(path: String, body: Req): Resp {
+        val payload = json.encodeToString(body)
+        val req = buildManagementRequest(path)
+            .post(payload.toRequestBody(JSON_MEDIA_TYPE))
+            .build()
+        val text = executeText(req, aiClient)
+        return json.decodeFromString(text)
+    }
+
     private suspend inline fun <reified Req> postNoContent(path: String, body: Req) {
         val payload = json.encodeToString(body)
         val req = buildManagementRequest(path)
@@ -667,7 +682,7 @@ class MagpieApiClient(
                     if (!resp.isSuccessful) {
                         throw MagpieApiException(
                             statusCode = resp.code,
-                            message = text.ifBlank { "HTTP ${resp.code} ${resp.message}" },
+                            message = extractApiErrorMessage(text, resp.code, resp.message),
                         )
                     }
                     text
@@ -707,6 +722,34 @@ class MagpieApiClient(
             merged.putAll(existing)
             merged.putAll(updates)
             return JsonObject(merged).toString()
+        }
+
+        /**
+         * Unpacks structured JSON error responses (`{"error":"..."}`, `{"error":{"message":"..."}}`,
+         * `{"message":"..."}`, `{"detail":"..."}`) into clean human-readable text so raw JSON braces
+         * never leak into UI error banners.
+         */
+        internal fun extractApiErrorMessage(raw: String, statusCode: Int, statusMessage: String = ""): String {
+            val trimmed = raw.trim()
+            if (trimmed.isEmpty()) {
+                return "HTTP $statusCode ${statusMessage.trim()}".trim()
+            }
+            if (trimmed.startsWith("{")) {
+                val parsed = runCatching { mergeJson.parseToJsonElement(trimmed) as? JsonObject }.getOrNull()
+                if (parsed != null) {
+                    val directError = (parsed["error"] as? JsonPrimitive)?.content?.trim()
+                    if (!directError.isNullOrEmpty()) return directError
+                    val nestedErrorObj = parsed["error"] as? JsonObject
+                    val nestedMessage = (nestedErrorObj?.get("message") as? JsonPrimitive)?.content?.trim()
+                        ?: (nestedErrorObj?.get("error") as? JsonPrimitive)?.content?.trim()
+                    if (!nestedMessage.isNullOrEmpty()) return nestedMessage
+                    for (key in listOf("message", "detail", "errmsg", "msg")) {
+                        val value = (parsed[key] as? JsonPrimitive)?.content?.trim()
+                        if (!value.isNullOrEmpty()) return value
+                    }
+                }
+            }
+            return trimmed
         }
 
         fun defaultLoopbackClient(): OkHttpClient = OkHttpClient.Builder()

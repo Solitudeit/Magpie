@@ -1111,8 +1111,7 @@ private fun TodayActivityBottomSheet(
     MochiModalSheet(
         onDismiss = onDismiss,
         title = "今日活動（近 24 小時）",
-        detents = listOf(MochiSheetDetent.Medium, MochiSheetDetent.Large),
-        initial = MochiSheetDetent.Medium,
+        detents = listOf(MochiSheetDetent.Large),
         headerActions = {
             MochiBarButton(text = L("刷新"), onClick = onRefresh)
         },
@@ -1312,8 +1311,7 @@ private fun QuickTestBottomSheet(
     MochiModalSheet(
         onDismiss = onDismiss,
         title = "快速連通與思考測試",
-        detents = listOf(MochiSheetDetent.Medium, MochiSheetDetent.Large),
-        initial = MochiSheetDetent.Medium,
+        detents = listOf(MochiSheetDetent.Large),
     ) { _ ->
         Text(
             text = L("從下方直接點選路由組或模型（或手動輸入），可選擇性指定思考檔位實測回應。"),
