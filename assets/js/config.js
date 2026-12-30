@@ -1,11 +1,11 @@
 /* 網站設定：Magpie for Android（Solitudeit/Magpie） */
 window.MAGPIE_SITE_CONFIG = {
-  version: "v0.9.1",
+  version: "v0.9.2",
   size: "~129 MB",
 
   /* APK 下載：託管於開源倉庫 GitHub Releases，同步腳本會自動填入附件直連 */
-  apkUrl: "https://github.com/Solitudeit/Magpie/releases/download/v0.9.1/Magpie_v0.9.1-debug.apk",
-  sha256: "3d5459e065c630065d9e1b853eb711dfbb3f189c21d07d22e95261e92867e15c",
+  apkUrl: "https://github.com/Solitudeit/Magpie/releases/download/v0.9.2/Magpie_v0.9.2-debug.apk",
+  sha256: "1478673dd51faba8e93c872b4b515f418dc0991907bf4d4d5a112c1954327638",
 
   /* 下載加速鏡像：實際網址 = 前綴 + 上面的 apkUrl。某站失效時直接刪掉該行即可 */
   downloadMirrors: [
