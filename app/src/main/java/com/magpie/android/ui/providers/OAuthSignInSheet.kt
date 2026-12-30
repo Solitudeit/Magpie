@@ -341,7 +341,13 @@ fun OAuthSignInSheet(
                                 modifier = Modifier.size(24.dp),
                             )
                             Text(
-                                text = L(MagpieMessageLocalizer.localizeErrorOrHint(flow.error, "授權已取消或失敗")),
+                                text = L(
+                                    if (isDesktopError) {
+                                        "此登入方式需要電腦端 Chrome／Edge，無法在 Android 手機環境啟動"
+                                    } else {
+                                        MagpieMessageLocalizer.localizeErrorOrHint(flow.error, "授權已取消或失敗")
+                                    },
+                                ),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = statusPalette.error.content,
                             )

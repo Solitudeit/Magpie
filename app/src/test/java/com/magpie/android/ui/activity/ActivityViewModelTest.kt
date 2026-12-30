@@ -433,7 +433,8 @@ class ActivityViewModelTest {
 
         vm.toggleAccountAutoCheckin(channel, channel.accounts[2], true)
         advanceUntilIdle()
-        assertTrue(toggledBody?.contains("kuku|a3") == true && toggledBody?.contains(""""on":true""") == true)
+        val toggled = toggledBody
+        assertTrue(toggled != null && toggled.contains("kuku|a3") && toggled.contains(""""on":true"""))
     }
 
     @Test

@@ -193,4 +193,56 @@ class HomeQuotaPresenterTest {
         assertEquals(HomeQuotaPresenter.QuotaValueKind.STALE_UNREAD, claudeStale.kind)
         assertEquals(null, claudeStale.progress)
     }
+
+    @Test
+    fun showsSinglePlatformSingleAccountWithWalletBalanceOrErrorOrEmptyWindows() {
+        val walletOnly = listOf(
+            QuotaItemDto(
+                provider = "supermagic",
+                name = "SuperMagic",
+                user = "solo@example.com",
+                windows = listOf(
+                    QuotaWindowDto(
+                        name = "积分",
+                        balance = 6291.0,
+                        balanceText = "6,291 积分",
+                        unit = "积分",
+                    ),
+                ),
+            ),
+        )
+        val walletLayout = HomeQuotaPresenter.buildProviderSections(walletOnly, showRemaining = true)
+        assertEquals(1, walletLayout.totalAccounts)
+        assertEquals(1, walletLayout.cards.size)
+        val soloAcct = walletLayout.cards.single().accounts.single()
+        assertEquals("solo@example.com", soloAcct.user)
+        val walletRow = soloAcct.rows.single()
+        assertEquals(HomeQuotaPresenter.QuotaValueKind.CREDITS_VALUE, walletRow.kind)
+        assertEquals("剩餘積分", walletRow.titleTag)
+        assertEquals("6,291 积分", walletRow.valueText)
+        assertEquals(null, walletRow.progress)
+
+        val singleErrorAndEmpty = listOf(
+            QuotaItemDto(
+                provider = "kuku",
+                name = "Kuku",
+                user = "solo_kuku",
+                error = "库库网页登录需要本机 Chrome 或 Edge。请先安装其中一个浏览器，或选择手动导入 Cookie。",
+            ),
+            QuotaItemDto(
+                provider = "codex",
+                name = "Codex",
+                plan = "Plus",
+                user = "solo_codex",
+            ),
+        )
+        val fallbackLayout = HomeQuotaPresenter.buildProviderSections(singleErrorAndEmpty, showRemaining = true)
+        assertEquals(2, fallbackLayout.totalAccounts)
+        assertEquals(2, fallbackLayout.cards.size)
+        val kukuRow = fallbackLayout.cards.first { it.providerId == "kuku" }.accounts.single().rows.single()
+        assertEquals(HomeQuotaPresenter.QuotaValueKind.ERROR, kukuRow.kind)
+        assertTrue(kukuRow.valueText.contains("帳號") && kukuRow.valueText.contains("無需重導"))
+        val codexRow = fallbackLayout.cards.first { it.providerId == "codex" }.accounts.single().rows.single()
+        assertEquals(HomeQuotaPresenter.QuotaValueKind.STALE_UNREAD, codexRow.kind)
+    }
 }

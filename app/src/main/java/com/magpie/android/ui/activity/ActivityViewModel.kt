@@ -112,6 +112,7 @@ class ActivityViewModel(
     private var nextOffset = 0
     private var searchJob: Job? = null
     private var refreshJob: Job? = null
+    private var quotaFollowUpJob: Job? = null
     private var providersSnapshot: List<ProviderItemDto>? = null
 
     init {
@@ -136,12 +137,16 @@ class ActivityViewModel(
         val failedOnly = _uiState.value.failedOnly
         val keepExistingPages = preservePagination && nextOffset > PAGE_SIZE
         refreshJob?.cancel()
+        quotaFollowUpJob?.cancel()
         refreshJob = viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             try {
                 coroutineScope {
                     val usageDef = async { runCatching { api.getUsage(period) }.getOrNull() }
-                    val quotasDef = async { runCatching { api.getQuotas(refresh = false) }.getOrDefault(emptyList()) }
+                    val quotasDef = async {
+                        runCatching { api.getQuotasWithStatus(refresh = true, all = false) }
+                            .getOrDefault(MagpieApiClient.QuotasFetchResult(emptyList(), false))
+                    }
                     val settingsDef = async { runCatching { api.getSettings() }.getOrNull() }
                     val providersDef = async {
                         runCatching { api.getProviders(wait = false) }.getOrNull()
@@ -161,7 +166,8 @@ class ActivityViewModel(
                     }
 
                     val usage = usageDef.await()
-                    val quotas = quotasDef.await()
+                    val quotasResult = quotasDef.await()
+                    val quotas = quotasResult.items
                     val settings = settingsDef.await()
                     val fetchedProviders = providersDef.await()?.let(ProviderFilter::visibleProviders)
                     if (fetchedProviders != null) {
@@ -197,6 +203,13 @@ class ActivityViewModel(
                                 checkinChannels = channels ?: it.checkinChannels,
                             )
                         }
+                    }
+
+                    // Upstream Go core signals `X-Magpie-Reading: 1` when a background quota read
+                    // is still in flight (e.g. a newly signed-in single account). Re-fetch once
+                    // shortly after so the landed quota appears automatically.
+                    if (quotasResult.readingInProgress) {
+                        scheduleQuotaFollowUp()
                     }
                 }
             } catch (e: Exception) {
@@ -288,10 +301,15 @@ class ActivityViewModel(
                 refresh(preservePagination = true)
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
+                val reason = if (SignInFlowHelper.isDesktopEnvironmentError(e.message)) {
+                    "網頁簽到需桌面瀏覽器（帳號已保存，無需重導 Cookie）"
+                } else {
+                    MagpieMessageLocalizer.localizeErrorOrHint(e.message, "請稍後重試")
+                }
                 _uiState.update {
                     it.copy(
                         checkingInAccountKey = null,
-                        errorMessage = "${channel.displayName}（${account.displayName}）簽到失敗：${MagpieMessageLocalizer.localizeErrorOrHint(e.message, "請稍後重試")}",
+                        errorMessage = "${channel.displayName}（${account.displayName}）簽到失敗：$reason",
                     )
                 }
             }
@@ -312,10 +330,15 @@ class ActivityViewModel(
                 refresh(preservePagination = true)
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
+                val reason = if (SignInFlowHelper.isDesktopEnvironmentError(e.message)) {
+                    "網頁簽到需桌面瀏覽器（帳號已保存，無需重導 Cookie）"
+                } else {
+                    MagpieMessageLocalizer.localizeErrorOrHint(e.message, "請稍後重試")
+                }
                 _uiState.update {
                     it.copy(
                         checkingInKey = null,
-                        errorMessage = "${channel.displayName} 簽到失敗：${MagpieMessageLocalizer.localizeErrorOrHint(e.message, "請稍後重試")}",
+                        errorMessage = "${channel.displayName} 簽到失敗：$reason",
                     )
                 }
             }
@@ -468,13 +491,26 @@ class ActivityViewModel(
         }
     }
 
-    fun refreshSingleQuota(quota: QuotaItemDto) {
-        val key = "${quota.provider}:${quota.user}"
+    private fun scheduleQuotaFollowUp() {
+        quotaFollowUpJob?.cancel()
+        quotaFollowUpJob = viewModelScope.launch {
+            delay(2_500L)
+            if (runtimeState.value.status != GatewayStatus.RUNNING) return@launch
+            val followUp = runCatching { api.getQuotasWithStatus(refresh = false, all = false) }.getOrNull() ?: return@launch
+            _uiState.update { prev ->
+                prev.copy(quotas = if (followUp.items.isNotEmpty()) followUp.items else prev.quotas)
+            }
+        }
+    }
+
+    fun refreshSingleQuota(quota: QuotaItemDto, allAccountsForProvider: Boolean = false) {
+        val targetUser = if (allAccountsForProvider) "" else quota.user
+        val key = "${quota.provider}:$targetUser"
         if (runtimeState.value.status != GatewayStatus.RUNNING || _uiState.value.refreshingQuotaKey != null) return
         viewModelScope.launch {
             _uiState.update { it.copy(refreshingQuotaKey = key, errorMessage = null, actionMessage = null) }
             try {
-                val updated = api.refreshQuota(quota.provider, quota.user)
+                val updated = api.refreshQuota(quota.provider, targetUser)
                 _uiState.update {
                     it.copy(
                         refreshingQuotaKey = null,

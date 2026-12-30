@@ -40,6 +40,12 @@ class MagpieMessageLocalizerTest {
 
         val quota = MagpieMessageLocalizer.localizeQuotaWindowLabel("5 hours")
         assertEquals("5 小時額度", quota)
+
+        val desktopBrowserErr = MagpieMessageLocalizer.localizeErrorOrHint(
+            "库库网页登录需要本机 Chrome 或 Edge。请先安装其中一个浏览器，或选择手动导入 Cookie。",
+        )
+        assertTrue("Desktop browser error should be rewritten clearly, got: $desktopBrowserErr", desktopBrowserErr.contains("無需重導"))
+        assertFalse("Must not tell Android users to install Chrome or re-import Cookie", desktopBrowserErr.contains("请先安装"))
     }
 
     @Test

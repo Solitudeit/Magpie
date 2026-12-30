@@ -572,7 +572,7 @@ fun PluginSignInWizardSheet(
                 }
 
                 else -> {
-                    val retryIdx = wizard.selectedMethodIndex ?: 0
+                    val retryIdx = wizard.selectedMethodIndex
                     Button(
                         onClick = { onSelectMethod(retryIdx) },
                         modifier = Modifier
@@ -591,6 +591,18 @@ fun PluginSignInWizardSheet(
             }
 
             if (wizard.error.isNotBlank()) {
+                val isDesktopErr = SignInFlowHelper.isDesktopEnvironmentError(wizard.error)
+                val fallbackIdx = if (isDesktopErr) {
+                    SignInFlowHelper.findPreferredMobileFallbackMethodIndex(
+                        methods = wizard.provider.methods.map { it.localizedLabel() to it.type },
+                        excludeIndex = wizard.selectedMethodIndex,
+                    )
+                } else {
+                    null
+                }
+                val fallbackLabel = fallbackIdx?.let { idx ->
+                    wizard.provider.methods.getOrNull(idx)?.localizedLabel().orEmpty()
+                }.orEmpty()
                 Surface(
                     shape = RoundedCornerShape(14.dp),
                     color = statusPalette.error.container,
@@ -612,6 +624,27 @@ fun PluginSignInWizardSheet(
                             text = L(MagpieMessageLocalizer.localizeErrorOrHint(wizard.error)),
                             style = MaterialTheme.typography.bodyMedium,
                             color = statusPalette.error.content,
+                        )
+                    }
+                }
+                if (fallbackIdx != null) {
+                    Button(
+                        onClick = { onSelectMethod(fallbackIdx) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp),
+                        shape = RoundedCornerShape(999.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = apple.blue,
+                            contentColor = Color.White,
+                        ),
+                        elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp),
+                    ) {
+                        Icon(Icons.Rounded.Language, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = L(if (fallbackLabel.isNotBlank()) "改用「$fallbackLabel」" else "改用手機相容登入方式"),
+                            fontWeight = FontWeight.SemiBold,
                         )
                     }
                 }

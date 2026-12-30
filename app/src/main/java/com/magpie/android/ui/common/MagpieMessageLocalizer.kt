@@ -322,6 +322,12 @@ object MagpieMessageLocalizer {
     fun localizeErrorOrHint(raw: String?, fallback: String = "操作失敗，請稍後重試"): String {
         val text = raw?.trim().orEmpty()
         if (text.isEmpty()) return fallback
+        // Intercept misleading desktop-browser errors (e.g. plugins calling findBrowser() and
+        // reusing their "install Chrome/Edge or import Cookie" message during check-in or usage)
+        // before the generic CJK passthrough so Android users are never misled to re-import cookies.
+        if (com.magpie.android.ui.providers.SignInFlowHelper.isDesktopEnvironmentError(text)) {
+            return "此操作依賴電腦端 Chrome／Edge 或桌面客戶端，手機環境無法直接啟動（已登入的帳號與 Cookie 仍正常保存，無需重導）"
+        }
         // Already mostly Chinese
         if (text.count { it.code in 0x4E00..0x9FFF } >= 4 &&
             !text.contains("UND_ERR_") &&

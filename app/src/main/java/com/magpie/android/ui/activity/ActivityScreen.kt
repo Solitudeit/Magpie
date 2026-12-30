@@ -34,7 +34,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -278,15 +277,16 @@ fun ActivityScreen(
 
             quotaLayout.cards.forEach { card ->
                 val rawQuota = quotaByProvider[card.providerId]
-                val isRefreshingThis = rawQuota != null &&
-                    state.refreshingQuotaKey == "${rawQuota.provider}:${rawQuota.user}"
+                val refreshAll = card.accounts.size > 1
+                val expectedKey = rawQuota?.let { "${it.provider}:${if (refreshAll) "" else it.user}" }
+                val isRefreshingThis = expectedKey != null && state.refreshingQuotaKey == expectedKey
                 item(key = "activity_quota_${card.providerId}") {
                     ActivityProviderQuotaCard(
                         card = card,
                         iconHint = state.providerIcons[card.providerId].orEmpty().ifBlank { card.providerId },
                         isRefreshing = isRefreshingThis,
                         onRefresh = {
-                            rawQuota?.let { viewModel.refreshSingleQuota(it) }
+                            rawQuota?.let { viewModel.refreshSingleQuota(it, allAccountsForProvider = refreshAll) }
                         },
                     )
                 }
@@ -447,7 +447,6 @@ private fun ActivityProviderQuotaCard(
     val apple = LocalApplePalette.current
     val statusPalette = LocalMagpieStatusPalette.current
     val interaction = remember { MutableInteractionSource() }
-    val showAccountHeaders = card.accounts.size > 1
 
     MochiListCard(
         animateHeight = false,
@@ -509,7 +508,7 @@ private fun ActivityProviderQuotaCard(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    if (showAccountHeaders && account.user.isNotBlank()) {
+                    if (account.user.isNotBlank()) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
@@ -558,6 +557,7 @@ private fun ActivityQuotaMeterRowView(
         else -> apple.blue
     }
     val valueColor = when {
+        row.kind == HomeQuotaPresenter.QuotaValueKind.ERROR -> statusPalette.warning.content
         row.kind == HomeQuotaPresenter.QuotaValueKind.STALE_UNREAD -> apple.tertiaryLabel
         row.isLowWarning && row.remainingPercent <= 10 -> statusPalette.error.content
         row.isLowWarning -> statusPalette.warning.content
@@ -565,7 +565,40 @@ private fun ActivityQuotaMeterRowView(
         else -> apple.label
     }
 
-    if (progress == null) {
+    if (row.kind == HomeQuotaPresenter.QuotaValueKind.ERROR) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 2.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    text = L(row.titleTag),
+                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                    color = statusPalette.warning.content,
+                )
+                if (row.label.isNotBlank()) {
+                    Text(
+                        text = L(row.label),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = apple.tertiaryLabel,
+                    )
+                }
+            }
+            Text(
+                text = L(row.valueText),
+                style = MaterialTheme.typography.labelMedium,
+                color = apple.secondaryLabel,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    } else if (progress == null) {
         // Pure credit / balance / stale value — clean Mochi stat row with zero fake bar or circle.
         Row(
             modifier = Modifier
@@ -1062,7 +1095,7 @@ private fun DailyCheckinSection(
                                         if (totalCredit > 0) append(" · 今日累計 +${if (totalCredit % 1.0 == 0.0) totalCredit.toLong() else totalCredit} 積分")
                                     }
                                 } else {
-                                    checkinDetailFor(singleLatest, showUser = true)
+                                    checkinDetailFor(singleLatest, showUser = channel.accounts.isEmpty())
                                 }
                                 Text(
                                     text = L(subText),
@@ -1087,7 +1120,7 @@ private fun DailyCheckinSection(
 
                         // Inline account lines directly inside the same platform card:
                         // Username on the left, ONLY today's check-in earned credits (or status) on the right.
-                        if (isMulti) {
+                        if (channel.accounts.isNotEmpty()) {
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()

@@ -64,6 +64,7 @@ import com.magpie.android.ui.common.AppleDesignTokens
 import com.magpie.android.ui.common.AppleInsetDivider
 import com.magpie.android.ui.common.AppleSwitch
 import com.magpie.android.ui.common.BrandIconTile
+import com.magpie.android.ui.common.MagpieMessageLocalizer
 import com.magpie.android.ui.common.MochiModalSheet
 import com.magpie.android.ui.theme.LocalApplePalette
 import com.magpie.android.ui.theme.LocalMagpieStatusPalette
@@ -378,7 +379,7 @@ fun ProviderAccountsSheet(
                                         }
                                         if (acct.lapsed.isNotBlank()) {
                                             Text(
-                                                text = L("授權失效：${acct.lapsed}"),
+                                                text = L("授權失效：${MagpieMessageLocalizer.localizeErrorOrHint(acct.lapsed, acct.lapsed)}"),
                                                 style = MaterialTheme.typography.labelMedium,
                                                 color = statusPalette.error.content,
                                                 maxLines = 2,

@@ -18,6 +18,7 @@ object HomeQuotaPresenter {
         BALANCE_VALUE,
         UNLIMITED,
         STALE_UNREAD,
+        ERROR,
     }
 
     data class QuotaMeterRow(
@@ -184,6 +185,30 @@ object HomeQuotaPresenter {
 
         val creditSemantic = isCreditSemantic(window)
 
+        if (window.balance != null) {
+            val unitLabel = displayUnitLabel(window.unit, if (creditSemantic) "積分" else "")
+            val formatted = window.balanceText.trim().ifBlank {
+                val base = formatCount(window.balance)
+                if (unitLabel.isNotBlank()) "$base $unitLabel" else base
+            }
+            val isBalance = !creditSemantic && isCurrencyOrBalanceSemantic(formatted, label)
+            val tag = when {
+                creditSemantic -> "剩餘積分"
+                isBalance -> "剩餘餘額"
+                else -> "剩餘積分"
+            }
+            return QuotaMeterRow(
+                label = label,
+                kind = if (isBalance) QuotaValueKind.BALANCE_VALUE else QuotaValueKind.CREDITS_VALUE,
+                titleTag = tag,
+                valueText = formatted,
+                progress = null,
+                remainingPercent = if (window.balance <= 0.0) 0 else 100,
+                isLowWarning = window.balance <= 0.0,
+                resetCountdown = countdown,
+            )
+        }
+
         if (window.text) {
             val shown = window.display.trim().ifBlank { "--" }
             val isBalance = !creditSemantic && isCurrencyOrBalanceSemantic(shown, label)
@@ -259,7 +284,15 @@ object HomeQuotaPresenter {
         showRemaining: Boolean,
         now: Instant = Instant.now(),
     ): ProviderQuotaLayout {
-        val validQuotas = quotas.filter { it.windows.isNotEmpty() || it.balance.isNotBlank() }
+        val validQuotas = quotas.filter {
+            it.windows.isNotEmpty() ||
+                it.balance.isNotBlank() ||
+                it.error.isNotBlank() ||
+                it.plan.isNotBlank() ||
+                it.user.isNotBlank() ||
+                it.provider.isNotBlank() ||
+                it.name.isNotBlank()
+        }
         if (validQuotas.isEmpty()) {
             return ProviderQuotaLayout(totalAccounts = 0, cards = emptyList())
         }
@@ -268,7 +301,7 @@ object HomeQuotaPresenter {
             val first = items.first()
             val providerName = first.name.ifBlank { first.provider.ifBlank { providerKey } }
             val planBadge = items.firstNotNullOfOrNull { it.plan.takeIf(String::isNotBlank) }.orEmpty()
-            val accountBlocks = items.mapIndexedNotNull { idx, item ->
+            val accountBlocks = items.mapIndexed { idx, item ->
                 val rows = mutableListOf<QuotaMeterRow>()
                 val sortedWindows = item.windows.sortedBy { windowOrderWeight(it.displayLabel()) }
                 sortedWindows.forEach { w ->
@@ -286,7 +319,27 @@ object HomeQuotaPresenter {
                         remainingPercent = 100,
                     )
                 }
-                if (rows.isEmpty()) return@mapIndexedNotNull null
+                if (rows.isEmpty() && item.error.isNotBlank()) {
+                    rows += QuotaMeterRow(
+                        label = "點擊卡片重試",
+                        kind = QuotaValueKind.ERROR,
+                        titleTag = "讀取異常",
+                        valueText = com.magpie.android.ui.common.MagpieMessageLocalizer.localizeErrorOrHint(item.error, "暫時無法讀取額度"),
+                        progress = null,
+                        remainingPercent = 100,
+                        isLowWarning = true,
+                    )
+                }
+                if (rows.isEmpty()) {
+                    rows += QuotaMeterRow(
+                        label = item.plan.ifBlank { "尚未回傳視窗數據" },
+                        kind = QuotaValueKind.STALE_UNREAD,
+                        titleTag = "額度狀態",
+                        valueText = "暫無數據 · 點擊刷新",
+                        progress = null,
+                        remainingPercent = 100,
+                    )
+                }
                 AccountQuotaBlock(
                     user = item.user.ifBlank { if (items.size > 1) "帳號 ${idx + 1}" else "" },
                     plan = item.plan,
@@ -302,7 +355,7 @@ object HomeQuotaPresenter {
             )
         }
         return ProviderQuotaLayout(
-            totalAccounts = validQuotas.size,
+            totalAccounts = cards.sumOf { it.accounts.size },
             cards = cards,
         )
     }

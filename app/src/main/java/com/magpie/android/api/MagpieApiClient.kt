@@ -435,18 +435,47 @@ class MagpieApiClient(
         return get(path)
     }
 
-    suspend fun getQuotas(refresh: Boolean = false): List<QuotaItemDto> {
-        val path = if (refresh) "/api/usage/quotas?asked=1" else "/api/usage/quotas"
-        val body = executeText(buildManagementRequest(path).get().build(), httpClient)
-        if (body.isBlank()) return emptyList()
-        val parsed = json.parseToJsonElement(body)
-        val quotasElement = (parsed as? JsonObject)?.get("quotas")
-        return if (quotasElement != null) {
-            json.decodeFromJsonElement<List<QuotaItemDto>>(quotasElement)
-        } else {
-            json.decodeFromJsonElement(parsed)
+    data class QuotasFetchResult(
+        val items: List<QuotaItemDto>,
+        val readingInProgress: Boolean = false,
+    )
+
+    suspend fun getQuotasWithStatus(
+        refresh: Boolean = false,
+        all: Boolean = false,
+    ): QuotasFetchResult {
+        val path = when {
+            refresh && all -> "/api/usage/quotas?asked=1&all=1"
+            refresh -> "/api/usage/quotas?asked=1"
+            else -> "/api/usage/quotas"
+        }
+        val request = buildManagementRequest(path).get().build()
+        return withContext(ioDispatcher) {
+            httpClient.newCall(request).execute().use { response ->
+                val body = response.body?.string().orEmpty()
+                if (!response.isSuccessful) {
+                    val detail = extractApiErrorMessage(body, response.code, response.message)
+                    throw MagpieApiException(message = detail, statusCode = response.code)
+                }
+                val reading = response.header("X-Magpie-Reading") == "1"
+                if (body.isBlank()) {
+                    QuotasFetchResult(emptyList(), reading)
+                } else {
+                    val parsed = json.parseToJsonElement(body)
+                    val quotasElement = (parsed as? JsonObject)?.get("quotas")
+                    val items = if (quotasElement != null) {
+                        json.decodeFromJsonElement<List<QuotaItemDto>>(quotasElement)
+                    } else {
+                        json.decodeFromJsonElement(parsed)
+                    }
+                    QuotasFetchResult(items, reading)
+                }
+            }
         }
     }
+
+    suspend fun getQuotas(refresh: Boolean = false): List<QuotaItemDto> =
+        getQuotasWithStatus(refresh = refresh, all = refresh).items
 
     suspend fun refreshQuota(provider: String, user: String = ""): List<QuotaItemDto> {
         val q = buildString {

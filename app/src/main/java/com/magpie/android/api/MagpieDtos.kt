@@ -908,6 +908,8 @@ data class QuotaWindowDto(
     val amount: Double = 0.0,
     val limit: Double = 0.0,
     val unit: String = "",
+    val balance: Double? = null,
+    val balanceText: String = "",
     val resetsAt: String = "",
     val resetAt: String = "",
     val resetSecs: Long = 0L,
@@ -919,7 +921,7 @@ data class QuotaWindowDto(
     fun displayLabel(): String = name.ifBlank { label }.ifBlank { "額度視窗" }
 
     fun usageFraction(): Float = when {
-        unlimited || text -> 0f
+        unlimited || text || balance != null -> 0f
         limit > 0.0 && (amount > 0.0 || used == 0.0) -> (amount / limit).toFloat().coerceIn(0f, 1f)
         remaining > 0.0 -> (used / (used + remaining)).toFloat().coerceIn(0f, 1f)
         else -> (used / 100.0).toFloat().coerceIn(0f, 1f)

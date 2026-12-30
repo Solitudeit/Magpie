@@ -255,9 +255,19 @@ class ProvidersViewModel(
         user: String = "",
         isAddingNew: Boolean = false,
     ) {
-        val sub = _uiState.value.pluginSubs.firstOrNull {
-            it.id.equals(provider.id, ignoreCase = true) ||
-                it.pid.equals(provider.id, ignoreCase = true)
+        fun stripPluginSuffix(id: String): String =
+            id.trim().lowercase().removeSuffix("-plugin")
+
+        val candidateIds = listOf(
+            provider.id,
+            provider.preset,
+            provider.account?.agent.orEmpty(),
+            agent,
+        ).map(::stripPluginSuffix).filter { it.isNotBlank() }.toSet()
+
+        val sub = _uiState.value.pluginSubs.firstOrNull { ps ->
+            stripPluginSuffix(ps.id) in candidateIds ||
+                stripPluginSuffix(ps.pid) in candidateIds
         }
         if (sub != null) {
             beginPluginSignIn(sub)
